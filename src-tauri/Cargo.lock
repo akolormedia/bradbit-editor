@@ -349,6 +349,7 @@ dependencies = [
  "notify-debouncer-mini",
  "objc2",
  "objc2-app-kit",
+ "objc2-foundation",
  "pdf-writer",
  "portable-pty",
  "pulldown-cmark",

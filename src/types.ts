@@ -366,6 +366,38 @@ export interface SkillDocument {
   body: string;
 }
 
+export interface SkillFileEdit {
+  path: string;
+  editable: boolean;
+  content: string | null;
+  size: number;
+  error: string | null;
+}
+
+export interface SkillEditData {
+  info: SkillInfo;
+  body: string;
+  files: SkillFileEdit[];
+}
+
+export interface SkillFileDraft {
+  path: string;
+  content: string;
+}
+
+export interface SkillDraft {
+  id: string;
+  name: string;
+  description: string;
+  aliases: string[];
+  autoinvoke: boolean;
+  disableModelInvocation: boolean;
+  i18n: Record<string, SkillLocalized>;
+  body: string;
+  files: SkillFileDraft[];
+  removedFiles: string[];
+}
+
 export interface SkillValidation {
   valid: boolean;
   errors: string[];

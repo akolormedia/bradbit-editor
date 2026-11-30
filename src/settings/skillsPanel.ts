@@ -16,6 +16,7 @@ import {
   SkillStateFilter,
   countEffectiveSkills,
   filterSkills,
+  isOwnedSkill,
   localizedSkillAliases,
   localizedSkillDescription,
   localizedSkillName,
@@ -43,6 +44,10 @@ export interface SkillsBrowserOptions {
   onChange: (patch: Partial<SettingsSkillsState>) => void;
   onRefresh: () => void;
   loadSkill: (path: string) => Promise<SkillDocument>;
+  onCreate: () => void;
+  onEdit: (skill: SkillInfo) => void;
+  onDuplicate: (skill: SkillInfo) => void;
+  onDelete: (skill: SkillInfo) => void;
 }
 
 const SOURCES: SkillSource[] = [
@@ -217,7 +222,19 @@ export class SkillsBrowser {
     );
     refresh.onclick = () => this.options.onRefresh();
 
-    toolbar.append(search, refresh);
+    const create = document.createElement("button");
+    create.type = "button";
+    create.className = "toolbar-btn primary skills-create";
+    create.dataset.testid = "skills-create";
+    create.append(
+      createIcon("plus", 14),
+      document.createTextNode(
+        t(this.options.language, "settingsSkillEditorCreateAction"),
+      ),
+    );
+    create.onclick = () => this.options.onCreate();
+
+    toolbar.append(search, create, refresh);
 
     const filters = document.createElement("div");
     filters.className = "skills-filters";
@@ -580,11 +597,69 @@ export class SkillsBrowser {
       this.detailView.appendChild(overridden);
     }
 
+    this.detailView.appendChild(this.detailActions(skill));
     this.detailView.appendChild(this.metadataSection(skill));
     this.detailView.appendChild(this.documentSection(skill));
     this.detailView.appendChild(this.frontmatterSection());
     this.detailView.appendChild(this.supportFilesSection(skill));
     this.detailView.appendChild(this.diagnosticsSection(skill));
+  }
+
+  private detailActions(skill: SkillInfo): HTMLElement {
+    const language = this.options.language;
+    const owned = isOwnedSkill(skill);
+    const actions = document.createElement("div");
+    actions.className = "skill-detail-actions";
+    actions.dataset.testid = "skill-detail-actions";
+
+    if (owned) {
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "toolbar-btn";
+      edit.dataset.testid = "skill-detail-edit";
+      edit.append(
+        createIcon("pen-line", 14),
+        document.createTextNode(
+          t(language, "settingsSkillEditorEditAction"),
+        ),
+      );
+      edit.onclick = () => this.options.onEdit(skill);
+      actions.appendChild(edit);
+    }
+
+    const duplicate = document.createElement("button");
+    duplicate.type = "button";
+    duplicate.className = "toolbar-btn";
+    duplicate.dataset.testid = "skill-detail-duplicate";
+    duplicate.append(
+      createIcon("copy", 14),
+      document.createTextNode(
+        t(language, "settingsSkillEditorDuplicateAction"),
+      ),
+    );
+    duplicate.onclick = () => this.options.onDuplicate(skill);
+    actions.appendChild(duplicate);
+
+    if (owned) {
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "toolbar-btn danger";
+      remove.dataset.testid = "skill-detail-delete";
+      remove.append(
+        createIcon("trash", 14),
+        document.createTextNode(
+          t(language, "settingsSkillEditorDeleteAction"),
+        ),
+      );
+      remove.onclick = () => this.options.onDelete(skill);
+      actions.appendChild(remove);
+    } else {
+      const hint = document.createElement("p");
+      hint.className = "settings-hint skill-detail-third-party";
+      hint.textContent = t(language, "settingsSkillEditorThirdPartyHint");
+      actions.appendChild(hint);
+    }
+    return actions;
   }
 
   private section(title: string): HTMLElement {

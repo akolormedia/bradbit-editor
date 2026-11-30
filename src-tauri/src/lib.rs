@@ -18,6 +18,7 @@ pub mod opencode;
 pub mod pty;
 pub mod search;
 pub mod settings;
+pub mod skill_ops;
 pub mod skills;
 pub mod templates;
 pub mod watcher;
@@ -921,6 +922,47 @@ fn skills_validate(root: Option<String>, path: String) -> Result<skills::SkillVa
 }
 
 #[tauri::command]
+fn skill_load(
+    root: Option<String>,
+    scope: String,
+    id: String,
+) -> Result<skill_ops::SkillEditData, String> {
+    skill_ops::load(root.as_deref(), &scope, &id)
+}
+
+#[tauri::command]
+fn skill_inspect(root: Option<String>, path: String) -> Result<skill_ops::SkillEditData, String> {
+    skill_ops::inspect(root.as_deref(), &path)
+}
+
+#[tauri::command]
+fn skill_save(
+    root: Option<String>,
+    scope: String,
+    original_id: Option<String>,
+    copy_from_path: Option<String>,
+    draft: skill_ops::SkillDraft,
+) -> Result<skills::SkillInfo, String> {
+    skill_ops::save(
+        root.as_deref(),
+        &scope,
+        original_id.as_deref(),
+        copy_from_path.as_deref(),
+        &draft,
+    )
+}
+
+#[tauri::command]
+fn skill_delete(
+    root: Option<String>,
+    scope: String,
+    id: String,
+    use_trash: bool,
+) -> Result<(), String> {
+    skill_ops::delete(root.as_deref(), &scope, &id, use_trash)
+}
+
+#[tauri::command]
 fn open_folder(path: String, show_config: bool) -> Result<OpenedFolder, String> {
     let opened = fs_ops::open_folder(&path, show_config)?;
     let _ = settings::record_recent_project(&opened.root_path, &opened.name);
@@ -1084,6 +1126,10 @@ pub fn run() {
             skills_list,
             skills_read,
             skills_validate,
+            skill_load,
+            skill_inspect,
+            skill_save,
+            skill_delete,
             list_directory_tree,
             read_text_file,
             write_text_file,

@@ -93,6 +93,10 @@ function options(
       const info = catalog().skills.find((item) => item.path === path) ?? REVIEW;
       return documentFor(info);
     }),
+    onCreate: vi.fn(),
+    onEdit: vi.fn(),
+    onDuplicate: vi.fn(),
+    onDelete: vi.fn(),
     ...overrides,
   };
 }
@@ -378,5 +382,63 @@ describe("skills browser (T-3.15.2)", () => {
       .querySelector<HTMLButtonElement>('[data-testid="skills-refresh"]')!
       .click();
     expect(onRefresh).toHaveBeenCalledOnce();
+  });
+
+  it("creates a skill from the inventory toolbar", () => {
+    const onCreate = vi.fn();
+    const browser = mount(options({ onCreate }));
+    browser.element
+      .querySelector<HTMLButtonElement>('[data-testid="skills-create"]')!
+      .click();
+    expect(onCreate).toHaveBeenCalledOnce();
+  });
+
+  it("offers edit, duplicate and delete for app-managed skills", () => {
+    const onEdit = vi.fn();
+    const onDuplicate = vi.fn();
+    const onDelete = vi.fn();
+    const browser = mount(options({ onEdit, onDuplicate, onDelete }));
+    card(browser.element, REVIEW.path)!.click();
+
+    const edit = browser.element.querySelector<HTMLButtonElement>(
+      '[data-testid="skill-detail-edit"]',
+    )!;
+    const duplicate = browser.element.querySelector<HTMLButtonElement>(
+      '[data-testid="skill-detail-duplicate"]',
+    )!;
+    const remove = browser.element.querySelector<HTMLButtonElement>(
+      '[data-testid="skill-detail-delete"]',
+    )!;
+
+    edit.click();
+    duplicate.click();
+    remove.click();
+    expect(onEdit).toHaveBeenCalledWith(REVIEW);
+    expect(onDuplicate).toHaveBeenCalledWith(REVIEW);
+    expect(onDelete).toHaveBeenCalledWith(REVIEW);
+  });
+
+  it("only offers an editable duplicate for compatibility skills", () => {
+    const onEdit = vi.fn();
+    const onDuplicate = vi.fn();
+    const onDelete = vi.fn();
+    const browser = mount(options({ onEdit, onDuplicate, onDelete }));
+    card(browser.element, OVERRIDDEN.path)!.click();
+
+    expect(
+      browser.element.querySelector('[data-testid="skill-detail-edit"]'),
+    ).toBeNull();
+    expect(
+      browser.element.querySelector('[data-testid="skill-detail-delete"]'),
+    ).toBeNull();
+    browser.element
+      .querySelector<HTMLButtonElement>('[data-testid="skill-detail-duplicate"]')!
+      .click();
+    expect(onDuplicate).toHaveBeenCalledWith(OVERRIDDEN);
+    expect(onEdit).not.toHaveBeenCalled();
+    expect(onDelete).not.toHaveBeenCalled();
+    expect(browser.element.textContent).toContain(
+      "Esta skill pertenece a otra herramienta.",
+    );
   });
 });
