@@ -434,6 +434,20 @@ export interface SkillExportResult {
   bytes: number;
 }
 
+export interface SkillActivationState {
+  global: Record<string, boolean>;
+  project: Record<string, boolean>;
+  effective: Record<string, boolean>;
+  hasProject: boolean;
+}
+
+export type SkillRuntimeStatus = "idle" | "restarting" | "pending" | "error";
+
+export interface SkillRuntimeState {
+  status: SkillRuntimeStatus;
+  message: string;
+}
+
 export interface SkillValidation {
   valid: boolean;
   errors: string[];

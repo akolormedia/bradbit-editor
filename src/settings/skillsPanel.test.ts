@@ -2,6 +2,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SkillCatalog, SkillDocument, SkillInfo } from "../types";
 import {
+  EMPTY_SKILL_ACTIVATION,
+  skillActivationKey,
+} from "./skillActivation";
+import {
   DEFAULT_SKILLS_STATE,
   SkillsBrowser,
   SkillsBrowserOptions,
@@ -89,6 +93,11 @@ function options(
     state: { ...DEFAULT_SKILLS_STATE },
     onChange: vi.fn(),
     onRefresh: vi.fn(),
+    projectAvailable: true,
+    activation: { ...EMPTY_SKILL_ACTIVATION },
+    activationBusyKey: null,
+    activationError: "",
+    runtime: { status: "idle", message: "" },
     loadSkill: vi.fn(async (path: string) => {
       const info = catalog().skills.find((item) => item.path === path) ?? REVIEW;
       return documentFor(info);
@@ -100,6 +109,8 @@ function options(
     onInstall: vi.fn(),
     onUpdate: vi.fn(),
     onExport: vi.fn(),
+    onSetActivation: vi.fn(),
+    onClearProjectActivation: vi.fn(),
     ...overrides,
   };
 }
@@ -376,6 +387,139 @@ describe("skills browser (T-3.15.2)", () => {
     expect(missing.element.textContent).toContain(
       "Esta skill ya no forma parte del inventario.",
     );
+  });
+
+
+  it("shows the effective activation and toggles the global default", () => {
+    const key = skillActivationKey(REVIEW);
+    const onSetActivation = vi.fn();
+    const browser = mount(
+      options({
+        activation: {
+          global: { [key]: false },
+          project: {},
+          effective: { [key]: false },
+          hasProject: true,
+        },
+        onSetActivation,
+      }),
+    );
+    const review = card(browser.element, REVIEW.path)!;
+    expect(review.dataset.activation).toBe("inactive");
+    expect(review.textContent).toContain("Inactiva");
+    review.click();
+
+    const globalSwitch = browser.element.querySelector<HTMLInputElement>(
+      '[data-testid="skill-activation-global"]',
+    )!;
+    const projectSwitch = browser.element.querySelector<HTMLInputElement>(
+      '[data-testid="skill-activation-project"]',
+    )!;
+    expect(globalSwitch.checked).toBe(false);
+    expect(projectSwitch.checked).toBe(false);
+    expect(browser.element.textContent).toContain(
+      "Estado efectivo",
+    );
+
+    globalSwitch.checked = true;
+    globalSwitch.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(onSetActivation).toHaveBeenCalledWith(key, "global", true);
+  });
+
+  it("writes and clears a project override", () => {
+    const key = skillActivationKey(REVIEW);
+    const onSetActivation = vi.fn();
+    const onClearProjectActivation = vi.fn();
+    const browser = mount(
+      options({
+        activation: {
+          global: {},
+          project: { [key]: false },
+          effective: { [key]: false },
+          hasProject: true,
+        },
+        onSetActivation,
+        onClearProjectActivation,
+      }),
+    );
+    card(browser.element, REVIEW.path)!.click();
+
+    expect(
+      browser.element.querySelector<HTMLInputElement>(
+        '[data-testid="skill-activation-global"]',
+      )!.checked,
+    ).toBe(true);
+    const projectSwitch = browser.element.querySelector<HTMLInputElement>(
+      '[data-testid="skill-activation-project"]',
+    )!;
+    expect(projectSwitch.checked).toBe(false);
+    expect(browser.element.textContent).toContain("Override del proyecto");
+    browser.element
+      .querySelector<HTMLButtonElement>('[data-testid="skill-activation-clear"]')!
+      .click();
+    expect(onClearProjectActivation).toHaveBeenCalledWith(key);
+
+    projectSwitch.checked = true;
+    projectSwitch.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(onSetActivation).toHaveBeenCalledWith(key, "project", true);
+  });
+
+  it("uses only the project switch for project skills", () => {
+    const key = skillActivationKey(RELEASE);
+    const onSetActivation = vi.fn();
+    const browser = mount(options({ onSetActivation }));
+    card(browser.element, RELEASE.path)!.click();
+
+    expect(
+      browser.element.querySelector('[data-testid="skill-activation-global"]'),
+    ).toBeNull();
+    const projectSwitch = browser.element.querySelector<HTMLInputElement>(
+      '[data-testid="skill-activation-project"]',
+    )!;
+    expect(projectSwitch.checked).toBe(true);
+    projectSwitch.checked = false;
+    projectSwitch.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(onSetActivation).toHaveBeenCalledWith(key, "project", false);
+  });
+
+  it("warns when an overridden skill activation has no effect", () => {
+    const browser = mount();
+    card(browser.element, OVERRIDDEN.path)!.click();
+    const notice = browser.element.querySelector(
+      '[data-testid="skill-activation-no-effect"]',
+    );
+    expect(notice).not.toBeNull();
+    expect(notice?.textContent).toContain(REVIEW.path);
+    expect(browser.element.textContent).toContain(
+      "La auto-invocación viene definida en el SKILL.md original.",
+    );
+  });
+
+  it("shows the pending runtime refresh and disables switches while saving", () => {
+    const key = skillActivationKey(REVIEW);
+    const browser = mount(
+      options({
+        activationBusyKey: key,
+        runtime: {
+          status: "pending",
+          message: "La activación se aplicará cuando termine la respuesta actual.",
+        },
+      }),
+    );
+    card(browser.element, REVIEW.path)!.click();
+    expect(
+      browser.element.querySelector<HTMLInputElement>(
+        '[data-testid="skill-activation-global"]',
+      )!.disabled,
+    ).toBe(true);
+    expect(
+      browser.element.querySelector('[data-testid="skill-activation-saving"]'),
+    ).not.toBeNull();
+    expect(
+      browser.element.querySelector(
+        '[data-testid="skill-activation-runtime-pending"]',
+      )?.textContent,
+    ).toContain("cuando termine la respuesta");
   });
 
   it("refreshes the inventory from the toolbar", () => {

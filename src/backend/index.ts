@@ -45,6 +45,7 @@ import {
   SkillDraft,
   SkillEditData,
   SkillExportResult,
+  SkillActivationState,
   SkillImportPreview,
   SkillImportRequest,
   SkillInfo,
@@ -462,6 +463,47 @@ export const backend = {
       destination,
       format,
     });
+  },
+
+  async skillActivationState(
+    rootPath: string | null,
+  ): Promise<SkillActivationState> {
+    if (!isTauriEnvironment()) {
+      return { global: {}, project: {}, effective: {}, hasProject: false };
+    }
+    return tauriInvoke<SkillActivationState>("skill_activation_state", {
+      root: rootPath,
+    });
+  },
+
+  async skillActivationSet(
+    rootPath: string | null,
+    key: string,
+    target: "global" | "project",
+    active: boolean,
+  ): Promise<SkillActivationState> {
+    if (!isTauriEnvironment()) {
+      throw new Error("Skills require the desktop app");
+    }
+    return tauriInvoke<SkillActivationState>("skill_activation_set", {
+      root: rootPath,
+      key,
+      target,
+      active,
+    });
+  },
+
+  async skillActivationClearProject(
+    rootPath: string | null,
+    key: string,
+  ): Promise<SkillActivationState> {
+    if (!isTauriEnvironment()) {
+      throw new Error("Skills require the desktop app");
+    }
+    return tauriInvoke<SkillActivationState>(
+      "skill_activation_clear_project",
+      { root: rootPath, key },
+    );
   },
 
   async openFolder(path: string, showConfigFiles: boolean): Promise<OpenedFolder> {

@@ -18,6 +18,7 @@ pub mod opencode;
 pub mod pty;
 pub mod search;
 pub mod settings;
+pub mod skill_activation;
 pub mod skill_ops;
 pub mod skill_transfer;
 pub mod skills;
@@ -683,7 +684,12 @@ fn opencode_start(
     let env = byok::runtime_env(&settings, &secrets)?;
     let policy = language::write_policy(&settings.language)?;
     let general_skills = git_assistant::write_skill()?;
-    let config_content = byok::config_content(&settings, Some(&policy), Some(&general_skills))?;
+    let base_config = byok::config_content(&settings, Some(&policy), Some(&general_skills))?;
+    let skill_rules = skill_activation::effective_rules(Some(&root)).unwrap_or_else(|error| {
+        eprintln!("Could not load skill activation: {error}");
+        std::collections::BTreeMap::new()
+    });
+    let config_content = skill_activation::merge_permissions(base_config.as_deref(), &skill_rules)?;
     state.start(&app, &root, &env, config_content.as_deref())
 }
 
@@ -987,6 +993,31 @@ fn skill_export(
 }
 
 #[tauri::command]
+fn skill_activation_state(
+    root: Option<String>,
+) -> Result<skill_activation::SkillActivationState, String> {
+    skill_activation::state(root.as_deref())
+}
+
+#[tauri::command]
+fn skill_activation_set(
+    root: Option<String>,
+    key: String,
+    target: String,
+    active: bool,
+) -> Result<skill_activation::SkillActivationState, String> {
+    skill_activation::set(root.as_deref(), &key, &target, active)
+}
+
+#[tauri::command]
+fn skill_activation_clear_project(
+    root: Option<String>,
+    key: String,
+) -> Result<skill_activation::SkillActivationState, String> {
+    skill_activation::clear_project(root.as_deref(), &key)
+}
+
+#[tauri::command]
 fn open_folder(path: String, show_config: bool) -> Result<OpenedFolder, String> {
     let opened = fs_ops::open_folder(&path, show_config)?;
     let _ = settings::record_recent_project(&opened.root_path, &opened.name);
@@ -1157,6 +1188,9 @@ pub fn run() {
             skill_analyze_import,
             skill_import,
             skill_export,
+            skill_activation_state,
+            skill_activation_set,
+            skill_activation_clear_project,
             list_directory_tree,
             read_text_file,
             write_text_file,
