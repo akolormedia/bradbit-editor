@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_SETTINGS } from "../workspace/state";
 import { SettingsPanel, SettingsPanelOptions } from "./settingsPanel";
+import { EMPTY_SKILL_ACTIVATION } from "./skillActivation";
 import { DEFAULT_SKILLS_STATE } from "./skillsPanel";
 
 function options(
@@ -31,6 +32,11 @@ function options(
       onChange: vi.fn(),
       onRefresh: vi.fn(),
       loadSkill: vi.fn(),
+      projectAvailable: true,
+      activation: { ...EMPTY_SKILL_ACTIVATION },
+      activationBusyKey: null,
+      activationError: "",
+      runtime: { status: "idle", message: "" },
       onCreate: vi.fn(),
       onEdit: vi.fn(),
       onDuplicate: vi.fn(),
@@ -38,6 +44,8 @@ function options(
       onInstall: vi.fn(),
       onUpdate: vi.fn(),
       onExport: vi.fn(),
+      onSetActivation: vi.fn(),
+      onClearProjectActivation: vi.fn(),
     },
     searchAiModels: [],
     searchAiDefaultModel: "DeepSeek · DeepSeek Flash",

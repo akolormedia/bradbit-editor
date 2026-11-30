@@ -1,13 +1,23 @@
 import { t, TranslationKey } from "../i18n";
 import {
   Language,
+  SkillActivationState,
   SkillCatalog,
   SkillDocument,
   SkillInfo,
+  SkillRuntimeState,
   SkillSource,
 } from "../types";
 import { renderMarkdownPreview } from "../editor/preview";
 import { createIcon } from "../ui/icons";
+import {
+  effectiveActivationValue,
+  globalActivationValue,
+  hasGlobalOverride,
+  projectActivationValue,
+  projectOverride,
+  skillActivationKey,
+} from "./skillActivation";
 import {
   DEFAULT_SKILL_FILTERS,
   SkillFilters,
@@ -44,6 +54,11 @@ export interface SkillsBrowserOptions {
   onChange: (patch: Partial<SettingsSkillsState>) => void;
   onRefresh: () => void;
   loadSkill: (path: string) => Promise<SkillDocument>;
+  projectAvailable: boolean;
+  activation: SkillActivationState;
+  activationBusyKey: string | null;
+  activationError: string;
+  runtime: SkillRuntimeState;
   onCreate: () => void;
   onEdit: (skill: SkillInfo) => void;
   onDuplicate: (skill: SkillInfo) => void;
@@ -51,6 +66,12 @@ export interface SkillsBrowserOptions {
   onInstall: () => void;
   onUpdate: (skill: SkillInfo) => void;
   onExport: (skill: SkillInfo) => void;
+  onSetActivation: (
+    key: string,
+    target: "global" | "project",
+    active: boolean,
+  ) => void;
+  onClearProjectActivation: (key: string) => void;
 }
 
 const SOURCES: SkillSource[] = [
@@ -409,11 +430,17 @@ export class SkillsBrowser {
   private skillCard(skill: SkillInfo): HTMLElement {
     const language = this.options.language;
     const state = skillState(skill);
+    const activationKey = skillActivationKey(skill);
+    const active = effectiveActivationValue(
+      this.options.activation,
+      activationKey,
+    );
     const card = document.createElement("button");
     card.type = "button";
     card.className = "skill-card";
     card.dataset.testid = `skill-card-${skill.id}`;
     card.dataset.skillPath = skill.path;
+    card.dataset.activation = active ? "active" : "inactive";
     card.setAttribute(
       "aria-label",
       t(language, "settingsSkillsOpenSkill", {
@@ -438,9 +465,27 @@ export class SkillsBrowser {
         t(language, skillScopeLabelKey(skill.scope)),
         `scope-${skill.scope}`,
       ),
+    );
+    if (state !== "effective") {
+      badges.appendChild(
+        this.badge(t(language, skillStateLabelKey(state)), `state-${state}`),
+      );
+    }
+    badges.appendChild(
       this.badge(
-        t(language, skillStateLabelKey(state)),
-        `state-${state}`,
+        t(
+          language,
+          !skill.effective
+            ? "settingsSkillActivationNoEffectBadge"
+            : active
+              ? "settingsSkillActivationActive"
+              : "settingsSkillActivationInactive",
+        ),
+        !skill.effective
+          ? "activation-none"
+          : active
+            ? "activation-active"
+            : "activation-inactive",
       ),
     );
     head.append(name, badges);
@@ -613,6 +658,7 @@ export class SkillsBrowser {
     }
 
     this.detailView.appendChild(this.detailActions(skill));
+    this.detailView.appendChild(this.activationSection(skill));
     this.detailView.appendChild(this.metadataSection(skill));
     this.detailView.appendChild(this.documentSection(skill));
     this.detailView.appendChild(this.frontmatterSection());
@@ -703,6 +749,209 @@ export class SkillsBrowser {
       actions.appendChild(hint);
     }
     return actions;
+  }
+
+  private activationSection(skill: SkillInfo): HTMLElement {
+    const language = this.options.language;
+    const section = this.section(t(language, "settingsSkillActivationTitle"));
+    const key = skillActivationKey(skill);
+    const state = this.options.activation;
+    const active = effectiveActivationValue(state, key);
+    const savingThis = this.options.activationBusyKey === key;
+    const busy = Boolean(this.options.activationBusyKey);
+
+    const status = document.createElement("div");
+    status.className = "skill-activation-status";
+    const statusLabel = document.createElement("span");
+    statusLabel.textContent = t(language, "settingsSkillActivationEffective");
+    status.append(
+      statusLabel,
+      this.badge(
+        t(
+          language,
+          active
+            ? "settingsSkillActivationActive"
+            : "settingsSkillActivationInactive",
+        ),
+        active ? "activation-active" : "activation-inactive",
+      ),
+    );
+    section.appendChild(status);
+
+    if (!skill.effective && skill.overriddenBy) {
+      const notice = document.createElement("p");
+      notice.className = "skill-activation-notice";
+      notice.dataset.testid = "skill-activation-no-effect";
+      notice.textContent = t(language, "settingsSkillActivationNoEffect", {
+        path: skill.overriddenBy,
+      });
+      section.appendChild(notice);
+    }
+
+    if (this.options.activationError) {
+      const error = document.createElement("div");
+      error.className = "error-banner";
+      error.dataset.testid = "skill-activation-error";
+      error.textContent = `${t(
+        language,
+        "settingsSkillActivationError",
+      )} ${this.options.activationError}`;
+      section.appendChild(error);
+    }
+
+    if (savingThis) {
+      const saving = document.createElement("p");
+      saving.className = "settings-hint";
+      saving.dataset.testid = "skill-activation-saving";
+      saving.textContent = t(language, "settingsSkillActivationSaving");
+      section.appendChild(saving);
+    }
+
+    if (skill.scope === "global") {
+      const globalValue = globalActivationValue(state, key);
+      section.appendChild(
+        this.activationRow(
+          "settingsSkillActivationGlobal",
+          globalValue,
+          busy,
+          hasGlobalOverride(state, key)
+            ? ""
+            : t(language, "settingsSkillActivationDefault"),
+          (next) => this.options.onSetActivation(key, "global", next),
+        ),
+      );
+    }
+
+    if (this.options.projectAvailable) {
+      const override = projectOverride(state, key);
+      const projectValue = projectActivationValue(state, key);
+      const detail =
+        override !== undefined
+          ? t(language, "settingsSkillActivationOverride")
+          : skill.scope === "global"
+            ? t(language, "settingsSkillActivationUsingGlobal")
+            : t(language, "settingsSkillActivationDefault");
+      const extra =
+        override !== undefined
+          ? this.activationClearLink(
+              key,
+              skill.scope === "global"
+                ? t(language, "settingsSkillActivationUseGlobal")
+                : t(language, "settingsSkillActivationReset"),
+            )
+          : undefined;
+      section.appendChild(
+        this.activationRow(
+          "settingsSkillActivationProject",
+          projectValue,
+          busy,
+          detail,
+          (next) => this.options.onSetActivation(key, "project", next),
+          extra,
+        ),
+      );
+    }
+
+    const autoHint = document.createElement("p");
+    autoHint.className = "settings-hint skill-activation-autoinvoke";
+    autoHint.textContent = t(
+      language,
+      isOwnedSkill(skill)
+        ? "settingsSkillActivationOwnedAutoinvokeHint"
+        : "settingsSkillActivationThirdPartyAutoinvokeHint",
+    );
+    section.appendChild(autoHint);
+
+    const runtime = this.options.runtime;
+    if (runtime.status === "error") {
+      const error = document.createElement("div");
+      error.className = "error-banner";
+      error.dataset.testid = "skill-activation-runtime-error";
+      error.textContent =
+        runtime.message || t(language, "settingsSkillActivationRuntimeError");
+      section.appendChild(error);
+    } else if (runtime.status === "pending") {
+      const pending = document.createElement("p");
+      pending.className = "settings-hint";
+      pending.dataset.testid = "skill-activation-runtime-pending";
+      pending.textContent =
+        runtime.message || t(language, "settingsSkillActivationRuntimePending");
+      section.appendChild(pending);
+    } else if (runtime.status === "restarting") {
+      const restarting = document.createElement("p");
+      restarting.className = "settings-hint";
+      restarting.dataset.testid = "skill-activation-runtime-restarting";
+      restarting.textContent =
+        runtime.message ||
+        t(language, "settingsSkillActivationRuntimeRestarting");
+      section.appendChild(restarting);
+    } else if (runtime.message) {
+      const message = document.createElement("p");
+      message.className = "settings-hint";
+      message.dataset.testid = "skill-activation-runtime-message";
+      message.textContent = runtime.message;
+      section.appendChild(message);
+    }
+
+    return section;
+  }
+
+  private activationRow(
+    labelKey:
+      | "settingsSkillActivationGlobal"
+      | "settingsSkillActivationProject",
+    checked: boolean,
+    disabled: boolean,
+    detail: string,
+    onChange: (active: boolean) => void,
+    extra?: HTMLElement,
+  ): HTMLElement {
+    const language = this.options.language;
+    const row = document.createElement("div");
+    row.className = "skill-activation-row";
+    const text = document.createElement("div");
+    text.className = "skill-activation-row-text";
+    const labelText = t(language, labelKey);
+    const label = document.createElement("div");
+    label.className = "skill-activation-label";
+    label.textContent = labelText;
+    text.appendChild(label);
+    if (detail) {
+      const hint = document.createElement("div");
+      hint.className = "settings-hint";
+      hint.textContent = detail;
+      text.appendChild(hint);
+    }
+    if (extra) text.appendChild(extra);
+
+    const switchLabel = document.createElement("label");
+    switchLabel.className = "settings-switch skill-activation-switch";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.checked = checked;
+    input.disabled = disabled;
+    input.dataset.testid =
+      labelKey === "settingsSkillActivationGlobal"
+        ? "skill-activation-global"
+        : "skill-activation-project";
+    input.setAttribute("aria-label", labelText);
+    input.onchange = () => onChange(input.checked);
+    const track = document.createElement("span");
+    track.className = "settings-switch-track";
+    switchLabel.append(input, track);
+
+    row.append(text, switchLabel);
+    return row;
+  }
+
+  private activationClearLink(key: string, label: string): HTMLElement {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "versions-link-btn skill-activation-clear";
+    button.dataset.testid = "skill-activation-clear";
+    button.textContent = label;
+    button.onclick = () => this.options.onClearProjectActivation(key);
+    return button;
   }
 
   private section(title: string): HTMLElement {

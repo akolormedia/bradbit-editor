@@ -41,9 +41,11 @@ import {
   ProjectWorkspaceState,
   RecentProject,
   SearchMatch,
+  SkillActivationState,
   SkillCatalog,
   SkillDraft,
   SkillInfo,
+  SkillRuntimeState,
   TemplateInfo,
   WelcomeProjectRequest,
   WelcomeTemplate,
@@ -129,6 +131,7 @@ import {
   SettingsSkillsState,
 } from "./settings/skillsPanel";
 import { isOwnedSkill } from "./settings/skills";
+import { EMPTY_SKILL_ACTIVATION } from "./settings/skillActivation";
 import {
   SkillEditorFile,
   SkillEditorMode,
@@ -385,6 +388,14 @@ class BradbitApp {
   private skillsError = "";
   private skillsState: SettingsSkillsState = { ...DEFAULT_SKILLS_STATE };
   private skillsRequest = 0;
+  private skillActivation: SkillActivationState = {
+    ...EMPTY_SKILL_ACTIVATION,
+  };
+  private skillsActivationBusyKey: string | null = null;
+  private skillsActivationError = "";
+  private skillsRuntime: SkillRuntimeState = { status: "idle", message: "" };
+  private pendingSkillsRestart = false;
+  private skillsRestartInFlight = false;
   private activeSkillEditor: SkillEditorPanel | null = null;
   private activeSkillEditorKey: string | null = null;
   private activeSkillImport: SkillImportPanel | null = null;
@@ -2167,11 +2178,22 @@ class BradbitApp {
     const root = this.folder?.rootPath ?? null;
     this.skillsLoading = true;
     this.skillsError = "";
+    this.skillsActivationError = "";
     this.renderSettingsIfOpen();
     try {
       const catalog = await backend.skillsList(root);
+      let activation: SkillActivationState | null = null;
+      try {
+        activation = await backend.skillActivationState(root);
+      } catch (error) {
+        this.skillsActivationError =
+          error instanceof Error ? error.message : String(error);
+      }
       if (request !== this.skillsRequest) return;
       this.skillsCatalog = catalog;
+      this.skillActivation =
+        activation ??
+        ({ ...EMPTY_SKILL_ACTIVATION, hasProject: Boolean(root) } as SkillActivationState);
       if (
         this.skillsState.selectedPath &&
         !catalog.skills.some(
@@ -2187,6 +2209,132 @@ class BradbitApp {
       if (request === this.skillsRequest) {
         this.skillsLoading = false;
         this.renderSettingsIfOpen();
+      }
+    }
+  }
+
+  private async setSkillActivation(
+    key: string,
+    target: "global" | "project",
+    active: boolean,
+  ): Promise<void> {
+    const root = this.folder?.rootPath ?? null;
+    this.skillsActivationBusyKey = key;
+    this.skillsActivationError = "";
+    this.renderSettingsIfOpen();
+    try {
+      this.skillActivation = await backend.skillActivationSet(
+        root,
+        key,
+        target,
+        active,
+      );
+    } catch (error) {
+      this.skillsActivationError =
+        error instanceof Error ? error.message : String(error);
+    }
+    this.skillsActivationBusyKey = null;
+    this.renderSettingsIfOpen();
+    if (!this.skillsActivationError) {
+      void this.restartSkillsRuntime();
+    }
+  }
+
+  private async clearSkillProjectActivation(key: string): Promise<void> {
+    const root = this.folder?.rootPath ?? null;
+    this.skillsActivationBusyKey = key;
+    this.skillsActivationError = "";
+    this.renderSettingsIfOpen();
+    try {
+      this.skillActivation = await backend.skillActivationClearProject(
+        root,
+        key,
+      );
+    } catch (error) {
+      this.skillsActivationError =
+        error instanceof Error ? error.message : String(error);
+    }
+    this.skillsActivationBusyKey = null;
+    this.renderSettingsIfOpen();
+    if (!this.skillsActivationError) {
+      void this.restartSkillsRuntime();
+    }
+  }
+
+  private runtimeStreaming(): boolean {
+    return this.chatState.streaming || this.welcomeChatState.streaming;
+  }
+
+  private maybeRestartSkillsRuntime(): void {
+    if (!this.pendingSkillsRestart || this.skillsRestartInFlight) return;
+    if (this.runtimeStreaming()) return;
+    void this.restartSkillsRuntime();
+  }
+
+  private async restartSkillsRuntime(): Promise<void> {
+    if (this.skillsRestartInFlight) {
+      this.pendingSkillsRestart = true;
+      return;
+    }
+    if (this.runtimeStreaming()) {
+      this.pendingSkillsRestart = true;
+      this.skillsRuntime = {
+        status: "pending",
+        message: t(
+          this.settings.language,
+          "settingsSkillActivationRuntimePending",
+        ),
+      };
+      this.renderSettingsIfOpen();
+      return;
+    }
+    this.pendingSkillsRestart = false;
+    this.skillsRestartInFlight = true;
+    this.skillsRuntime = {
+      status: "restarting",
+      message: t(
+        this.settings.language,
+        "settingsSkillActivationRuntimeRestarting",
+      ),
+    };
+    this.renderSettingsIfOpen();
+    try {
+      if (isTauriEnvironment()) {
+        const status = await backend.opencodeStatus();
+        if (status.running && status.root) {
+          await backend.opencodeStop();
+          await backend.opencodeStart(status.root);
+          this.skillsRuntime = {
+            status: "idle",
+            message: t(
+              this.settings.language,
+              "settingsSkillActivationRuntimeApplied",
+            ),
+          };
+        } else {
+          this.skillsRuntime = {
+            status: "idle",
+            message: t(
+              this.settings.language,
+              "settingsSkillActivationRuntimeNotRunning",
+            ),
+          };
+        }
+      }
+    } catch (error) {
+      this.skillsRuntime = {
+        status: "error",
+        message: `${t(
+          this.settings.language,
+          "settingsSkillActivationRuntimeError",
+        )} ${error instanceof Error ? error.message : String(error)}`,
+      };
+    } finally {
+      this.skillsRestartInFlight = false;
+      this.renderSettingsIfOpen();
+      if (this.pendingSkillsRestart) {
+        this.pendingSkillsRestart = false;
+        void this.restartSkillsRuntime();
       }
     }
   }
@@ -2922,6 +3070,7 @@ class BradbitApp {
     if (wasStreaming && !this.welcomeChatState.streaming) {
       void this.loadWelcomeRequest();
     }
+    this.maybeRestartSkillsRuntime();
   }
 
   private async replyWelcomePermission(
@@ -4603,6 +4752,7 @@ class BradbitApp {
       }
     }
     this.updateChatPanel();
+    this.maybeRestartSkillsRuntime();
   }
 
   private async sendChatMessage(rawText: string): Promise<void> {
@@ -9624,6 +9774,11 @@ class BradbitApp {
           onRefresh: () => void this.refreshSkills(),
           loadSkill: (path) =>
             backend.skillsRead(this.folder?.rootPath ?? null, path),
+          projectAvailable: Boolean(this.folder),
+          activation: this.skillActivation,
+          activationBusyKey: this.skillsActivationBusyKey,
+          activationError: this.skillsActivationError,
+          runtime: this.skillsRuntime,
           onCreate: () => this.openNewSkill(),
           onEdit: (skill) => void this.openEditSkill(skill),
           onDuplicate: (skill) => void this.openDuplicateSkill(skill),
@@ -9631,6 +9786,10 @@ class BradbitApp {
           onInstall: () => this.openInstallSkill(),
           onUpdate: (skill) => this.openUpdateSkill(skill),
           onExport: (skill) => this.openExportSkill(skill),
+          onSetActivation: (key, target, active) =>
+            void this.setSkillActivation(key, target, active),
+          onClearProjectActivation: (key) =>
+            void this.clearSkillProjectActivation(key),
         },
         searchAiModels: buildSearchAiModelOptions(
           this.byokStatus,

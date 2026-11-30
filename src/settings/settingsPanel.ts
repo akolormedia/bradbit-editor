@@ -4,9 +4,11 @@ import {
   ByokProviderStatus,
   Language,
   SearchAiEffort,
+  SkillActivationState,
   SkillCatalog,
   SkillDocument,
   SkillInfo,
+  SkillRuntimeState,
 } from "../types";
 import { COLOR_THEMES, ColorThemeId } from "../theme/palettes";
 import { createIcon } from "../ui/icons";
@@ -55,6 +57,11 @@ export interface SettingsSkillsOptions {
   onChange: (patch: Partial<SettingsSkillsState>) => void;
   onRefresh: () => void;
   loadSkill: (path: string) => Promise<SkillDocument>;
+  projectAvailable: boolean;
+  activation: SkillActivationState;
+  activationBusyKey: string | null;
+  activationError: string;
+  runtime: SkillRuntimeState;
   onCreate: () => void;
   onEdit: (skill: SkillInfo) => void;
   onDuplicate: (skill: SkillInfo) => void;
@@ -62,6 +69,12 @@ export interface SettingsSkillsOptions {
   onInstall: () => void;
   onUpdate: (skill: SkillInfo) => void;
   onExport: (skill: SkillInfo) => void;
+  onSetActivation: (
+    key: string,
+    target: "global" | "project",
+    active: boolean,
+  ) => void;
+  onClearProjectActivation: (key: string) => void;
 }
 
 export interface SettingsPanelOptions {
