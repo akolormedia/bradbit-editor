@@ -5,6 +5,7 @@ import {
   availableSkillSources,
   countEffectiveSkills,
   filterSkills,
+  isOwnedSkill,
   localizedSkillAliases,
   localizedSkillDescription,
   localizedSkillName,
@@ -178,5 +179,16 @@ describe("skills helpers (T-3.15.2)", () => {
     expect(skillStateLabelKey("invalid")).toBe(
       "settingsSkillsStateInvalid",
     );
+  });
+
+  it("only treats the app library and .bradbit project skills as editable", () => {
+    expect(isOwnedSkill(skill())).toBe(true);
+    expect(
+      isOwnedSkill(skill({ source: "kit", scope: "project" })),
+    ).toBe(true);
+    expect(isOwnedSkill(skill({ source: "opencode" }))).toBe(false);
+    expect(
+      isOwnedSkill(skill({ source: "app", scope: "project" })),
+    ).toBe(false);
   });
 });

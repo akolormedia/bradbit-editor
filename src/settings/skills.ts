@@ -30,6 +30,14 @@ export function skillState(skill: SkillInfo): SkillState {
   return skill.effective ? "effective" : "overridden";
 }
 
+/** Only the app library and the project's .bradbit folder are writable. */
+export function isOwnedSkill(skill: SkillInfo): boolean {
+  return (
+    (skill.scope === "global" && skill.source === "app") ||
+    (skill.scope === "project" && skill.source === "kit")
+  );
+}
+
 export function localizedSkillName(
   skill: SkillInfo,
   language: Language,

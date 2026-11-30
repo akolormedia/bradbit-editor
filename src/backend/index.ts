@@ -42,6 +42,9 @@ import {
   SearchMatch,
   SkillCatalog,
   SkillDocument,
+  SkillDraft,
+  SkillEditData,
+  SkillInfo,
   SkillValidation,
   TemplateInfo,
   WelcomeProjectRequest,
@@ -331,6 +334,70 @@ export const backend = {
     return tauriInvoke<SkillValidation>("skills_validate", {
       root: rootPath,
       path,
+    });
+  },
+
+  async skillLoad(
+    rootPath: string | null,
+    scope: "global" | "project",
+    id: string,
+  ): Promise<SkillEditData> {
+    if (!isTauriEnvironment()) {
+      throw new Error("Skills require the desktop app");
+    }
+    return tauriInvoke<SkillEditData>("skill_load", {
+      root: rootPath,
+      scope,
+      id,
+    });
+  },
+
+  async skillInspect(
+    rootPath: string | null,
+    path: string,
+  ): Promise<SkillEditData> {
+    if (!isTauriEnvironment()) {
+      throw new Error("Skills require the desktop app");
+    }
+    return tauriInvoke<SkillEditData>("skill_inspect", {
+      root: rootPath,
+      path,
+    });
+  },
+
+  async skillSave(
+    rootPath: string | null,
+    scope: "global" | "project",
+    originalId: string | null,
+    copyFromPath: string | null,
+    draft: SkillDraft,
+  ): Promise<SkillInfo> {
+    if (!isTauriEnvironment()) {
+      throw new Error("Skills require the desktop app");
+    }
+    return tauriInvoke<SkillInfo>("skill_save", {
+      root: rootPath,
+      scope,
+      originalId,
+      copyFromPath,
+      draft,
+    });
+  },
+
+  async skillDelete(
+    rootPath: string | null,
+    scope: "global" | "project",
+    id: string,
+    useTrash: boolean,
+  ): Promise<void> {
+    if (!isTauriEnvironment()) {
+      throw new Error("Skills require the desktop app");
+    }
+    await tauriInvoke<void>("skill_delete", {
+      root: rootPath,
+      scope,
+      id,
+      useTrash,
     });
   },
 

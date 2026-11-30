@@ -323,6 +323,106 @@ export const translations = {
     settingsSkillsDisabled: "Deshabilitada",
     settingsSkillsOverriddenBy: "Reemplazada por {path}",
     settingsSkillsCatalogWarnings: "Avisos del inventario ({count})",
+    settingsSkillEditorCreateAction: "Nueva skill",
+    settingsSkillEditorEditAction: "Editar",
+    settingsSkillEditorDuplicateAction: "Duplicar",
+    settingsSkillEditorDeleteAction: "Eliminar",
+    settingsSkillEditorThirdPartyHint:
+      "Esta skill pertenece a otra herramienta. Se muestra tal como está; duplícala para editarla.",
+    settingsSkillEditorNewTitle: "Nueva skill",
+    settingsSkillEditorEditTitle: "Editar skill",
+    settingsSkillEditorDuplicateTitle: "Duplicar skill",
+    settingsSkillEditorDuplicateHint:
+      "Se copiará «{name}» con sus archivos de apoyo. Ajusta el nombre y el ID antes de guardar.",
+    settingsSkillEditorLoading: "Cargando skill…",
+    settingsSkillEditorLoadError: "No se pudo cargar la skill.",
+    settingsSkillEditorCloseLoad: "Volver",
+    settingsSkillEditorScope: "Ámbito",
+    settingsSkillEditorScopeGlobal: "Global",
+    settingsSkillEditorScopeProject: "Proyecto",
+    settingsSkillEditorScopeHint:
+      "La biblioteca global está disponible en todos los proyectos; la del proyecto vive en .bradbit/skills.",
+    settingsSkillEditorScopeLocked:
+      "El ámbito no se puede cambiar al editar una skill existente.",
+    settingsSkillEditorScopeUnavailable:
+      "Abre una carpeta para guardar skills en el proyecto.",
+    settingsSkillEditorId: "ID",
+    settingsSkillEditorIdHint:
+      "Kebab-case, sin espacios. Se usa para las menciones y como nombre de la carpeta.",
+    settingsSkillEditorName: "Nombre",
+    settingsSkillEditorNameHint:
+      "El nombre visible de la skill en la biblioteca.",
+    settingsSkillEditorNamePlaceholder: "Revisión de borrador",
+    settingsSkillEditorDescription: "Descripción",
+    settingsSkillEditorDescriptionHint:
+      "El agente la usa para decidir cuándo cargar la skill. Sé específico.",
+    settingsSkillEditorDescriptionPlaceholder:
+      "Revisa un borrador en busca de continuidad, ritmo y preguntas abiertas.",
+    settingsSkillEditorAliases: "Alias",
+    settingsSkillEditorAliasesHint: "Separa los alias con comas.",
+    settingsSkillEditorAliasesPlaceholder: "revisar, corrección",
+    settingsSkillEditorAutoinvoke: "Auto-invocación",
+    settingsSkillEditorAutoinvokeHint:
+      "Permite que el agente cargue la skill por su cuenta cuando la necesite.",
+    settingsSkillEditorDisable: "Desactivar la invocación por el agente",
+    settingsSkillEditorDisableHint:
+      "La skill solo se cargará cuando se mencione explícitamente.",
+    settingsSkillEditorSpanish: "Español (i18n.es)",
+    settingsSkillEditorSpanishHint:
+      "Nombre, descripción y alias que verá el autor cuando la app esté en español.",
+    settingsSkillEditorSpanishName: "Nombre en español",
+    settingsSkillEditorSpanishDescription: "Descripción en español",
+    settingsSkillEditorSpanishAliases: "Alias en español",
+    settingsSkillEditorBody: "Instrucciones",
+    settingsSkillEditorBodyHint:
+      "Markdown que recibe el agente al cargar la skill.",
+    settingsSkillEditorEditTab: "Editar",
+    settingsSkillEditorPreviewTab: "Vista previa",
+    settingsSkillEditorBodyPlaceholder:
+      "Escribe las instrucciones de la skill…",
+    settingsSkillEditorBodyEmpty: "Aún no hay instrucciones.",
+    settingsSkillEditorSupportFiles: "Archivos de apoyo",
+    settingsSkillEditorSupportFilesHint:
+      "Plantillas, referencias y otros textos que acompañan al SKILL.md.",
+    settingsSkillEditorAddFile: "Añadir archivo",
+    settingsSkillEditorNewFile: "Nuevo archivo",
+    settingsSkillEditorEditingFile: "Editar archivo",
+    settingsSkillEditorNoFiles: "Sin archivos de apoyo.",
+    settingsSkillEditorFileNotEditable:
+      "No se puede editar aquí; se conservará tal como está.",
+    settingsSkillEditorEditFile: "Editar",
+    settingsSkillEditorRemoveFile: "Eliminar",
+    settingsSkillEditorFilePath: "Ruta",
+    settingsSkillEditorFilePathHint:
+      "Relativa a la skill, por ejemplo references/checklist.md",
+    settingsSkillEditorFileContent: "Contenido",
+    settingsSkillEditorSaveFile: "Guardar archivo",
+    settingsSkillEditorCancelFile: "Cancelar",
+    settingsSkillEditorFileError:
+      "Usa una ruta relativa sin «..», sin archivos ocultos y sin SKILL.md.",
+    settingsSkillEditorFileExists: "Ya existe un archivo con esa ruta.",
+    settingsSkillEditorErrorId:
+      "El ID debe usar kebab-case, por ejemplo review-draft.",
+    settingsSkillEditorErrorName: "El nombre no puede estar vacío.",
+    settingsSkillEditorErrorDescription: "La descripción es obligatoria.",
+    settingsSkillEditorSave: "Guardar skill",
+    settingsSkillEditorSaving: "Guardando…",
+    settingsSkillEditorSaveError: "No se pudo guardar la skill.",
+    settingsSkillEditorCancel: "Cancelar",
+    settingsSkillEditorDiscardTitle: "¿Descartar los cambios?",
+    settingsSkillEditorDiscardHint:
+      "Se perderán los cambios que aún no has guardado.",
+    settingsSkillEditorDiscard: "Descartar",
+    settingsSkillEditorKeepEditing: "Seguir editando",
+    settingsSkillEditorDeleteTitle: "¿Eliminar la skill?",
+    settingsSkillEditorDeletePrompt:
+      "Se eliminará «{name}» de {scope}. Podrás recuperarla desde la Papelera si eliges esa opción.",
+    settingsSkillEditorDeleteTrash: "Mover a la Papelera",
+    settingsSkillEditorDeletePermanentHint:
+      "Se eliminará definitivamente y no se podrá recuperar desde la app.",
+    settingsSkillEditorDeleteConfirm: "Eliminar",
+    settingsSkillEditorDeleteBusy: "Eliminando…",
+    settingsSkillEditorDeleteError: "No se pudo eliminar la skill.",
     settingsByokTitle: "Proveedores y claves",
     settingsByokHint:
       "Conecta tus propias claves. Se guardan en el Keychain de macOS y se inyectan al agente; nunca se escriben en el proyecto.",
@@ -1226,6 +1326,103 @@ export const translations = {
     settingsSkillsDisabled: "Disabled",
     settingsSkillsOverriddenBy: "Overridden by {path}",
     settingsSkillsCatalogWarnings: "Inventory warnings ({count})",
+    settingsSkillEditorCreateAction: "New skill",
+    settingsSkillEditorEditAction: "Edit",
+    settingsSkillEditorDuplicateAction: "Duplicate",
+    settingsSkillEditorDeleteAction: "Delete",
+    settingsSkillEditorThirdPartyHint:
+      "This skill belongs to another tool. It is shown as authored; duplicate it to edit it.",
+    settingsSkillEditorNewTitle: "New skill",
+    settingsSkillEditorEditTitle: "Edit skill",
+    settingsSkillEditorDuplicateTitle: "Duplicate skill",
+    settingsSkillEditorDuplicateHint:
+      "“{name}” will be copied with its support files. Adjust the name and ID before saving.",
+    settingsSkillEditorLoading: "Loading skill…",
+    settingsSkillEditorLoadError: "Could not load the skill.",
+    settingsSkillEditorCloseLoad: "Back",
+    settingsSkillEditorScope: "Scope",
+    settingsSkillEditorScopeGlobal: "Global",
+    settingsSkillEditorScopeProject: "Project",
+    settingsSkillEditorScopeHint:
+      "Global lives in the Bradbit library; project skills live in .bradbit/skills.",
+    settingsSkillEditorScopeLocked:
+      "The scope cannot be changed when editing an existing skill.",
+    settingsSkillEditorScopeUnavailable:
+      "Open a folder to save skills in the project.",
+    settingsSkillEditorId: "ID",
+    settingsSkillEditorIdHint:
+      "Kebab-case, no spaces. Used for mentions and as the folder name.",
+    settingsSkillEditorName: "Name",
+    settingsSkillEditorNameHint: "The skill name shown in the library.",
+    settingsSkillEditorNamePlaceholder: "Draft review",
+    settingsSkillEditorDescription: "Description",
+    settingsSkillEditorDescriptionHint:
+      "The agent uses it to decide when to load the skill. Be specific.",
+    settingsSkillEditorDescriptionPlaceholder:
+      "Review a draft for continuity, rhythm and open questions.",
+    settingsSkillEditorAliases: "Aliases",
+    settingsSkillEditorAliasesHint: "Separate aliases with commas.",
+    settingsSkillEditorAliasesPlaceholder: "check, proofread",
+    settingsSkillEditorAutoinvoke: "Auto-invocation",
+    settingsSkillEditorAutoinvokeHint:
+      "Lets the agent load the skill on its own when it needs it.",
+    settingsSkillEditorDisable: "Disable agent invocation",
+    settingsSkillEditorDisableHint:
+      "The skill will only load when it is explicitly mentioned.",
+    settingsSkillEditorSpanish: "Spanish (i18n.es)",
+    settingsSkillEditorSpanishHint:
+      "Name, description and aliases the author sees when the app is in Spanish.",
+    settingsSkillEditorSpanishName: "Spanish name",
+    settingsSkillEditorSpanishDescription: "Spanish description",
+    settingsSkillEditorSpanishAliases: "Spanish aliases",
+    settingsSkillEditorBody: "Instructions",
+    settingsSkillEditorBodyHint: "Markdown the agent receives when it loads the skill.",
+    settingsSkillEditorEditTab: "Edit",
+    settingsSkillEditorPreviewTab: "Preview",
+    settingsSkillEditorBodyPlaceholder: "Write the skill instructions…",
+    settingsSkillEditorBodyEmpty: "No instructions yet.",
+    settingsSkillEditorSupportFiles: "Support files",
+    settingsSkillEditorSupportFilesHint:
+      "Templates, references and other text that accompanies SKILL.md.",
+    settingsSkillEditorAddFile: "Add file",
+    settingsSkillEditorNewFile: "New file",
+    settingsSkillEditorEditingFile: "Edit file",
+    settingsSkillEditorNoFiles: "No support files.",
+    settingsSkillEditorFileNotEditable:
+      "It cannot be edited here; it will be preserved as is.",
+    settingsSkillEditorEditFile: "Edit",
+    settingsSkillEditorRemoveFile: "Remove",
+    settingsSkillEditorFilePath: "Path",
+    settingsSkillEditorFilePathHint:
+      "Relative to the skill, for example references/checklist.md",
+    settingsSkillEditorFileContent: "Content",
+    settingsSkillEditorSaveFile: "Save file",
+    settingsSkillEditorCancelFile: "Cancel",
+    settingsSkillEditorFileError:
+      "Use a relative path without “..”, hidden files or SKILL.md.",
+    settingsSkillEditorFileExists: "A file with that path already exists.",
+    settingsSkillEditorErrorId:
+      "The ID must use kebab-case, for example review-draft.",
+    settingsSkillEditorErrorName: "The name cannot be empty.",
+    settingsSkillEditorErrorDescription: "The description is required.",
+    settingsSkillEditorSave: "Save skill",
+    settingsSkillEditorSaving: "Saving…",
+    settingsSkillEditorSaveError: "Could not save the skill.",
+    settingsSkillEditorCancel: "Cancel",
+    settingsSkillEditorDiscardTitle: "Discard the changes?",
+    settingsSkillEditorDiscardHint:
+      "Changes that have not been saved will be lost.",
+    settingsSkillEditorDiscard: "Discard",
+    settingsSkillEditorKeepEditing: "Keep editing",
+    settingsSkillEditorDeleteTitle: "Delete the skill?",
+    settingsSkillEditorDeletePrompt:
+      "“{name}” will be removed from {scope}. You can recover it from the Trash if you choose that option.",
+    settingsSkillEditorDeleteTrash: "Move to Trash",
+    settingsSkillEditorDeletePermanentHint:
+      "It will be permanently deleted and cannot be recovered from the app.",
+    settingsSkillEditorDeleteConfirm: "Delete",
+    settingsSkillEditorDeleteBusy: "Deleting…",
+    settingsSkillEditorDeleteError: "Could not delete the skill.",
     settingsByokTitle: "Providers and keys",
     settingsByokHint:
       "Connect your own keys. They are stored in the macOS Keychain and injected into the agent; they are never written to the project.",

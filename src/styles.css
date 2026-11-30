@@ -5080,6 +5080,431 @@ textarea.text-input {
   color: var(--text-muted);
 }
 
+/* Skill editor (T-3.15.3) */
+.skill-editor-dialog {
+  width: min(980px, 96vw);
+  max-width: 980px;
+  height: min(90vh, 880px);
+  max-height: 94vh;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+.skill-editor {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.skill-editor-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 22px 14px;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-sidebar);
+}
+
+.skill-editor-header-text h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.skill-editor-header-text .settings-hint {
+  margin-top: 4px;
+}
+
+.skill-editor-close {
+  flex-shrink: 0;
+}
+
+.skill-editor-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.skill-editor-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.skill-editor-row.stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.skill-editor-row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.skill-editor-label {
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.skill-editor-row-text .settings-hint {
+  margin-top: 3px;
+}
+
+.skill-editor-control {
+  flex-shrink: 0;
+  width: 320px;
+}
+
+.skill-editor-row.stack .skill-editor-control {
+  width: 100%;
+}
+
+.skill-editor-control .text-input {
+  width: 100%;
+}
+
+.skill-editor-control textarea.text-input {
+  min-height: 64px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.skill-editor-scope-control {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.skill-editor-scope-control .settings-select {
+  min-width: 200px;
+}
+
+.skill-editor-scope-unavailable {
+  max-width: 260px;
+  text-align: right;
+}
+
+.skill-editor-control .settings-switch input:disabled + .settings-switch-track {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.skill-editor-i18n {
+  padding: 8px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  background: var(--bg-surface);
+}
+
+.skill-editor-i18n summary {
+  cursor: pointer;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.skill-editor-i18n[open] summary {
+  margin-bottom: 6px;
+}
+
+.skill-editor-i18n-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.skill-editor-simple-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.skill-editor-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color);
+}
+
+.skill-editor-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.skill-editor-section-head .settings-hint {
+  margin-top: 3px;
+}
+
+.skill-editor-tabs {
+  display: flex;
+  flex-shrink: 0;
+  padding: 2px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-input);
+}
+
+.skill-editor-tab {
+  padding: 4px 9px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.skill-editor-tab.active {
+  background: var(--bg-active);
+  color: var(--text-primary);
+}
+
+.skill-editor-body-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.skill-editor-body-textarea {
+  width: 100%;
+  min-height: 240px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.skill-editor-body-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.skill-editor-body-preview.markdown-preview {
+  height: auto;
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  background: var(--bg-surface);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.skill-editor-body-preview.markdown-preview > :first-child {
+  margin-top: 0;
+}
+
+.skill-editor-body-preview.markdown-preview > :last-child {
+  margin-bottom: 0;
+}
+
+.skill-editor-files {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.skill-editor-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 9px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-surface);
+}
+
+.skill-editor-file-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.skill-editor-file-info code {
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.skill-editor-file-info .settings-hint {
+  overflow-wrap: anywhere;
+}
+
+.skill-editor-file-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.skill-editor-remove {
+  color: var(--danger);
+}
+
+.skill-editor-file-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 10px;
+  border: 1px dashed var(--border-color);
+  border-radius: 7px;
+  background: var(--bg-surface);
+}
+
+.skill-editor-file-form:empty {
+  display: none;
+}
+
+.skill-editor-file-form-title {
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.skill-editor-file-path {
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.skill-editor-file-textarea {
+  min-height: 120px;
+  font-family: var(--font-mono) !important;
+  font-size: 11.5px !important;
+  line-height: 1.5 !important;
+  resize: vertical;
+}
+
+.skill-editor-file-error {
+  color: var(--danger);
+  font-size: 11.5px;
+}
+
+.skill-editor-file-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.skill-editor-field-error {
+  padding: 7px 9px;
+  border: 1px solid var(--danger);
+  border-radius: 6px;
+  background: rgba(243, 108, 108, 0.12);
+  color: var(--danger);
+  font-size: 11.5px;
+}
+
+.skill-editor-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 22px;
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-sidebar);
+}
+
+.skill-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.skill-editor-discard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--danger);
+  border-radius: 6px;
+  background: rgba(243, 108, 108, 0.12);
+  color: var(--text-primary);
+  font-size: 11.5px;
+}
+
+.skill-editor-discard[hidden],
+.skill-editor-body-preview[hidden],
+.skill-editor-body-textarea[hidden],
+.skill-editor-error[hidden],
+.skill-editor-field-error[hidden] {
+  display: none !important;
+}
+
+.skill-editor-discard p {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.skill-editor-discard-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.skill-editor-status {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  padding: 20px 22px;
+}
+
+.skill-editor-status .modal-footer {
+  margin-top: auto;
+}
+
+.skill-detail-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 4px;
+}
+
+.skill-detail-third-party {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.confirm-skill-delete-dialog .skill-delete-trash {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
 /* BYOK providers (T-3.1.9) */
 .byok-stack {
   min-width: 340px;

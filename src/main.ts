@@ -42,6 +42,8 @@ import {
   RecentProject,
   SearchMatch,
   SkillCatalog,
+  SkillDraft,
+  SkillInfo,
   TemplateInfo,
   WelcomeProjectRequest,
   WelcomeTemplate,
@@ -126,6 +128,18 @@ import {
   DEFAULT_SKILLS_STATE,
   SettingsSkillsState,
 } from "./settings/skillsPanel";
+import { isOwnedSkill } from "./settings/skills";
+import {
+  SkillEditorFile,
+  SkillEditorMode,
+  SkillSaveRequest,
+  SkillScope,
+  draftFromEditData,
+  duplicateDraftFrom,
+  editorFilesFrom,
+  emptySkillDraft,
+} from "./settings/skillEditor";
+import { SkillEditorPanel } from "./settings/skillEditorPanel";
 import {
   byokProviderFromDraft,
   ByokDraft,
@@ -292,6 +306,25 @@ type ModalState =
       error?: string;
     }
   | { kind: "confirm-unsaved"; tabPath: string; tabName: string }
+  | {
+      kind: "skill-editor";
+      mode: SkillEditorMode;
+      scope: SkillScope;
+      original: SkillInfo | null;
+      copyFromPath: string | null;
+      sourceName: string | null;
+      status: "loading" | "ready" | "error";
+      draft?: SkillDraft;
+      files?: SkillEditorFile[];
+      error?: string;
+    }
+  | {
+      kind: "confirm-skill-delete";
+      skill: SkillInfo;
+      useTrash: boolean;
+      busy: boolean;
+      error?: string;
+    }
   | { kind: "confirm-project-replace"; replacement: string };
 
 /** Shortcuts owned by the native menu when running inside Tauri. */
@@ -348,6 +381,8 @@ class BradbitApp {
   private skillsError = "";
   private skillsState: SettingsSkillsState = { ...DEFAULT_SKILLS_STATE };
   private skillsRequest = 0;
+  private activeSkillEditor: SkillEditorPanel | null = null;
+  private activeSkillEditorKey: string | null = null;
   private statusNotice = "";
   private gitStatus: GitStatus | null = null;
   private gitHistory: GitCommit[] = [];
@@ -1898,6 +1933,186 @@ class BradbitApp {
 
   private renderSettingsIfOpen(): void {
     if (this.modal.kind === "settings" && this.settingsCategory === "skills") {
+      this.render();
+    }
+  }
+
+  private openNewSkill(): void {
+    this.settingsCategory = "skills";
+    this.modal = {
+      kind: "skill-editor",
+      mode: "create",
+      scope: this.folder ? "project" : "global",
+      original: null,
+      copyFromPath: null,
+      sourceName: null,
+      status: "ready",
+      draft: emptySkillDraft(),
+      files: [],
+    };
+    this.render();
+  }
+
+  private async openEditSkill(skill: SkillInfo): Promise<void> {
+    if (!isOwnedSkill(skill)) return;
+    this.settingsCategory = "skills";
+    const modal = {
+      kind: "skill-editor" as const,
+      mode: "edit" as const,
+      scope: skill.scope,
+      original: skill,
+      copyFromPath: null,
+      sourceName: null,
+      status: "loading" as const,
+    };
+    this.modal = modal;
+    this.render();
+    try {
+      const data = await backend.skillLoad(
+        this.folder?.rootPath ?? null,
+        skill.scope,
+        skill.id,
+      );
+      if (
+        this.modal.kind !== "skill-editor" ||
+        this.modal.mode !== "edit" ||
+        this.modal.original?.path !== skill.path
+      ) {
+        return;
+      }
+      this.modal = {
+        ...this.modal,
+        status: "ready",
+        draft: draftFromEditData(data),
+        files: editorFilesFrom(data),
+      };
+    } catch (error) {
+      if (
+        this.modal.kind !== "skill-editor" ||
+        this.modal.mode !== "edit" ||
+        this.modal.original?.path !== skill.path
+      ) {
+        return;
+      }
+      this.modal = {
+        ...this.modal,
+        status: "error",
+        error: error instanceof Error ? error.message : String(error),
+      };
+    }
+    this.render();
+  }
+
+  private async openDuplicateSkill(skill: SkillInfo): Promise<void> {
+    this.settingsCategory = "skills";
+    const scope: SkillScope = this.folder ? "project" : "global";
+    this.modal = {
+      kind: "skill-editor",
+      mode: "duplicate",
+      scope,
+      original: skill,
+      copyFromPath: skill.path,
+      sourceName: skill.name,
+      status: "loading",
+    };
+    this.render();
+    try {
+      const data = await backend.skillInspect(
+        this.folder?.rootPath ?? null,
+        skill.path,
+      );
+      if (
+        this.modal.kind !== "skill-editor" ||
+        this.modal.mode !== "duplicate" ||
+        this.modal.original?.path !== skill.path
+      ) {
+        return;
+      }
+      this.modal = {
+        ...this.modal,
+        status: "ready",
+        draft: duplicateDraftFrom(
+          data,
+          this.skillsCatalog?.skills ?? [],
+          scope,
+          this.settings.language,
+        ),
+        files: editorFilesFrom(data),
+      };
+    } catch (error) {
+      if (
+        this.modal.kind !== "skill-editor" ||
+        this.modal.mode !== "duplicate" ||
+        this.modal.original?.path !== skill.path
+      ) {
+        return;
+      }
+      this.modal = {
+        ...this.modal,
+        status: "error",
+        error: error instanceof Error ? error.message : String(error),
+      };
+    }
+    this.render();
+  }
+
+  private async saveSkillEditor(
+    request: SkillSaveRequest,
+  ): Promise<void> {
+    const saved = await backend.skillSave(
+      this.folder?.rootPath ?? null,
+      request.scope,
+      request.originalId,
+      request.copyFromPath,
+      request.draft,
+    );
+    this.skillsState = { ...this.skillsState, selectedPath: saved.path };
+    this.skillsCatalog = null;
+    this.settingsCategory = "skills";
+    this.modal = { kind: "settings" };
+    this.render();
+    void this.refreshSkills();
+  }
+
+  private openDeleteSkill(skill: SkillInfo): void {
+    if (!isOwnedSkill(skill)) return;
+    this.settingsCategory = "skills";
+    this.modal = {
+      kind: "confirm-skill-delete",
+      skill,
+      useTrash: /Mac/i.test(navigator.platform || navigator.userAgent),
+      busy: false,
+    };
+    this.render();
+  }
+
+  private async confirmSkillDelete(): Promise<void> {
+    if (this.modal.kind !== "confirm-skill-delete") return;
+    const modal = this.modal;
+    this.modal = { ...modal, busy: true, error: undefined };
+    this.render();
+    try {
+      await backend.skillDelete(
+        this.folder?.rootPath ?? null,
+        modal.skill.scope,
+        modal.skill.id,
+        modal.useTrash,
+      );
+      if (this.skillsState.selectedPath === modal.skill.path) {
+        this.skillsState = { ...this.skillsState, selectedPath: null };
+      }
+      this.skillsCatalog = null;
+      this.settingsCategory = "skills";
+      this.modal = { kind: "settings" };
+      this.render();
+      void this.refreshSkills();
+    } catch (error) {
+      if (this.modal.kind !== "confirm-skill-delete") return;
+      this.modal = {
+        ...modal,
+        busy: false,
+        error: error instanceof Error ? error.message : String(error),
+      };
       this.render();
     }
   }
@@ -6256,6 +6471,15 @@ class BradbitApp {
       const mod = e.metaKey || e.ctrlKey;
       if (e.key === "Escape" && this.modal.kind !== "none") {
         e.preventDefault();
+        if (this.modal.kind === "skill-editor") {
+          if (this.activeSkillEditor) {
+            this.activeSkillEditor.requestCancel();
+          } else {
+            this.modal = { kind: "settings" };
+            this.render();
+          }
+          return;
+        }
         this.modal = { kind: "none" };
         this.render();
         return;
@@ -9031,11 +9255,202 @@ class BradbitApp {
     window.setTimeout(() => searchInput.focus(), 10);
   }
 
+  private skillEditorTitle(
+    lang: AppSettings["language"],
+    mode: SkillEditorMode,
+  ): string {
+    return t(
+      lang,
+      mode === "edit"
+        ? "settingsSkillEditorEditTitle"
+        : mode === "duplicate"
+          ? "settingsSkillEditorDuplicateTitle"
+          : "settingsSkillEditorNewTitle",
+    );
+  }
+
+  private renderSkillEditor(
+    dialog: HTMLElement,
+    lang: AppSettings["language"],
+    modal: Extract<ModalState, { kind: "skill-editor" }>,
+  ): void {
+    dialog.classList.add("skill-editor-dialog");
+    if (modal.status === "ready" && modal.draft) {
+      const key = `${modal.mode}:${modal.original?.path ?? ""}:${
+        modal.copyFromPath ?? ""
+      }`;
+      if (this.activeSkillEditor && this.activeSkillEditorKey === key) {
+        dialog.appendChild(this.activeSkillEditor.element);
+        return;
+      }
+      const panel = new SkillEditorPanel({
+        language: lang,
+        mode: modal.mode,
+        scope: modal.scope,
+        projectAvailable: Boolean(this.folder),
+        sourceName: modal.sourceName,
+        initialDraft: modal.draft,
+        initialFiles: modal.files ?? [],
+        originalId: modal.original?.id ?? null,
+        copyFromPath: modal.copyFromPath,
+        onCancel: () => {
+          this.modal = { kind: "settings" };
+          this.render();
+        },
+        onSave: (request) => this.saveSkillEditor(request),
+      });
+      this.activeSkillEditor = panel;
+      this.activeSkillEditorKey = key;
+      dialog.appendChild(panel.element);
+      return;
+    }
+
+    this.activeSkillEditor = null;
+    this.activeSkillEditorKey = null;
+
+    const status = document.createElement("div");
+    status.className = "skill-editor-status";
+    const header = document.createElement("header");
+    header.className = "skill-editor-header";
+    const title = document.createElement("h3");
+    title.textContent = this.skillEditorTitle(lang, modal.mode);
+    header.appendChild(title);
+    status.appendChild(header);
+
+    if (modal.status === "loading") {
+      const loading = document.createElement("p");
+      loading.className = "settings-hint";
+      loading.textContent = t(lang, "settingsSkillEditorLoading");
+      status.appendChild(loading);
+    } else {
+      const error = document.createElement("div");
+      error.className = "error-banner";
+      error.textContent = modal.error
+        ? `${t(lang, "settingsSkillEditorLoadError")} ${modal.error}`
+        : t(lang, "settingsSkillEditorLoadError");
+      status.appendChild(error);
+    }
+
+    const footer = document.createElement("div");
+    footer.className = "modal-footer";
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "toolbar-btn";
+    back.dataset.testid = "skill-editor-back";
+    back.textContent = t(lang, "settingsSkillEditorCloseLoad");
+    back.onclick = () => {
+      this.modal = { kind: "settings" };
+      this.render();
+    };
+    footer.appendChild(back);
+    if (modal.status === "error") {
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "toolbar-btn primary";
+      retry.textContent = t(lang, "settingsSkillsRetry");
+      retry.onclick = () => {
+        if (modal.original) {
+          if (modal.mode === "edit") {
+            void this.openEditSkill(modal.original);
+          } else if (modal.mode === "duplicate") {
+            void this.openDuplicateSkill(modal.original);
+          }
+        }
+      };
+      footer.appendChild(retry);
+    }
+    status.appendChild(footer);
+    dialog.appendChild(status);
+  }
+
+  private renderSkillDelete(
+    dialog: HTMLElement,
+    lang: AppSettings["language"],
+    modal: Extract<ModalState, { kind: "confirm-skill-delete" }>,
+  ): void {
+    dialog.classList.add("confirm-skill-delete-dialog");
+    const title = document.createElement("h3");
+    title.textContent = t(lang, "settingsSkillEditorDeleteTitle");
+    const prompt = document.createElement("p");
+    prompt.textContent = t(lang, "settingsSkillEditorDeletePrompt", {
+      name: modal.skill.name,
+      scope: t(
+        lang,
+        modal.skill.scope === "project"
+          ? "settingsSkillEditorScopeProject"
+          : "settingsSkillEditorScopeGlobal",
+      ),
+    });
+
+    const trashLabel = document.createElement("label");
+    trashLabel.className = "skill-delete-trash";
+    const trash = document.createElement("input");
+    trash.type = "checkbox";
+    trash.checked = modal.useTrash;
+    trash.disabled = modal.busy;
+    trash.dataset.testid = "skill-delete-trash";
+    trash.onchange = () => {
+      this.modal = { ...modal, useTrash: trash.checked };
+      this.render();
+    };
+    const trashText = document.createElement("span");
+    trashText.textContent = t(lang, "settingsSkillEditorDeleteTrash");
+    trashLabel.append(trash, trashText);
+
+    dialog.append(title, prompt, trashLabel);
+    if (!modal.useTrash) {
+      const permanent = document.createElement("p");
+      permanent.className = "settings-hint skill-delete-permanent";
+      permanent.textContent = t(
+        lang,
+        "settingsSkillEditorDeletePermanentHint",
+      );
+      dialog.appendChild(permanent);
+    }
+    if (modal.error) {
+      const error = document.createElement("div");
+      error.className = "error-banner";
+      error.textContent = `${t(lang, "settingsSkillEditorDeleteError")} ${modal.error}`;
+      dialog.appendChild(error);
+    }
+
+    const footer = document.createElement("div");
+    footer.className = "modal-footer";
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "toolbar-btn";
+    cancel.disabled = modal.busy;
+    cancel.textContent = t(lang, "cancel");
+    cancel.onclick = () => {
+      this.modal = { kind: "settings" };
+      this.render();
+    };
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "toolbar-btn danger";
+    remove.dataset.testid = "skill-delete-confirm";
+    remove.disabled = modal.busy;
+    remove.textContent = t(
+      lang,
+      modal.busy
+        ? "settingsSkillEditorDeleteBusy"
+        : "settingsSkillEditorDeleteConfirm",
+    );
+    remove.onclick = () => void this.confirmSkillDelete();
+    footer.append(cancel, remove);
+    dialog.appendChild(footer);
+  }
+
   private renderModal(lang: AppSettings["language"]): HTMLElement {
+    if (this.modal.kind !== "skill-editor") {
+      this.activeSkillEditor = null;
+      this.activeSkillEditorKey = null;
+    }
     const backdrop = document.createElement("div");
     backdrop.className = "modal-backdrop";
     backdrop.onclick = (e) => {
       if (e.target === backdrop) {
+        if (this.modal.kind === "skill-editor") return;
         this.modal = { kind: "none" };
         this.render();
       }
@@ -9073,6 +9488,10 @@ class BradbitApp {
           onRefresh: () => void this.refreshSkills(),
           loadSkill: (path) =>
             backend.skillsRead(this.folder?.rootPath ?? null, path),
+          onCreate: () => this.openNewSkill(),
+          onEdit: (skill) => void this.openEditSkill(skill),
+          onDuplicate: (skill) => void this.openDuplicateSkill(skill),
+          onDelete: (skill) => this.openDeleteSkill(skill),
         },
         searchAiModels: buildSearchAiModelOptions(
           this.byokStatus,
@@ -9113,6 +9532,10 @@ class BradbitApp {
         onClose: () => this.closeModal(),
       });
       dialog.appendChild(panel.element);
+    } else if (this.modal.kind === "skill-editor") {
+      this.renderSkillEditor(dialog, lang, this.modal);
+    } else if (this.modal.kind === "confirm-skill-delete") {
+      this.renderSkillDelete(dialog, lang, this.modal);
     } else if (this.modal.kind === "connect-model") {
       const modalState = this.modal;
       const fromSettings = modalState.fromSettings ?? false;

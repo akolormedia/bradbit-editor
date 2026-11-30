@@ -6,6 +6,7 @@ import {
   SearchAiEffort,
   SkillCatalog,
   SkillDocument,
+  SkillInfo,
 } from "../types";
 import { COLOR_THEMES, ColorThemeId } from "../theme/palettes";
 import { createIcon } from "../ui/icons";
@@ -54,6 +55,10 @@ export interface SettingsSkillsOptions {
   onChange: (patch: Partial<SettingsSkillsState>) => void;
   onRefresh: () => void;
   loadSkill: (path: string) => Promise<SkillDocument>;
+  onCreate: () => void;
+  onEdit: (skill: SkillInfo) => void;
+  onDuplicate: (skill: SkillInfo) => void;
+  onDelete: (skill: SkillInfo) => void;
 }
 
 export interface SettingsPanelOptions {
