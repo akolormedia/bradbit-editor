@@ -97,6 +97,9 @@ function options(
     onEdit: vi.fn(),
     onDuplicate: vi.fn(),
     onDelete: vi.fn(),
+    onInstall: vi.fn(),
+    onUpdate: vi.fn(),
+    onExport: vi.fn(),
     ...overrides,
   };
 }
@@ -393,11 +396,24 @@ describe("skills browser (T-3.15.2)", () => {
     expect(onCreate).toHaveBeenCalledOnce();
   });
 
-  it("offers edit, duplicate and delete for app-managed skills", () => {
+  it("installs skills from the inventory toolbar", () => {
+    const onInstall = vi.fn();
+    const browser = mount(options({ onInstall }));
+    browser.element
+      .querySelector<HTMLButtonElement>('[data-testid="skills-install"]')!
+      .click();
+    expect(onInstall).toHaveBeenCalledOnce();
+  });
+
+  it("offers edit, duplicate, update, export and delete for app-managed skills", () => {
     const onEdit = vi.fn();
     const onDuplicate = vi.fn();
     const onDelete = vi.fn();
-    const browser = mount(options({ onEdit, onDuplicate, onDelete }));
+    const onUpdate = vi.fn();
+    const onExport = vi.fn();
+    const browser = mount(
+      options({ onEdit, onDuplicate, onDelete, onUpdate, onExport }),
+    );
     card(browser.element, REVIEW.path)!.click();
 
     const edit = browser.element.querySelector<HTMLButtonElement>(
@@ -406,23 +422,37 @@ describe("skills browser (T-3.15.2)", () => {
     const duplicate = browser.element.querySelector<HTMLButtonElement>(
       '[data-testid="skill-detail-duplicate"]',
     )!;
+    const update = browser.element.querySelector<HTMLButtonElement>(
+      '[data-testid="skill-detail-update"]',
+    )!;
+    const exportButton = browser.element.querySelector<HTMLButtonElement>(
+      '[data-testid="skill-detail-export"]',
+    )!;
     const remove = browser.element.querySelector<HTMLButtonElement>(
       '[data-testid="skill-detail-delete"]',
     )!;
 
     edit.click();
     duplicate.click();
+    update.click();
+    exportButton.click();
     remove.click();
     expect(onEdit).toHaveBeenCalledWith(REVIEW);
     expect(onDuplicate).toHaveBeenCalledWith(REVIEW);
+    expect(onUpdate).toHaveBeenCalledWith(REVIEW);
+    expect(onExport).toHaveBeenCalledWith(REVIEW);
     expect(onDelete).toHaveBeenCalledWith(REVIEW);
   });
 
-  it("only offers an editable duplicate for compatibility skills", () => {
+  it("only offers duplicate and export for compatibility skills", () => {
     const onEdit = vi.fn();
     const onDuplicate = vi.fn();
     const onDelete = vi.fn();
-    const browser = mount(options({ onEdit, onDuplicate, onDelete }));
+    const onUpdate = vi.fn();
+    const onExport = vi.fn();
+    const browser = mount(
+      options({ onEdit, onDuplicate, onDelete, onUpdate, onExport }),
+    );
     card(browser.element, OVERRIDDEN.path)!.click();
 
     expect(
@@ -431,11 +461,19 @@ describe("skills browser (T-3.15.2)", () => {
     expect(
       browser.element.querySelector('[data-testid="skill-detail-delete"]'),
     ).toBeNull();
+    expect(
+      browser.element.querySelector('[data-testid="skill-detail-update"]'),
+    ).toBeNull();
     browser.element
       .querySelector<HTMLButtonElement>('[data-testid="skill-detail-duplicate"]')!
       .click();
+    browser.element
+      .querySelector<HTMLButtonElement>('[data-testid="skill-detail-export"]')!
+      .click();
     expect(onDuplicate).toHaveBeenCalledWith(OVERRIDDEN);
+    expect(onExport).toHaveBeenCalledWith(OVERRIDDEN);
     expect(onEdit).not.toHaveBeenCalled();
+    expect(onUpdate).not.toHaveBeenCalled();
     expect(onDelete).not.toHaveBeenCalled();
     expect(browser.element.textContent).toContain(
       "Esta skill pertenece a otra herramienta.",

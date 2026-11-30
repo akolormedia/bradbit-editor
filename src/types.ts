@@ -398,6 +398,42 @@ export interface SkillDraft {
   removedFiles: string[];
 }
 
+export interface SkillImportFile {
+  path: string;
+  size: number;
+  binary: boolean;
+}
+
+export interface SkillImportPreview {
+  source: string;
+  sourceKind: "folder" | "zip";
+  label: string;
+  suggestedId: string;
+  name: string;
+  description: string;
+  valid: boolean;
+  errors: string[];
+  warnings: string[];
+  files: SkillImportFile[];
+  totalBytes: number;
+  hasBinary: boolean;
+}
+
+export type SkillImportStrategy = "skip" | "replace" | "rename";
+
+export interface SkillImportRequest {
+  source: string;
+  scope: "global" | "project";
+  id: string;
+  strategy: SkillImportStrategy;
+}
+
+export interface SkillExportResult {
+  path: string;
+  files: number;
+  bytes: number;
+}
+
 export interface SkillValidation {
   valid: boolean;
   errors: string[];

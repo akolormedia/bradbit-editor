@@ -59,6 +59,9 @@ export interface SettingsSkillsOptions {
   onEdit: (skill: SkillInfo) => void;
   onDuplicate: (skill: SkillInfo) => void;
   onDelete: (skill: SkillInfo) => void;
+  onInstall: () => void;
+  onUpdate: (skill: SkillInfo) => void;
+  onExport: (skill: SkillInfo) => void;
 }
 
 export interface SettingsPanelOptions {

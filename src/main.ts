@@ -140,6 +140,8 @@ import {
   emptySkillDraft,
 } from "./settings/skillEditor";
 import { SkillEditorPanel } from "./settings/skillEditorPanel";
+import { SkillImportPanel } from "./settings/skillImportPanel";
+import { SkillExportPanel } from "./settings/skillExportPanel";
 import {
   byokProviderFromDraft,
   ByokDraft,
@@ -325,6 +327,8 @@ type ModalState =
       busy: boolean;
       error?: string;
     }
+  | { kind: "skill-import"; key: string; preset: SkillInfo | null }
+  | { kind: "skill-export"; skill: SkillInfo }
   | { kind: "confirm-project-replace"; replacement: string };
 
 /** Shortcuts owned by the native menu when running inside Tauri. */
@@ -383,6 +387,10 @@ class BradbitApp {
   private skillsRequest = 0;
   private activeSkillEditor: SkillEditorPanel | null = null;
   private activeSkillEditorKey: string | null = null;
+  private activeSkillImport: SkillImportPanel | null = null;
+  private activeSkillImportKey: string | null = null;
+  private activeSkillExport: SkillExportPanel | null = null;
+  private activeSkillExportKey: string | null = null;
   private statusNotice = "";
   private gitStatus: GitStatus | null = null;
   private gitHistory: GitCommit[] = [];
@@ -2115,6 +2123,38 @@ class BradbitApp {
       };
       this.render();
     }
+  }
+
+  private openInstallSkill(): void {
+    this.settingsCategory = "skills";
+    this.modal = { kind: "skill-import", key: "install", preset: null };
+    this.render();
+  }
+
+  private openUpdateSkill(skill: SkillInfo): void {
+    if (!isOwnedSkill(skill)) return;
+    this.settingsCategory = "skills";
+    this.modal = {
+      kind: "skill-import",
+      key: `update:${skill.path}`,
+      preset: skill,
+    };
+    this.render();
+  }
+
+  private openExportSkill(skill: SkillInfo): void {
+    this.settingsCategory = "skills";
+    this.modal = { kind: "skill-export", skill };
+    this.render();
+  }
+
+  private finishSkillImport(skill: SkillInfo): void {
+    this.skillsState = { ...this.skillsState, selectedPath: skill.path };
+    this.skillsCatalog = null;
+    this.settingsCategory = "skills";
+    this.modal = { kind: "settings" };
+    this.render();
+    void this.refreshSkills();
   }
 
   /**
@@ -6480,6 +6520,24 @@ class BradbitApp {
           }
           return;
         }
+        if (this.modal.kind === "skill-import") {
+          if (this.activeSkillImport) {
+            this.activeSkillImport.requestCancel();
+          } else {
+            this.modal = { kind: "settings" };
+            this.render();
+          }
+          return;
+        }
+        if (this.modal.kind === "skill-export") {
+          if (this.activeSkillExport) {
+            this.activeSkillExport.requestCancel();
+          } else {
+            this.modal = { kind: "settings" };
+            this.render();
+          }
+          return;
+        }
         this.modal = { kind: "none" };
         this.render();
         return;
@@ -9441,16 +9499,94 @@ class BradbitApp {
     dialog.appendChild(footer);
   }
 
+  private renderSkillImport(
+    dialog: HTMLElement,
+    lang: AppSettings["language"],
+    modal: Extract<ModalState, { kind: "skill-import" }>,
+  ): void {
+    dialog.classList.add("skill-import-dialog");
+    if (this.activeSkillImport && this.activeSkillImportKey === modal.key) {
+      dialog.appendChild(this.activeSkillImport.element);
+      return;
+    }
+    const panel = new SkillImportPanel({
+      language: lang,
+      projectAvailable: Boolean(this.folder),
+      skills: this.skillsCatalog?.skills ?? [],
+      preset: modal.preset,
+      onCancel: () => {
+        this.modal = { kind: "settings" };
+        this.render();
+      },
+      pickFolder: () => backend.pickFolderDialog(),
+      pickZip: () => backend.pickSkillZipDialog(),
+      analyze: (source) => backend.skillAnalyzeImport(source),
+      importSkill: (request) =>
+        backend.skillImport(this.folder?.rootPath ?? null, request),
+      onImported: (skill) => this.finishSkillImport(skill),
+    });
+    this.activeSkillImport = panel;
+    this.activeSkillImportKey = modal.key;
+    dialog.appendChild(panel.element);
+  }
+
+  private renderSkillExport(
+    dialog: HTMLElement,
+    lang: AppSettings["language"],
+    modal: Extract<ModalState, { kind: "skill-export" }>,
+  ): void {
+    dialog.classList.add("skill-export-dialog");
+    const key = modal.skill.path;
+    if (this.activeSkillExport && this.activeSkillExportKey === key) {
+      dialog.appendChild(this.activeSkillExport.element);
+      return;
+    }
+    const panel = new SkillExportPanel({
+      language: lang,
+      skill: modal.skill,
+      onCancel: () => {
+        this.modal = { kind: "settings" };
+        this.render();
+      },
+      pickFolder: () => backend.pickFolderDialog(),
+      pickZip: (defaultName) => backend.pickSkillExportZipDialog(defaultName),
+      exportSkill: (destination, format) =>
+        backend.skillExport(
+          this.folder?.rootPath ?? null,
+          modal.skill.path,
+          destination,
+          format,
+        ),
+    });
+    this.activeSkillExport = panel;
+    this.activeSkillExportKey = key;
+    dialog.appendChild(panel.element);
+  }
+
   private renderModal(lang: AppSettings["language"]): HTMLElement {
     if (this.modal.kind !== "skill-editor") {
       this.activeSkillEditor = null;
       this.activeSkillEditorKey = null;
     }
+    if (this.modal.kind !== "skill-import") {
+      this.activeSkillImport = null;
+      this.activeSkillImportKey = null;
+    }
+    if (this.modal.kind !== "skill-export") {
+      this.activeSkillExport = null;
+      this.activeSkillExportKey = null;
+    }
     const backdrop = document.createElement("div");
     backdrop.className = "modal-backdrop";
     backdrop.onclick = (e) => {
       if (e.target === backdrop) {
-        if (this.modal.kind === "skill-editor") return;
+        if (
+          this.modal.kind === "skill-editor" ||
+          this.modal.kind === "skill-import" ||
+          this.modal.kind === "skill-export"
+        ) {
+          return;
+        }
         this.modal = { kind: "none" };
         this.render();
       }
@@ -9492,6 +9628,9 @@ class BradbitApp {
           onEdit: (skill) => void this.openEditSkill(skill),
           onDuplicate: (skill) => void this.openDuplicateSkill(skill),
           onDelete: (skill) => this.openDeleteSkill(skill),
+          onInstall: () => this.openInstallSkill(),
+          onUpdate: (skill) => this.openUpdateSkill(skill),
+          onExport: (skill) => this.openExportSkill(skill),
         },
         searchAiModels: buildSearchAiModelOptions(
           this.byokStatus,
@@ -9534,6 +9673,10 @@ class BradbitApp {
       dialog.appendChild(panel.element);
     } else if (this.modal.kind === "skill-editor") {
       this.renderSkillEditor(dialog, lang, this.modal);
+    } else if (this.modal.kind === "skill-import") {
+      this.renderSkillImport(dialog, lang, this.modal);
+    } else if (this.modal.kind === "skill-export") {
+      this.renderSkillExport(dialog, lang, this.modal);
     } else if (this.modal.kind === "confirm-skill-delete") {
       this.renderSkillDelete(dialog, lang, this.modal);
     } else if (this.modal.kind === "connect-model") {
