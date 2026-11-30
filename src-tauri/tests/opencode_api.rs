@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 
 use bradbit_editor_lib::opencode::client::OpenCodeClient;
+use bradbit_editor_lib::opencode::{PromptMention, PromptSkill};
 
 #[derive(Debug, Clone)]
 struct Recorded {
@@ -201,7 +202,7 @@ fn client_covers_info_models_sessions_prompts_interrupts_and_events() {
     assert_eq!(session.id, "ses_test");
 
     client.update_session_title("ses_test", "Renamed").unwrap();
-    client.prompt("ses_test", "hola").unwrap();
+    client.prompt("ses_test", "hola", &[]).unwrap();
     assert!(client.interrupt("ses_test").unwrap());
 
     let messages = client.session_messages("ses_test").unwrap();
@@ -239,7 +240,23 @@ fn client_covers_info_models_sessions_prompts_interrupts_and_events() {
     client
         .switch_model("ses_test", "opencode-go", "hy4", Some("high"))
         .unwrap();
-    client.run_command("ses_test", "idea", "una idea").unwrap();
+    client
+        .run_command(
+            "ses_test",
+            "idea",
+            "@review una idea",
+            &[PromptSkill {
+                id: "review".to_string(),
+                name: "Review".to_string(),
+                text: "@review".to_string(),
+                mention: PromptMention {
+                    start: 0,
+                    end: 7,
+                    text: "@review".to_string(),
+                },
+            }],
+        )
+        .unwrap();
 
     let mut events = Vec::new();
     client.subscribe_events(|event| events.push(event)).unwrap();
@@ -308,12 +325,14 @@ fn client_covers_info_models_sessions_prompts_interrupts_and_events() {
         .expect("command request");
     let body: serde_json::Value = serde_json::from_str(&command.body).unwrap();
     assert_eq!(body["name"], "idea");
-    assert_eq!(body["text"], "una idea");
+    assert_eq!(body["text"], "@review una idea");
+    assert_eq!(body["skills"][0]["id"], "review");
+    assert_eq!(body["skills"][0]["mention"]["end"], 7);
 }
 
 #[test]
 fn client_rejects_empty_prompts_before_touching_the_server() {
     let client = OpenCodeClient::new("http://127.0.0.1:1", "testpass");
-    assert!(client.prompt("ses_test", "   ").is_err());
-    assert!(client.prompt("../bad", "hola").is_err());
+    assert!(client.prompt("ses_test", "   ", &[]).is_err());
+    assert!(client.prompt("../bad", "hola", &[]).is_err());
 }

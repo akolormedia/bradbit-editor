@@ -699,13 +699,33 @@ fn opencode_stop(state: tauri::State<opencode::OpenCodeState>) -> Result<(), Str
     Ok(())
 }
 
+fn ensure_skills_enabled(
+    state: &opencode::OpenCodeState,
+    skills: &[opencode::PromptSkill],
+) -> Result<(), String> {
+    if skills.is_empty() {
+        return Ok(());
+    }
+    let Some(root) = state.root() else {
+        return Ok(());
+    };
+    let ids: Vec<String> = skills.iter().map(|skill| skill.id.clone()).collect();
+    match skill_activation::disabled_skill(Some(&root), &ids)? {
+        Some(id) => Err(format!("Skill is disabled: {id}")),
+        None => Ok(()),
+    }
+}
+
 #[tauri::command]
 fn opencode_send(
     state: tauri::State<opencode::OpenCodeState>,
     session_id: String,
     text: String,
+    skills: Option<Vec<opencode::PromptSkill>>,
 ) -> Result<(), String> {
-    state.send(&session_id, &text)
+    let skills = skills.unwrap_or_default();
+    ensure_skills_enabled(&state, &skills)?;
+    state.send(&session_id, &text, &skills)
 }
 
 #[tauri::command]
@@ -881,8 +901,11 @@ fn opencode_run_command(
     session_id: String,
     name: String,
     text: String,
+    skills: Option<Vec<opencode::PromptSkill>>,
 ) -> Result<(), String> {
-    state.run_command(&session_id, &name, &text)
+    let skills = skills.unwrap_or_default();
+    ensure_skills_enabled(&state, &skills)?;
+    state.run_command(&session_id, &name, &text, &skills)
 }
 
 #[tauri::command]

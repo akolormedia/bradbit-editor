@@ -1,5 +1,6 @@
 import { t } from "../i18n";
 import {
+  ChatSkillRef,
   Language,
   OpenCodeChatMessage,
   OpenCodeEvent,
@@ -45,6 +46,8 @@ export interface ChatMessage {
   parts: ChatPart[];
   streaming?: boolean;
   error?: boolean;
+  /** Skills attached explicitly with `@skill-id` in this user message. */
+  skills?: ChatSkillRef[];
 }
 
 export interface ChatPermission {
@@ -175,6 +178,10 @@ export function chatFromHistory(
       id: message.id,
       role: message.role,
       streaming: false,
+      skills: message.skills?.map((skill) => ({
+        id: skill.id,
+        name: skill.name,
+      })),
       parts: message.parts.map((part, index) =>
         part.type === "text"
           ? { type: "text" as const, ordinal: index, text: part.text }
@@ -337,10 +344,15 @@ export function clearChatError(state: ChatState): ChatState {
   return { ...state, error: "", errorAction: null };
 }
 
-export function appendUserMessage(state: ChatState, text: string): ChatState {
+export function appendUserMessage(
+  state: ChatState,
+  text: string,
+  skills: ChatSkillRef[] = [],
+): ChatState {
   const message: ChatMessage = {
     id: `user-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     role: "user",
+    skills: skills.length > 0 ? skills.map((skill) => ({ ...skill })) : undefined,
     parts: [{ type: "text", ordinal: 0, text }],
   };
   return {

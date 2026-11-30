@@ -14,6 +14,7 @@ use super::chat::{parse_chat_message, parse_form, parse_permission};
 use super::event::read_events;
 use super::{
     OpenCodeChatMessage, OpenCodeForm, OpenCodeModel, OpenCodePermission, OpenCodeSession,
+    PromptSkill,
 };
 use crate::git::redact_secrets;
 
@@ -243,16 +244,24 @@ impl OpenCodeClient {
         Ok(())
     }
 
-    pub fn run_command(&self, session_id: &str, name: &str, text: &str) -> Result<(), String> {
+    pub fn run_command(
+        &self,
+        session_id: &str,
+        name: &str,
+        text: &str,
+        skills: &[PromptSkill],
+    ) -> Result<(), String> {
         validate_session_id(session_id)?;
         validate_command_name(name)?;
         if text.len() > 200_000 {
             return Err("El texto del comando es demasiado largo".to_string());
         }
-        self.post(
-            &format!("/api/session/{session_id}/command"),
-            &json!({ "name": name, "text": text }),
-        )?;
+        let mut body = json!({ "name": name, "text": text });
+        if !skills.is_empty() {
+            body["skills"] = serde_json::to_value(skills)
+                .map_err(|error| format!("Could not serialize the skill attachments: {error}"))?;
+        }
+        self.post(&format!("/api/session/{session_id}/command"), &body)?;
         Ok(())
     }
 
@@ -280,14 +289,19 @@ impl OpenCodeClient {
         Ok(())
     }
 
-    pub fn prompt(&self, session_id: &str, text: &str) -> Result<(), String> {
+    pub fn prompt(
+        &self,
+        session_id: &str,
+        text: &str,
+        skills: &[PromptSkill],
+    ) -> Result<(), String> {
         validate_session_id(session_id)?;
         if text.trim().is_empty() {
             return Err("The message cannot be empty".to_string());
         }
         self.post(
             &format!("/api/session/{session_id}/prompt"),
-            &json!({ "text": text }),
+            &prompt_body(text, skills)?,
         )?;
         Ok(())
     }
@@ -395,6 +409,17 @@ impl OpenCodeClient {
             base64_encode(format!("opencode:{}", self.password).as_bytes())
         )
     }
+}
+
+/// Builds the prompt payload. Empty skill lists are omitted so ordinary
+/// messages keep the exact body the runtime has always received.
+fn prompt_body(text: &str, skills: &[PromptSkill]) -> Result<Value, String> {
+    let mut body = json!({ "text": text });
+    if !skills.is_empty() {
+        body["skills"] = serde_json::to_value(skills)
+            .map_err(|error| format!("Could not serialize the skill attachments: {error}"))?;
+    }
+    Ok(body)
 }
 
 fn api_error(status: u16, body: &str) -> String {
@@ -561,6 +586,28 @@ mod tests {
     }
 
     #[test]
+    fn builds_prompt_bodies_with_and_without_skill_attachments() {
+        let plain = prompt_body("Hola", &[]).unwrap();
+        assert_eq!(plain, json!({ "text": "Hola" }));
+        assert!(plain.get("skills").is_none());
+
+        let skills = vec![PromptSkill {
+            id: "review".to_string(),
+            name: "Review".to_string(),
+            text: "@review".to_string(),
+            mention: super::super::PromptMention {
+                start: 0,
+                end: 7,
+                text: "@review".to_string(),
+            },
+        }];
+        let body = prompt_body("@review Hola", &skills).unwrap();
+        assert_eq!(body["text"], "@review Hola");
+        assert_eq!(body["skills"][0]["id"], "review");
+        assert_eq!(body["skills"][0]["mention"]["end"], 7);
+    }
+
+    #[test]
     fn api_errors_include_the_provider_message_without_secrets() {
         let error = api_error(401, r#"{"message":"Bad credentials ghp_secretvalue"}"#);
         assert!(error.contains("Bad credentials"), "{error}");
@@ -587,11 +634,20 @@ mod tests {
         let user = parse_chat_message(&json!({
             "id": "msg_user",
             "type": "user",
-            "text": "Hola"
+            "text": "@review Hola",
+            "skills": [{
+                "id": "review",
+                "name": "Review",
+                "text": "<skill_content>full instructions</skill_content>",
+                "mention": { "start": 0, "end": 7, "text": "@review" }
+            }]
         }))
         .expect("user message");
         assert_eq!(user.role, "user");
-        assert_eq!(user.text, "Hola");
+        assert_eq!(user.text, "@review Hola");
+        assert_eq!(user.skills.len(), 1);
+        assert_eq!(user.skills[0].id, "review");
+        assert_eq!(user.skills[0].name, "Review");
 
         let assistant = parse_chat_message(&json!({
             "id": "msg_assistant",

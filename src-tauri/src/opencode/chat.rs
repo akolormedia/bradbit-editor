@@ -42,6 +42,13 @@ pub enum OpenCodeMessagePart {
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct OpenCodeSkillRef {
+    pub id: String,
+    pub name: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct OpenCodeChatMessage {
     pub id: String,
     pub role: String,
@@ -50,6 +57,9 @@ pub struct OpenCodeChatMessage {
     pub tokens: Option<OpenCodeTokens>,
     pub model: Option<String>,
     pub agent: Option<String>,
+    /// Explicit `@skill-id` attachments for user messages. The runtime expands
+    /// the body into its own payload, so history only needs the reference.
+    pub skills: Vec<OpenCodeSkillRef>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -104,6 +114,25 @@ pub fn parse_chat_message(value: &Value) -> Option<OpenCodeChatMessage> {
         if text.is_empty() {
             return None;
         }
+        let skills = value
+            .get("skills")
+            .and_then(Value::as_array)
+            .map(|skills| {
+                skills
+                    .iter()
+                    .filter_map(|skill| {
+                        Some(OpenCodeSkillRef {
+                            id: skill.get("id").and_then(Value::as_str)?.to_string(),
+                            name: skill
+                                .get("name")
+                                .and_then(Value::as_str)
+                                .unwrap_or_default()
+                                .to_string(),
+                        })
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
         return Some(OpenCodeChatMessage {
             id,
             role: "user".to_string(),
@@ -112,6 +141,7 @@ pub fn parse_chat_message(value: &Value) -> Option<OpenCodeChatMessage> {
             tokens: None,
             model: None,
             agent: None,
+            skills,
         });
     }
 
@@ -157,6 +187,7 @@ pub fn parse_chat_message(value: &Value) -> Option<OpenCodeChatMessage> {
             .get("agent")
             .and_then(Value::as_str)
             .map(str::to_string),
+        skills: Vec::new(),
     })
 }
 

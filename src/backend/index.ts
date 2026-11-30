@@ -32,6 +32,7 @@ import {
   OpenCodeSession,
   OpenCodeStatus,
   OpenedFolder,
+  PromptSkillAttachment,
   ProjectWorkspaceState,
   PtyExitEvent,
   PtyOutputEvent,
@@ -1351,11 +1352,15 @@ export const backend = {
     return tauriInvoke<void>("opencode_stop");
   },
 
-  async opencodeSend(sessionId: string, text: string): Promise<void> {
+  async opencodeSend(
+    sessionId: string,
+    text: string,
+    skills: PromptSkillAttachment[] = [],
+  ): Promise<void> {
     if (!isTauriEnvironment()) {
       throw new Error("OpenCode requires the desktop app");
     }
-    return tauriInvoke<void>("opencode_send", { sessionId, text });
+    return tauriInvoke<void>("opencode_send", { sessionId, text, skills });
   },
 
   async opencodeAbort(sessionId: string): Promise<boolean> {
@@ -1453,6 +1458,7 @@ export const backend = {
     sessionId: string,
     name: string,
     text: string,
+    skills: PromptSkillAttachment[] = [],
   ): Promise<void> {
     if (!isTauriEnvironment()) {
       throw new Error("OpenCode requires the desktop app");
@@ -1461,6 +1467,7 @@ export const backend = {
       sessionId,
       name,
       text,
+      skills,
     });
   },
 
