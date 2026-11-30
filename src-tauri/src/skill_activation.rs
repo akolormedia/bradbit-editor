@@ -100,6 +100,23 @@ pub fn effective_rules(project_root: Option<&str>) -> Result<BTreeMap<String, bo
     Ok(effective_rules_for(&state, &catalog))
 }
 
+/// Returns the first explicitly attached skill that the current activation
+/// state denies. The editor blocks this before sending; the backend repeats the
+/// check so an explicit mention can never bypass a disabled skill.
+pub fn disabled_skill(
+    project_root: Option<&str>,
+    ids: &[String],
+) -> Result<Option<String>, String> {
+    let rules = effective_rules(project_root)?;
+    Ok(disabled_skill_in(&rules, ids))
+}
+
+fn disabled_skill_in(rules: &BTreeMap<String, bool>, ids: &[String]) -> Option<String> {
+    ids.iter()
+        .find(|id| rules.get(*id) == Some(&false))
+        .cloned()
+}
+
 fn effective_rules_for(
     state: &SkillActivationState,
     catalog: &skills::SkillCatalog,
@@ -335,6 +352,15 @@ mod tests {
         assert_eq!(rules.get("voice"), Some(&false));
         assert_eq!(rules.get("active"), Some(&true));
         assert_eq!(rules.len(), 3);
+    }
+
+    #[test]
+    fn detects_disabled_explicit_skill_mentions() {
+        let rules = BTreeMap::from([("review".to_string(), false), ("voice".to_string(), true)]);
+        let ids = vec!["voice".to_string(), "review".to_string()];
+        assert_eq!(disabled_skill_in(&rules, &ids), Some("review".to_string()));
+        assert_eq!(disabled_skill_in(&rules, &["voice".to_string()]), None);
+        assert_eq!(disabled_skill_in(&rules, &["missing".to_string()]), None);
     }
 
     #[test]

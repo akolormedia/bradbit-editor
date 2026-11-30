@@ -104,6 +104,29 @@ describe("chat state (T-2.1.1)", () => {
     });
   });
 
+  it("hydrates explicit skill references without duplicating their body", () => {
+    const state = chatFromHistory(session, [
+      {
+        id: "msg_user",
+        role: "user",
+        text: "@review revisa esto",
+        parts: [{ type: "text", text: "@review revisa esto" }],
+        skills: [{ id: "review", name: "Review" }],
+      },
+    ]);
+    expect(messageText(state.messages[0])).toBe("@review revisa esto");
+    expect(state.messages[0].skills).toEqual([
+      { id: "review", name: "Review" },
+    ]);
+
+    const optimistic = appendUserMessage(ready(), "@review revisa esto", [
+      { id: "review", name: "Revisión" },
+    ]);
+    expect(optimistic.messages[0].skills).toEqual([
+      { id: "review", name: "Revisión" },
+    ]);
+  });
+
   it("streams text deltas into one assistant message", () => {
     let state = appendUserMessage(ready(), "Hola");
     expect(state.messages).toHaveLength(1);

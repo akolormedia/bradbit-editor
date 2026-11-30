@@ -1,6 +1,13 @@
 import { backend } from "../backend";
 import { t } from "../i18n";
-import { KitCatalog, Language, OpenCodeFormField, OpenCodeModel } from "../types";
+import {
+  ChatSkill,
+  ChatSkillRef,
+  KitCatalog,
+  Language,
+  OpenCodeFormField,
+  OpenCodeModel,
+} from "../types";
 import { createIcon, IconName } from "../ui/icons";
 import { renderMarkdownPreview } from "../editor/preview";
 import { classifyFountainLines } from "../editor/fountainPreview";
@@ -30,6 +37,11 @@ import {
   filterProjectFiles,
   replaceCompletion,
 } from "./composer";
+import {
+  disabledSkillMentions,
+  filterChatSkills,
+  skillContentBody,
+} from "./skillMentions";
 
 function setCheckIcon(element: HTMLElement, active: boolean): void {
   element.replaceChildren();
@@ -67,6 +79,7 @@ export interface ChatPanelOptions {
   onFormReply: (formId: string, answer: Record<string, unknown>) => void;
   kit: KitCatalog;
   models: OpenCodeModel[];
+  skills: ChatSkill[];
   projectFiles: QuickOpenFile[];
   hiddenModels: string[];
   recentModels: string[];
@@ -122,9 +135,13 @@ export class ChatPanel {
     value: string;
     label: string;
     description: string;
+    kind: "command" | "skill" | "file";
+    badge?: string;
+    inactive?: boolean;
   }> = [];
   private popoverIndex = 0;
   private popoverMode: "command" | "mention" | null = null;
+  private skillNoticeEl: HTMLElement;
   private sendBtn: HTMLButtonElement;
   private stopBtn: HTMLButtonElement;
   private errorEl: HTMLElement;
@@ -272,6 +289,11 @@ export class ChatPanel {
         this.submit();
       }
     };
+
+    this.skillNoticeEl = document.createElement("div");
+    this.skillNoticeEl.className = "chat-composer-notice";
+    this.skillNoticeEl.dataset.testid = "chat-skill-notice";
+    this.skillNoticeEl.hidden = true;
 
     const bar = document.createElement("div");
     bar.className = "chat-composer-bar";
@@ -424,6 +446,7 @@ export class ChatPanel {
 
     composer.append(
       this.composer,
+      this.skillNoticeEl,
       bar,
       this.popoverEl,
       this.modelPopover,
@@ -486,6 +509,9 @@ export class ChatPanel {
     }
 
     this.updateComposerControls();
+    if (this.popoverMode === "mention") {
+      this.refreshPopover();
+    }
     if (!this.modelPopover.hidden) {
       this.renderModelList();
     }
@@ -1040,15 +1066,31 @@ export class ChatPanel {
               value: command.id,
               label: `/${localized.name}`,
               description: localized.description,
+              kind: "command" as const,
             };
           })
-        : filterProjectFiles(this.options.projectFiles, token.query).map(
-            (file) => ({
-              value: file.path,
-              label: file.path,
-              description: file.name ?? "",
-            }),
-          );
+        : [
+            ...filterChatSkills(this.options.skills, token.query).map(
+              (skill) => ({
+                value: skill.id,
+                label: `@${skill.id}`,
+                description: skill.description || skill.name,
+                kind: "skill" as const,
+                badge: skill.active
+                  ? t(this.options.language, "chatMentionSkillBadge")
+                  : t(this.options.language, "chatMentionSkillInactive"),
+                inactive: !skill.active,
+              }),
+            ),
+            ...filterProjectFiles(this.options.projectFiles, token.query, 40).map(
+              (file) => ({
+                value: file.path,
+                label: file.path,
+                description: file.name ?? "",
+                kind: "file" as const,
+              }),
+            ),
+          ].slice(0, 50);
     if (items.length === 0) {
       this.hidePopover();
       return;
@@ -1069,7 +1111,7 @@ export class ChatPanel {
     title.textContent =
       this.popoverMode === "command"
         ? t(lang, "chatCommandsTitle")
-        : t(lang, "chatFilesTitle");
+        : t(lang, "chatMentionsTitle");
     this.popoverEl.appendChild(title);
     this.popoverItems.forEach((item, index) => {
       const button = document.createElement("button");
@@ -1077,11 +1119,19 @@ export class ChatPanel {
       button.className = "chat-composer-option";
       button.dataset.testid = `composer-option-${index}`;
       button.dataset.active = String(index === this.popoverIndex);
+      button.dataset.kind = item.kind;
       button.setAttribute("role", "option");
       button.setAttribute("aria-selected", String(index === this.popoverIndex));
       const label = document.createElement("span");
       label.className = "chat-composer-option-label";
       label.textContent = item.label;
+      if (item.badge) {
+        const badge = document.createElement("span");
+        badge.className = "chat-composer-option-badge";
+        if (item.inactive) badge.classList.add("inactive");
+        badge.textContent = item.badge;
+        label.appendChild(badge);
+      }
       button.appendChild(label);
       if (item.description) {
         const description = document.createElement("span");
@@ -1169,6 +1219,10 @@ export class ChatPanel {
   }
 
   private submit(): void {
+    if (disabledSkillMentions(this.composer.value, this.options.skills).length > 0) {
+      this.updateSkillNotice();
+      return;
+    }
     if (!this.canSend()) return;
     const text = this.composer.value.trim();
     if (!text) return;
@@ -1181,11 +1235,28 @@ export class ChatPanel {
     return (
       this.state.status === "ready" &&
       !this.state.streaming &&
-      this.composer.value.trim().length > 0
+      this.composer.value.trim().length > 0 &&
+      disabledSkillMentions(this.composer.value, this.options.skills).length === 0
     );
   }
 
+  private updateSkillNotice(): void {
+    const disabled = disabledSkillMentions(
+      this.composer.value,
+      this.options.skills,
+    );
+    this.skillNoticeEl.hidden = disabled.length === 0;
+    this.skillNoticeEl.textContent = disabled
+      .map((mention) =>
+        t(this.options.language, "chatSkillDisabled", {
+          name: mention.skill.name || mention.skill.id,
+        }),
+      )
+      .join(" ");
+  }
+
   private updateSendState(): void {
+    this.updateSkillNotice();
     this.sendBtn.disabled = !this.canSend();
     this.sendBtn.hidden = Boolean(this.state.streaming);
     this.stopBtn.hidden = !this.state.streaming;
@@ -1495,6 +1566,9 @@ export class ChatPanel {
         if (message.streaming) bubble.classList.add("streaming");
         if (message.error) bubble.classList.add("error");
         row.appendChild(bubble);
+        if (message.skills && message.skills.length > 0) {
+          row.appendChild(this.renderMessageSkills(message.id, message.skills));
+        }
         this.textBubbles.set(`${message.id}:text`, bubble);
         this.renderedTexts.set(`${message.id}:text`, text);
       } else {
@@ -1565,6 +1639,7 @@ export class ChatPanel {
           message.role,
           message.streaming ? "s" : "",
           message.error ? "e" : "",
+          JSON.stringify(message.skills ?? []),
           message.parts
             .map((part) =>
               part.type === "tool"
@@ -1667,6 +1742,29 @@ export class ChatPanel {
     return bubble;
   }
 
+  private renderMessageSkills(
+    messageId: string,
+    skills: ChatSkillRef[],
+  ): HTMLElement {
+    const list = document.createElement("div");
+    list.className = "chat-message-skills";
+    for (const skill of skills) {
+      const known = this.options.skills.find(
+        (candidate) => candidate.id === skill.id,
+      );
+      const chip = document.createElement("span");
+      chip.className = "chat-skill-chip";
+      chip.dataset.testid = `message-skill-${messageId}-${skill.id}`;
+      chip.title = `@${skill.id}`;
+      chip.appendChild(createIcon("sparkles", 12));
+      const label = document.createElement("span");
+      label.textContent = known?.name || skill.name || skill.id;
+      chip.appendChild(label);
+      list.appendChild(chip);
+    }
+    return list;
+  }
+
   private bindMarkdownLinks(element: HTMLElement): void {
     element.addEventListener("click", (event) => {
       const target = (event.target as HTMLElement).closest("a");
@@ -1762,7 +1860,11 @@ export class ChatPanel {
     if (tool.name === "webfetch" || tool.name === "websearch") {
       return this.clip(pick("url", "query"), 72);
     }
-    if (tool.name === "skill") return this.clip(pick("name", "skill"), 72);
+    if (tool.name === "skill") {
+      const id = pick("name", "skill");
+      const known = this.options.skills.find((skill) => skill.id === id);
+      return this.clip(known?.name || id, 72);
+    }
     if (tool.name === "question") {
       const questions = input.questions;
       if (Array.isArray(questions) && questions.length > 0) {
@@ -1799,7 +1901,7 @@ export class ChatPanel {
 
   private toolMarkdownSection(
     lang: Language,
-    labelKey: "chatToolOutput",
+    labelKey: "chatToolOutput" | "chatToolSkillInstructions",
     text: string,
     className: string,
   ): HTMLElement {
@@ -1972,6 +2074,7 @@ export class ChatPanel {
     const lang = this.options.language;
     const container = document.createElement("div");
     container.className = `chat-tool chat-tool-${tool.status}`;
+    if (tool.name === "skill") container.classList.add("chat-tool-skill");
     container.dataset.testid = `tool-${tool.id}`;
 
     const header = document.createElement("button");
@@ -2065,14 +2168,28 @@ export class ChatPanel {
       }
       if (result) {
         const output = this.clip(result, 8000);
-        const kind = this.toolOutputKind(tool, result);
-        body.appendChild(
-          kind === "fountain"
-            ? this.toolFountainSection(lang, "chatToolOutput", output, "")
-            : kind === "markdown"
-              ? this.toolMarkdownSection(lang, "chatToolOutput", output, "")
+        if (tool.name === "skill") {
+          const instructions = skillContentBody(result);
+          body.appendChild(
+            instructions
+              ? this.toolMarkdownSection(
+                  lang,
+                  "chatToolSkillInstructions",
+                  this.clip(instructions, 8000),
+                  "skill",
+                )
               : this.toolSection(lang, "chatToolOutput", output, ""),
-        );
+          );
+        } else {
+          const kind = this.toolOutputKind(tool, result);
+          body.appendChild(
+            kind === "fountain"
+              ? this.toolFountainSection(lang, "chatToolOutput", output, "")
+              : kind === "markdown"
+                ? this.toolMarkdownSection(lang, "chatToolOutput", output, "")
+                : this.toolSection(lang, "chatToolOutput", output, ""),
+          );
+        }
       }
       if (tool.error) {
         body.appendChild(
@@ -2176,12 +2293,20 @@ export class ChatPanel {
     const card = document.createElement("div");
     card.className = "chat-request chat-permission";
     card.dataset.testid = `permission-${permission.id}`;
+    const skillPermission = permission.action === "skill";
     const title = document.createElement("div");
     title.className = "chat-request-title";
-    title.textContent = t(lang, "chatPermissionTitle");
+    title.textContent = t(
+      lang,
+      skillPermission ? "chatPermissionSkillTitle" : "chatPermissionTitle",
+    );
     const target = document.createElement("div");
     target.className = "chat-request-target";
-    target.textContent = [permission.action, ...permission.resources]
+    target.textContent = (
+      skillPermission
+        ? permission.resources
+        : [permission.action, ...permission.resources]
+    )
       .filter(Boolean)
       .join(" · ");
     card.append(title, target);

@@ -17,6 +17,7 @@ import {
   ByokProviderKind,
   ByokProviderStatus,
   ByokTestResult,
+  ChatSkill,
   FileTreeNode,
   FolderPdfError,
   FsChangeEvent,
@@ -111,6 +112,12 @@ import { addSessionTab, removeSessionTab, SessionTabInfo } from "./session/sessi
 import { projectRelativePath } from "./session/chatPaths";
 import { parseSlashCommand } from "./session/composer";
 import {
+  disabledSkillMentions,
+  localizedSkillError,
+  promptSkillAttachments,
+  skillRefsFromAttachments,
+} from "./session/skillMentions";
+import {
   toolFileActivity,
   ToolFileActivity,
 } from "./session/toolFiles";
@@ -130,8 +137,16 @@ import {
   DEFAULT_SKILLS_STATE,
   SettingsSkillsState,
 } from "./settings/skillsPanel";
-import { isOwnedSkill } from "./settings/skills";
-import { EMPTY_SKILL_ACTIVATION } from "./settings/skillActivation";
+import {
+  isOwnedSkill,
+  localizedSkillAliases,
+  localizedSkillDescription,
+  localizedSkillName,
+} from "./settings/skills";
+import {
+  EMPTY_SKILL_ACTIVATION,
+  skillActivationKey,
+} from "./settings/skillActivation";
 import {
   SkillEditorFile,
   SkillEditorMode,
@@ -703,6 +718,7 @@ class BradbitApp {
       await this.refreshGitStatus();
       await this.refreshGitMeta();
       this.render();
+      void this.refreshSkills();
       void this.startChatSession();
     } catch (err) {
       this.statusNotice = err instanceof Error ? err.message : String(err);
@@ -2202,6 +2218,8 @@ class BradbitApp {
       ) {
         this.skillsState = { ...this.skillsState, selectedPath: null };
       }
+      this.updateChatPanel();
+      this.updateWelcomeChatPanel();
     } catch (error) {
       if (request !== this.skillsRequest) return;
       this.skillsError = error instanceof Error ? error.message : String(error);
@@ -2235,6 +2253,8 @@ class BradbitApp {
     }
     this.skillsActivationBusyKey = null;
     this.renderSettingsIfOpen();
+    this.updateChatPanel();
+    this.updateWelcomeChatPanel();
     if (!this.skillsActivationError) {
       void this.restartSkillsRuntime();
     }
@@ -2256,6 +2276,8 @@ class BradbitApp {
     }
     this.skillsActivationBusyKey = null;
     this.renderSettingsIfOpen();
+    this.updateChatPanel();
+    this.updateWelcomeChatPanel();
     if (!this.skillsActivationError) {
       void this.restartSkillsRuntime();
     }
@@ -2883,6 +2905,7 @@ class BradbitApp {
           void this.replyWelcomeForm(formId, answer),
         kit: { agents: [], commands: [], skills: [] },
         models: this.welcomeModels,
+        skills: this.chatSkills(),
         projectFiles: [],
         hiddenModels: this.settings.hiddenModels,
         recentModels: this.settings.recentModels,
@@ -2908,6 +2931,7 @@ class BradbitApp {
       canCreateSession: false,
       kit: { agents: [], commands: [], skills: [] },
       models: this.welcomeModels,
+      skills: this.chatSkills(),
       projectFiles: [],
       hiddenModels: this.settings.hiddenModels,
       recentModels: this.settings.recentModels,
@@ -2921,6 +2945,7 @@ class BradbitApp {
   private async startWelcomeChat(): Promise<void> {
     if (this.folder || !isTauriEnvironment()) return;
     if (this.welcomeChatState.status !== "idle") return;
+    void this.refreshSkills();
     const generation = ++this.welcomeGeneration;
     this.welcomeChatState = chatStarting(initialChatState);
     this.updateWelcomeChatPanel();
@@ -3031,7 +3056,24 @@ class BradbitApp {
     }
     const text = rawText.trim();
     if (!text) return;
-    this.welcomeChatState = appendUserMessage(this.welcomeChatState, text);
+    const chatSkills = this.chatSkills();
+    const disabled = disabledSkillMentions(text, chatSkills);
+    if (disabled.length > 0) {
+      this.welcomeChatState = chatSendFailed(
+        this.welcomeChatState,
+        t(this.settings.language, "chatSkillDisabled", {
+          name: disabled[0].skill.name || disabled[0].skill.id,
+        }),
+      );
+      this.updateWelcomeChatPanel();
+      return;
+    }
+    const skills = promptSkillAttachments(text, chatSkills);
+    this.welcomeChatState = appendUserMessage(
+      this.welcomeChatState,
+      text,
+      skillRefsFromAttachments(skills),
+    );
     this.welcomeChatPanel?.clearDraft();
     this.updateWelcomeChatPanel();
     const templateNote = this.welcomeTemplateId
@@ -3041,11 +3083,14 @@ class BradbitApp {
         : "";
     const payload = templateNote ? `${text}\n\n${templateNote}` : text;
     try {
-      await backend.opencodeSend(sessionId, payload);
+      await backend.opencodeSend(sessionId, payload, skills);
     } catch (err) {
       this.welcomeChatState = chatSendFailed(
         this.welcomeChatState,
-        err instanceof Error ? err.message : String(err),
+        localizedSkillError(
+          err instanceof Error ? err.message : String(err),
+          this.settings.language,
+        ),
       );
       this.updateWelcomeChatPanel();
     }
@@ -3557,6 +3602,7 @@ class BradbitApp {
           void this.replyChatForm(formId, answer),
         kit: this.kitCatalog,
         models: this.chatModels,
+        skills: this.chatSkills(),
         projectFiles: this.projectFiles(),
         hiddenModels: this.settings.hiddenModels,
         recentModels: this.settings.recentModels,
@@ -3580,6 +3626,7 @@ class BradbitApp {
       canCreateSession: this.chatState.status === "ready",
       kit: this.kitCatalog,
       models: this.chatModels,
+      skills: this.chatSkills(),
       projectFiles: this.projectFiles(),
       hiddenModels: this.settings.hiddenModels,
       recentModels: this.settings.recentModels,
@@ -3590,6 +3637,26 @@ class BradbitApp {
     return flattenFileTree(
       filterTreeNodes(this.folder?.tree ?? [], configFilesVisible(this.settings)),
     );
+  }
+
+  /** Effective, loadable skills offered by the chat composer. */
+  private chatSkills(): ChatSkill[] {
+    const language = this.settings.language;
+    return (this.skillsCatalog?.skills ?? [])
+      .filter(
+        (skill) =>
+          skill.effective && skill.valid && !/\s/.test(skill.id),
+      )
+      .map((skill) => {
+        const key = skillActivationKey(skill);
+        return {
+          id: skill.id,
+          name: localizedSkillName(skill, language),
+          description: localizedSkillDescription(skill, language),
+          aliases: localizedSkillAliases(skill, language),
+          active: this.skillActivation.effective[key] ?? true,
+        };
+      });
   }
 
   private persistWorkspaceState(): void {
@@ -4766,8 +4833,26 @@ class BradbitApp {
     }
     const text = rawText.trim();
     if (!text) return;
+    const chatSkills = this.chatSkills();
+    const disabled = disabledSkillMentions(text, chatSkills);
+    if (disabled.length > 0) {
+      this.chatState = chatSendFailed(
+        this.chatState,
+        t(this.settings.language, "chatSkillDisabled", {
+          name: disabled[0].skill.name || disabled[0].skill.id,
+        }),
+      );
+      this.chatSessions.set(sessionId, this.chatState);
+      this.updateChatPanel();
+      return;
+    }
+    const skills = promptSkillAttachments(text, chatSkills);
 
-    this.chatState = appendUserMessage(this.chatState, text);
+    this.chatState = appendUserMessage(
+      this.chatState,
+      text,
+      skillRefsFromAttachments(skills),
+    );
     this.chatSessions.set(sessionId, this.chatState);
     this.chatPanel?.clearDraft();
     this.updateChatPanel();
@@ -4783,14 +4868,18 @@ class BradbitApp {
           sessionId,
           kitCommand.id,
           command.args,
+          promptSkillAttachments(command.args, chatSkills),
         );
       } else {
-        await backend.opencodeSend(sessionId, text);
+        await backend.opencodeSend(sessionId, text, skills);
       }
     } catch (err) {
       this.chatState = chatSendFailed(
         this.chatState,
-        err instanceof Error ? err.message : String(err),
+        localizedSkillError(
+          err instanceof Error ? err.message : String(err),
+          this.settings.language,
+        ),
       );
       this.chatSessions.set(sessionId, this.chatState);
       this.updateChatPanel();

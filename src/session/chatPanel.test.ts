@@ -26,6 +26,7 @@ function options(overrides: Partial<ChatPanelOptions> = {}): ChatPanelOptions {
     onFormReply: vi.fn(),
     kit: { agents: [], commands: [], skills: [] },
     models: [],
+    skills: [],
     projectFiles: [],
     hiddenModels: [],
     recentModels: [],
@@ -1523,6 +1524,181 @@ describe("chat panel (T-2.1.1)", () => {
       .querySelector<HTMLButtonElement>('[data-testid="composer-option-0"]')
       ?.click();
     expect(input.value).toBe("hola @notas.md ");
+  });
+
+  it("completes @skill mentions and marks inactive skills", () => {
+    const panel = new ChatPanel(
+      options({
+        skills: [
+          {
+            id: "review",
+            name: "Revisión de borrador",
+            description: "Revisa continuidad y ritmo.",
+            aliases: [],
+            active: true,
+          },
+          {
+            id: "release",
+            name: "Release",
+            description: "Prepara una versión.",
+            aliases: [],
+            active: false,
+          },
+        ],
+        projectFiles: [{ path: "review-notes.md", name: "review-notes.md" }],
+      }),
+    );
+    panel.update(readyState());
+    const input = panel.element.querySelector<HTMLTextAreaElement>(
+      '[data-testid="chat-input"]',
+    )!;
+
+    input.value = "@rev";
+    input.setSelectionRange(4, 4);
+    input.dispatchEvent(new Event("input"));
+    const first = panel.element.querySelector<HTMLButtonElement>(
+      '[data-testid="composer-option-0"]',
+    )!;
+    expect(first.dataset.kind).toBe("skill");
+    expect(first.textContent).toContain("@review");
+    expect(first.textContent).toContain("Skill");
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    expect(input.value).toBe("@review ");
+
+    input.value = "@rel";
+    input.setSelectionRange(4, 4);
+    input.dispatchEvent(new Event("input"));
+    const release = panel.element.querySelector<HTMLButtonElement>(
+      '[data-testid="composer-option-0"]',
+    )!;
+    expect(release.textContent).toContain("@release");
+    expect(release.textContent).toContain("Inactiva");
+  });
+
+  it("blocks sending an inactive @skill mention", () => {
+    const onSend = vi.fn();
+    const panel = new ChatPanel(
+      options({
+        onSend,
+        skills: [
+          {
+            id: "review",
+            name: "Revisión de borrador",
+            description: "",
+            aliases: [],
+            active: true,
+          },
+          {
+            id: "release",
+            name: "Release",
+            description: "",
+            aliases: [],
+            active: false,
+          },
+        ],
+      }),
+    );
+    panel.update(readyState());
+    const input = panel.element.querySelector<HTMLTextAreaElement>(
+      '[data-testid="chat-input"]',
+    )!;
+    const send = panel.element.querySelector<HTMLButtonElement>(
+      '[data-testid="chat-send"]',
+    )!;
+
+    input.value = "Usa @release";
+    input.dispatchEvent(new Event("input"));
+    expect(send.disabled).toBe(true);
+    expect(
+      panel.element.querySelector('[data-testid="chat-skill-notice"]')
+        ?.textContent,
+    ).toContain("desactivada");
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    expect(onSend).not.toHaveBeenCalled();
+
+    input.value = "Usa @review";
+    input.dispatchEvent(new Event("input"));
+    expect(send.disabled).toBe(false);
+    send.click();
+    expect(onSend).toHaveBeenCalledWith("Usa @review");
+  });
+
+  it("shows attached skills in the user history", () => {
+    const panel = new ChatPanel(
+      options({
+        skills: [
+          {
+            id: "review",
+            name: "Revisión de borrador",
+            description: "",
+            aliases: [],
+            active: true,
+          },
+        ],
+      }),
+    );
+    const state = appendUserMessage(readyState(), "@review revisa esto", [
+      { id: "review", name: "Review" },
+    ]);
+    panel.update(state);
+    expect(panel.element.textContent).toContain("@review revisa esto");
+    const chip = panel.element.querySelector(
+      '[data-testid^="message-skill-"]',
+    );
+    expect(chip?.textContent).toContain("Revisión de borrador");
+  });
+
+  it("localizes skill permissions and renders loaded instructions", () => {
+    const panel = new ChatPanel(options());
+    panel.update({
+      ...readyState(),
+      permissions: [
+        {
+          id: "per_skill",
+          action: "skill",
+          resources: ["review"],
+          save: [],
+          message: "",
+          toolId: "tool_skill",
+          status: "pending",
+        },
+      ],
+      messages: [
+        {
+          id: "assistant:msg_skill",
+          role: "assistant",
+          parts: [
+            {
+              type: "tool",
+              tool: {
+                id: "tool_skill",
+                name: "skill",
+                status: "completed",
+                input: { name: "review" },
+                output:
+                  '<skill_content name="Review">\n# Review\nRead the draft.\n</skill_content>',
+                error: "",
+                executed: true,
+                files: [],
+                answers: [],
+              },
+            },
+          ],
+        },
+      ],
+    });
+
+    expect(panel.element.textContent).toContain(
+      "El agente quiere cargar una skill",
+    );
+    expect(panel.element.textContent).toContain("review");
+    const card = panel.element.querySelector(".chat-tool-skill");
+    expect(card).not.toBeNull();
+    panel.element
+      .querySelector<HTMLButtonElement>('[data-testid="tool-toggle-tool_skill"]')
+      ?.click();
+    expect(panel.element.textContent).toContain("Instrucciones cargadas");
+    expect(panel.element.textContent).toContain("Read the draft.");
   });
 
   it("appends an editor selection to the current draft", () => {

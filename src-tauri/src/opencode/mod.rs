@@ -14,7 +14,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use tauri::AppHandle;
 
 pub use chat::{OpenCodeChatMessage, OpenCodeForm, OpenCodePermission};
@@ -47,6 +47,26 @@ pub struct OpenCodeStatus {
     pub running: bool,
     pub session_id: Option<String>,
     pub root: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct PromptMention {
+    pub start: usize,
+    pub end: usize,
+    pub text: String,
+}
+
+/// An explicit `@skill-id` attachment sent with a prompt. OpenCode resolves
+/// the skill body on the server, so the editor never duplicates it in the
+/// visible prompt text.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct PromptSkill {
+    pub id: String,
+    pub name: String,
+    pub text: String,
+    pub mention: PromptMention,
 }
 
 #[derive(Default)]
@@ -91,7 +111,14 @@ impl OpenCodeState {
         }
     }
 
-    pub fn send(&self, session_id: &str, text: &str) -> Result<(), String> {
+    pub fn root(&self) -> Option<String> {
+        self.server
+            .lock()
+            .ok()
+            .and_then(|server| server.as_ref().map(|server| server.root.clone()))
+    }
+
+    pub fn send(&self, session_id: &str, text: &str, skills: &[PromptSkill]) -> Result<(), String> {
         let server = self
             .server
             .lock()
@@ -99,7 +126,7 @@ impl OpenCodeState {
         let server = server
             .as_ref()
             .ok_or_else(|| "The Bradbit agent runtime is not running".to_string())?;
-        server.client().prompt(session_id, text)
+        server.client().prompt(session_id, text, skills)
     }
 
     pub fn abort(&self, session_id: &str) -> Result<bool, String> {
@@ -265,7 +292,13 @@ impl OpenCodeState {
             .switch_model(session_id, provider_id, model_id, variant)
     }
 
-    pub fn run_command(&self, session_id: &str, name: &str, text: &str) -> Result<(), String> {
+    pub fn run_command(
+        &self,
+        session_id: &str,
+        name: &str,
+        text: &str,
+        skills: &[PromptSkill],
+    ) -> Result<(), String> {
         let server = self
             .server
             .lock()
@@ -273,7 +306,7 @@ impl OpenCodeState {
         let server = server
             .as_ref()
             .ok_or_else(|| "The Bradbit agent runtime is not running".to_string())?;
-        server.client().run_command(session_id, name, text)
+        server.client().run_command(session_id, name, text, skills)
     }
 
     pub fn status(&self) -> OpenCodeStatus {

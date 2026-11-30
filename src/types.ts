@@ -360,6 +360,34 @@ export interface SkillCatalog {
   warnings: string[];
 }
 
+/** A skill ready to be offered in the chat composer. */
+export interface ChatSkill {
+  id: string;
+  name: string;
+  description: string;
+  aliases: string[];
+  active: boolean;
+}
+
+export interface ChatSkillRef {
+  id: string;
+  name: string;
+}
+
+export interface PromptMention {
+  start: number;
+  end: number;
+  text: string;
+}
+
+/** A skill mentioned explicitly with `@skill-id` in a prompt. */
+export interface PromptSkillAttachment {
+  id: string;
+  name: string;
+  text: string;
+  mention: PromptMention;
+}
+
 export interface SkillDocument {
   info: SkillInfo;
   frontmatter: string;
@@ -488,6 +516,11 @@ export type OpenCodeMessagePart =
   | { type: "text"; text: string }
   | { type: "tool"; tool: OpenCodeToolCall };
 
+export interface OpenCodeSkillRef {
+  id: string;
+  name: string;
+}
+
 export interface OpenCodeChatMessage {
   id: string;
   role: "user" | "assistant";
@@ -496,6 +529,7 @@ export interface OpenCodeChatMessage {
   tokens?: OpenCodeTokens | null;
   model?: string | null;
   agent?: string | null;
+  skills?: OpenCodeSkillRef[];
 }
 
 export interface PtyStartResult {
