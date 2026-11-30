@@ -43,6 +43,7 @@ export class SkillImportPanel {
   private id = "";
   private strategy: SkillImportStrategy = "skip";
   private renamed = false;
+  private trustConfirmed = false;
   private importing = false;
   private error = "";
   private errorAction: "read" | "install" = "read";
@@ -234,6 +235,7 @@ export class SkillImportPanel {
     summary.append(heading, name, description);
     this.bodyEl.appendChild(summary);
 
+    this.bodyEl.appendChild(this.trustSection(preview));
     this.bodyEl.appendChild(this.targetSection());
     this.bodyEl.appendChild(this.diagnosticsSection(preview));
     this.bodyEl.appendChild(this.filesSection(preview));
@@ -254,6 +256,7 @@ export class SkillImportPanel {
       this.preview = null;
       this.error = "";
       this.renamed = false;
+      this.trustConfirmed = false;
       this.render();
     };
     if (this.scopeSelect) this.scopeSelect.disabled = Boolean(this.options.preset) || this.importing;
@@ -276,6 +279,57 @@ export class SkillImportPanel {
     primary.onclick = () => void this.install();
     this.footerEl.append(back, primary);
     this.updateConflict();
+  }
+
+  private trustSection(preview: SkillImportPreview): HTMLElement {
+    const language = this.options.language;
+    const scripts = preview.files.filter((file) => file.script);
+    const section = document.createElement("section");
+    section.className = "skill-import-trust";
+    section.dataset.testid = "skill-import-trust";
+
+    const heading = document.createElement("div");
+    heading.className = "skill-import-trust-heading";
+    heading.appendChild(createIcon("triangle-alert", 16));
+    const title = document.createElement("strong");
+    title.textContent = t(language, "settingsSkillImportTrustTitle");
+    heading.appendChild(title);
+
+    const text = document.createElement("p");
+    text.className = "settings-hint";
+    text.textContent = t(language, "settingsSkillImportTrustText");
+
+    const limits = document.createElement("p");
+    limits.className = "settings-hint";
+    limits.textContent = t(language, "settingsSkillImportTrustLimits");
+
+    section.append(heading, text, limits);
+
+    if (scripts.length > 0) {
+      const warning = document.createElement("p");
+      warning.className = "skill-import-script-warning";
+      warning.dataset.testid = "skill-import-script-warning";
+      warning.textContent = t(language, "settingsSkillImportScriptWarning", {
+        count: String(scripts.length),
+      });
+      section.appendChild(warning);
+
+      const confirm = document.createElement("label");
+      confirm.className = "skill-import-trust-confirm";
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.dataset.testid = "skill-import-trust-confirm";
+      checkbox.checked = this.trustConfirmed;
+      checkbox.onchange = () => {
+        this.trustConfirmed = checkbox.checked;
+        this.updateConflict();
+      };
+      const label = document.createElement("span");
+      label.textContent = t(language, "settingsSkillImportTrustConfirm");
+      confirm.append(checkbox, label);
+      section.appendChild(confirm);
+    }
+    return section;
   }
 
   private targetSection(): HTMLElement {
@@ -373,51 +427,58 @@ export class SkillImportPanel {
   }
 
   private filesSection(preview: SkillImportPreview): HTMLElement {
+    const language = this.options.language;
+    const scripts = preview.files.filter((file) => file.script);
     const details = document.createElement("details");
     details.className = "skill-import-files";
     details.dataset.testid = "skill-import-files";
     const summary = document.createElement("summary");
     summary.dataset.testid = "skill-import-files-summary";
     const size = formatTransferBytes(preview.totalBytes);
-    summary.textContent = t(
-      this.options.language,
-      "settingsSkillImportFiles",
-      {
-        count: String(preview.files.length),
-        size,
-      },
-    );
+    summary.textContent = t(language, "settingsSkillImportFiles", {
+      count: String(preview.files.length),
+      size,
+    });
     if (preview.hasBinary) {
-      summary.textContent += ` · ${t(
-        this.options.language,
-        "settingsSkillImportFileBinary",
-      )}`;
+      summary.textContent += ` · ${t(language, "settingsSkillImportFileBinary")}`;
+    }
+    if (scripts.length > 0) {
+      summary.textContent += ` · ${t(language, "settingsSkillImportScripts", {
+        count: String(scripts.length),
+      })}`;
     }
     details.appendChild(summary);
     if (preview.hasBinary) {
       const binary = document.createElement("p");
       binary.className = "settings-hint";
-      binary.textContent = t(
-        this.options.language,
-        "settingsSkillImportBinary",
-      );
+      binary.textContent = t(language, "settingsSkillImportBinary");
       details.appendChild(binary);
+    }
+    if (scripts.length > 0) {
+      const warning = document.createElement("p");
+      warning.className = "skill-import-script-warning";
+      warning.dataset.testid = "skill-import-scripts";
+      warning.textContent = t(language, "settingsSkillImportScriptsHint");
+      details.appendChild(warning);
     }
     const list = document.createElement("ul");
     list.className = "skill-import-file-list";
     list.dataset.testid = "skill-import-file-list";
     for (const file of preview.files) {
       const item = document.createElement("li");
+      if (file.script) item.classList.add("script");
       const path = document.createElement("code");
       path.textContent = file.path;
       const meta = document.createElement("span");
       meta.className = "settings-hint";
-      meta.textContent = file.binary
-        ? `${formatTransferBytes(file.size)} · ${t(
-            this.options.language,
-            "settingsSkillImportFileBinary",
-          )}`
-        : formatTransferBytes(file.size);
+      const parts = [formatTransferBytes(file.size)];
+      if (file.binary) {
+        parts.push(t(language, "settingsSkillImportFileBinary"));
+      }
+      if (file.script) {
+        parts.push(t(language, "settingsSkillImportFileScript"));
+      }
+      meta.textContent = parts.join(" · ");
       item.append(path, meta);
       list.appendChild(item);
     }
@@ -472,6 +533,24 @@ export class SkillImportPanel {
         this.strategy = "replace";
       } else if (!this.renamed) {
         this.strategy = "skip";
+      }
+      const duplicateName = this.options.skills.find(
+        (skill) =>
+          skill.id !== this.id.trim() &&
+          skill.scope === this.scope &&
+          skill.name.trim().toLowerCase() ===
+            this.preview!.name.trim().toLowerCase(),
+      );
+      if (duplicateName) {
+        const hint = document.createElement("p");
+        hint.className = "settings-hint skill-import-duplicate-name";
+        hint.dataset.testid = "skill-import-duplicate-name";
+        hint.textContent = t(
+          this.options.language,
+          "settingsSkillImportDuplicateName",
+          { id: duplicateName.id },
+        );
+        conflictEl.appendChild(hint);
       }
       if (primary) primary.disabled = this.importing || !this.canImport(this.preview);
       return;
@@ -590,6 +669,12 @@ export class SkillImportPanel {
 
   private canImport(preview: SkillImportPreview): boolean {
     if (!preview.valid) return false;
+    if (
+      preview.files.some((file) => file.script) &&
+      !this.trustConfirmed
+    ) {
+      return false;
+    }
     const id = this.id.trim();
     if (!validImportId(id)) return false;
     const conflict = importConflict(this.options.skills, id, this.scope);
@@ -627,6 +712,7 @@ export class SkillImportPanel {
       const preview = await this.options.analyze(source);
       if (this.status !== "analyzing" || this.source !== source) return;
       this.preview = preview;
+      this.trustConfirmed = false;
       if (this.options.preset) {
         this.scope = this.options.preset.scope;
         this.id = this.options.preset.id;

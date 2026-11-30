@@ -43,8 +43,8 @@ function preview(overrides: Partial<SkillImportPreview> = {}): SkillImportPrevie
     errors: [],
     warnings: [],
     files: [
-      { path: "SKILL.md", size: 100, binary: false },
-      { path: "references/checklist.md", size: 50, binary: false },
+      { path: "SKILL.md", size: 100, binary: false, script: false },
+      { path: "references/checklist.md", size: 50, binary: false, script: false },
     ],
     totalBytes: 150,
     hasBinary: false,
@@ -126,6 +126,56 @@ describe("skill import panel (T-3.15.4)", () => {
     });
   });
 
+  it("warns about third-party scripts and requires confirmation", async () => {
+    const importSkill = vi.fn(async () => skill());
+    const risky = preview({
+      files: [
+        { path: "SKILL.md", size: 100, binary: false, script: false },
+        { path: "scripts/check.sh", size: 40, binary: false, script: true },
+      ],
+      totalBytes: 140,
+    });
+    const panel = await openPreview(
+      options({
+        analyze: vi.fn(async () => risky),
+        importSkill,
+      }),
+    );
+
+    expect(
+      panel.element.querySelector('[data-testid="skill-import-trust"]')
+        ?.textContent,
+    ).toContain("fuera de Bradbit");
+    expect(
+      panel.element.querySelector('[data-testid="skill-import-trust"]')
+        ?.textContent,
+    ).toContain("500 archivos");
+    expect(
+      panel.element.querySelector('[data-testid="skill-import-script-warning"]')
+        ?.textContent,
+    ).toContain("Scripts incluidos: 1");
+    expect(
+      panel.element.querySelector('[data-testid="skill-import-scripts"]')
+        ?.textContent,
+    ).toContain("no se ejecutan automáticamente");
+    expect(
+      query<HTMLButtonElement>(panel, "skill-import-submit").disabled,
+    ).toBe(true);
+
+    const confirm = query<HTMLInputElement>(
+      panel,
+      "skill-import-trust-confirm",
+    );
+    confirm.checked = true;
+    confirm.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(
+      query<HTMLButtonElement>(panel, "skill-import-submit").disabled,
+    ).toBe(false);
+
+    query<HTMLButtonElement>(panel, "skill-import-submit").click();
+    await vi.waitFor(() => expect(importSkill).toHaveBeenCalledOnce());
+  });
+
   it("detects an owned conflict and can replace or rename", async () => {
     const existing = skill({ id: "review" });
     const importSkill = vi.fn(async () => existing);
@@ -181,9 +231,9 @@ describe("skill import panel (T-3.15.4)", () => {
     const id = query<HTMLInputElement>(panel, "skill-import-id");
     expect(id.value).toBe("review-2");
     expect(
-      panel.element.querySelector('[data-testid="skill-import-conflict"]')
+      panel.element.querySelector('[data-testid="skill-import-duplicate-name"]')
         ?.textContent,
-    ).toBe("");
+    ).toContain("mismo nombre");
     expect(
       query<HTMLButtonElement>(panel, "skill-import-submit").disabled,
     ).toBe(false);

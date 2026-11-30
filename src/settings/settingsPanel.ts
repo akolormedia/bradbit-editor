@@ -5,6 +5,7 @@ import {
   Language,
   SearchAiEffort,
   SkillActivationState,
+  SkillAuditEvent,
   SkillCatalog,
   SkillDocument,
   SkillInfo,
@@ -62,6 +63,10 @@ export interface SettingsSkillsOptions {
   activationBusyKey: string | null;
   activationError: string;
   runtime: SkillRuntimeState;
+  audit: SkillAuditEvent[];
+  auditLoading: boolean;
+  auditError: string;
+  onRefreshAudit: () => void;
   onCreate: () => void;
   onEdit: (skill: SkillInfo) => void;
   onDuplicate: (skill: SkillInfo) => void;

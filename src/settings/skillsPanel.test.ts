@@ -98,6 +98,10 @@ function options(
     activationBusyKey: null,
     activationError: "",
     runtime: { status: "idle", message: "" },
+    audit: [],
+    auditLoading: false,
+    auditError: "",
+    onRefreshAudit: vi.fn(),
     loadSkill: vi.fn(async (path: string) => {
       const info = catalog().skills.find((item) => item.path === path) ?? REVIEW;
       return documentFor(info);
@@ -215,7 +219,11 @@ describe("skills browser (T-3.15.2)", () => {
     const loadSkill = vi.fn(async () =>
       documentFor(
         skill({
-          files: ["references/policy.md", "templates/review.md"],
+          files: [
+            "references/policy.md",
+            "templates/review.md",
+            "scripts/check.sh",
+          ],
         }),
       ),
     );
@@ -224,7 +232,13 @@ describe("skills browser (T-3.15.2)", () => {
         onChange,
         loadSkill,
         catalog: catalog([
-          skill({ files: ["references/policy.md", "templates/review.md"] }),
+          skill({
+            files: [
+              "references/policy.md",
+              "templates/review.md",
+              "scripts/check.sh",
+            ],
+          }),
         ]),
       }),
     );
@@ -252,8 +266,56 @@ describe("skills browser (T-3.15.2)", () => {
     expect(
       detail.querySelector('[data-testid="skill-detail-files"]')?.textContent,
     ).toContain("references/policy.md");
+    expect(
+      detail.querySelector('[data-testid="skill-detail-scripts"]')?.textContent,
+    ).toContain("no se ejecutan automáticamente");
+    expect(
+      detail.querySelector('[data-testid="skill-detail-files"]')?.textContent,
+    ).toContain("script");
     expect(detail.textContent).toContain("SKILL.md");
     expect(detail.textContent).toContain(REVIEW.path);
+  });
+
+  it("shows the skill activity log and refreshes it", () => {
+    const onRefreshAudit = vi.fn();
+    const browser = mount(
+      options({
+        audit: [
+          {
+            timestamp: Date.UTC(2026, 10, 30, 12, 0),
+            action: "install",
+            scope: "project",
+            id: "review",
+            source: "/tmp/review",
+            files: 3,
+            bytes: 2048,
+            result: "success",
+            message: null,
+          },
+          {
+            timestamp: Date.UTC(2026, 10, 29, 9, 30),
+            action: "uninstall",
+            scope: "global",
+            id: "voice",
+            source: null,
+            files: 1,
+            bytes: 0,
+            result: "success",
+            message: null,
+          },
+        ],
+        onRefreshAudit,
+      }),
+    );
+    const audit = browser.element.querySelector('[data-testid="skills-audit"]');
+    expect(audit?.textContent).toContain("Registro de actividad (2)");
+    expect(audit?.textContent).toContain("Instalada");
+    expect(audit?.textContent).toContain("review");
+    expect(audit?.textContent).toContain("Desinstalada");
+    browser.element
+      .querySelector<HTMLButtonElement>('[data-testid="skills-audit-refresh"]')
+      ?.click();
+    expect(onRefreshAudit).toHaveBeenCalledOnce();
   });
 
   it("shows override and validation diagnostics", async () => {

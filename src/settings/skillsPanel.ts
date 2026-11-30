@@ -2,6 +2,7 @@ import { t, TranslationKey } from "../i18n";
 import {
   Language,
   SkillActivationState,
+  SkillAuditEvent,
   SkillCatalog,
   SkillDocument,
   SkillInfo,
@@ -18,6 +19,7 @@ import {
   projectOverride,
   skillActivationKey,
 } from "./skillActivation";
+import { formatTransferBytes } from "./skillTransfer";
 import {
   DEFAULT_SKILL_FILTERS,
   SkillFilters,
@@ -27,6 +29,7 @@ import {
   countEffectiveSkills,
   filterSkills,
   isOwnedSkill,
+  isScriptPath,
   localizedSkillAliases,
   localizedSkillDescription,
   localizedSkillName,
@@ -59,6 +62,10 @@ export interface SkillsBrowserOptions {
   activationBusyKey: string | null;
   activationError: string;
   runtime: SkillRuntimeState;
+  audit: SkillAuditEvent[];
+  auditLoading: boolean;
+  auditError: string;
+  onRefreshAudit: () => void;
   onCreate: () => void;
   onEdit: (skill: SkillInfo) => void;
   onDuplicate: (skill: SkillInfo) => void;
@@ -280,8 +287,97 @@ export class SkillsBrowser {
       this.filterField("settingsSkillsFilterState", this.stateSelect),
     );
 
-    view.append(hint, toolbar, filters, this.listBody);
+    view.append(hint, toolbar, filters, this.listBody, this.auditSection());
     return view;
+  }
+
+  private auditSection(): HTMLElement {
+    const language = this.options.language;
+    const section = document.createElement("section");
+    section.className = "skills-audit";
+    section.dataset.testid = "skills-audit";
+    const header = document.createElement("div");
+    header.className = "skills-audit-header";
+    const heading = document.createElement("span");
+    heading.textContent = t(language, "settingsSkillsAuditTitle", {
+      count: String(this.options.audit.length),
+    });
+    const refresh = document.createElement("button");
+    refresh.type = "button";
+    refresh.className = "skills-audit-refresh";
+    refresh.dataset.testid = "skills-audit-refresh";
+    refresh.disabled = this.options.auditLoading;
+    refresh.title = t(language, "settingsSkillsAuditRefresh");
+    refresh.setAttribute("aria-label", t(language, "settingsSkillsAuditRefresh"));
+    refresh.appendChild(createIcon("refresh-cw", 13));
+    refresh.onclick = () => this.options.onRefreshAudit();
+    header.append(heading, refresh);
+    section.appendChild(header);
+
+    if (this.options.auditError) {
+      const error = document.createElement("p");
+      error.className = "skills-audit-error";
+      error.textContent = this.options.auditError;
+      section.appendChild(error);
+      return section;
+    }
+    if (this.options.auditLoading) {
+      const loading = document.createElement("p");
+      loading.className = "settings-hint";
+      loading.textContent = t(language, "settingsSkillsAuditLoading");
+      section.appendChild(loading);
+      return section;
+    }
+    if (this.options.audit.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "settings-hint";
+      empty.textContent = t(language, "settingsSkillsAuditEmpty");
+      section.appendChild(empty);
+      return section;
+    }
+    const list = document.createElement("ul");
+    list.className = "skills-audit-list";
+    for (const event of this.options.audit) {
+      const item = document.createElement("li");
+      item.dataset.testid = `skill-audit-${event.action}-${event.id}`;
+      const action = document.createElement("span");
+      action.className = `skills-audit-action ${event.action}`;
+      action.textContent = t(
+        language,
+        event.action === "install"
+          ? "settingsSkillsAuditInstall"
+          : event.action === "update"
+            ? "settingsSkillsAuditUpdate"
+            : "settingsSkillsAuditUninstall",
+      );
+      const id = document.createElement("code");
+      id.textContent = event.id;
+      const meta = document.createElement("span");
+      meta.className = "skills-audit-meta";
+      const parts = [
+        t(
+          language,
+          event.scope === "global"
+            ? "settingsSkillsScopeGlobal"
+            : "settingsSkillsScopeProject",
+        ),
+        new Date(event.timestamp).toLocaleString(
+          language === "es" ? "es" : "en",
+          { dateStyle: "short", timeStyle: "short" },
+        ),
+      ];
+      if (event.files > 0) {
+        parts.push(`${event.files} ${t(language, "settingsSkillsAuditFiles")}`);
+      }
+      if (event.bytes > 0) {
+        parts.push(formatTransferBytes(event.bytes));
+      }
+      meta.textContent = parts.join(" · ");
+      item.append(action, id, meta);
+      list.appendChild(item);
+    }
+    section.appendChild(list);
+    return section;
   }
 
   private filterField(
@@ -1101,14 +1197,31 @@ export class SkillsBrowser {
       section.appendChild(empty);
       return section;
     }
+    const scripts = skill.files.filter(isScriptPath);
+    if (scripts.length > 0) {
+      const warning = document.createElement("p");
+      warning.className = "skill-script-warning";
+      warning.dataset.testid = "skill-detail-scripts";
+      warning.textContent = t(language, "settingsSkillsScriptsDetected", {
+        count: String(scripts.length),
+      });
+      section.appendChild(warning);
+    }
     const list = document.createElement("ul");
     list.className = "skill-file-list";
     list.dataset.testid = "skill-detail-files";
     for (const file of skill.files) {
       const item = document.createElement("li");
+      if (isScriptPath(file)) item.classList.add("script");
       const code = document.createElement("code");
       code.textContent = file;
       item.appendChild(code);
+      if (isScriptPath(file)) {
+        const badge = document.createElement("span");
+        badge.className = "skill-file-badge";
+        badge.textContent = t(language, "settingsSkillImportFileScript");
+        item.appendChild(badge);
+      }
       list.appendChild(item);
     }
     section.appendChild(list);

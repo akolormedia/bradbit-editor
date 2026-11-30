@@ -43,6 +43,7 @@ import {
   RecentProject,
   SearchMatch,
   SkillActivationState,
+  SkillAuditEvent,
   SkillCatalog,
   SkillDraft,
   SkillInfo,
@@ -409,6 +410,9 @@ class BradbitApp {
   private skillsActivationBusyKey: string | null = null;
   private skillsActivationError = "";
   private skillsRuntime: SkillRuntimeState = { status: "idle", message: "" };
+  private skillAudit: SkillAuditEvent[] = [];
+  private skillAuditLoading = false;
+  private skillAuditError = "";
   private pendingSkillsRestart = false;
   private skillsRestartInFlight = false;
   private activeSkillEditor: SkillEditorPanel | null = null;
@@ -2220,6 +2224,12 @@ class BradbitApp {
       }
       this.updateChatPanel();
       this.updateWelcomeChatPanel();
+      if (
+        this.modal.kind === "settings" &&
+        this.settingsCategory === "skills"
+      ) {
+        void this.refreshSkillAudit();
+      }
     } catch (error) {
       if (request !== this.skillsRequest) return;
       this.skillsError = error instanceof Error ? error.message : String(error);
@@ -2229,6 +2239,19 @@ class BradbitApp {
         this.renderSettingsIfOpen();
       }
     }
+  }
+
+  private async refreshSkillAudit(): Promise<void> {
+    this.skillAuditLoading = true;
+    this.skillAuditError = "";
+    this.renderSettingsIfOpen();
+    try {
+      this.skillAudit = await backend.skillAudit(50);
+    } catch (error) {
+      this.skillAuditError = error instanceof Error ? error.message : String(error);
+    }
+    this.skillAuditLoading = false;
+    this.renderSettingsIfOpen();
   }
 
   private async setSkillActivation(
@@ -9868,6 +9891,10 @@ class BradbitApp {
           activationBusyKey: this.skillsActivationBusyKey,
           activationError: this.skillsActivationError,
           runtime: this.skillsRuntime,
+          audit: this.skillAudit,
+          auditLoading: this.skillAuditLoading,
+          auditError: this.skillAuditError,
+          onRefreshAudit: () => void this.refreshSkillAudit(),
           onCreate: () => this.openNewSkill(),
           onEdit: (skill) => void this.openEditSkill(skill),
           onDuplicate: (skill) => void this.openDuplicateSkill(skill),

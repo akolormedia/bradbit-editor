@@ -30,6 +30,34 @@ export function skillState(skill: SkillInfo): SkillState {
   return skill.effective ? "effective" : "overridden";
 }
 
+const SCRIPT_EXTENSIONS = new Set([
+  "sh",
+  "bash",
+  "zsh",
+  "fish",
+  "py",
+  "rb",
+  "pl",
+  "php",
+  "js",
+  "mjs",
+  "cjs",
+  "ts",
+  "ps1",
+  "bat",
+  "cmd",
+  "applescript",
+  "scpt",
+]);
+
+/** Scripts are shown as a trust signal; the app never executes them. */
+export function isScriptPath(path: string): boolean {
+  const name = path.split("/").pop() ?? path;
+  const dot = name.lastIndexOf(".");
+  if (dot < 0) return false;
+  return SCRIPT_EXTENSIONS.has(name.slice(dot + 1).toLowerCase());
+}
+
 /** Only the app library and the project's .bradbit folder are writable. */
 export function isOwnedSkill(skill: SkillInfo): boolean {
   return (

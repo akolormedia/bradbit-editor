@@ -19,6 +19,7 @@ pub mod pty;
 pub mod search;
 pub mod settings;
 pub mod skill_activation;
+pub mod skill_audit;
 pub mod skill_ops;
 pub mod skill_transfer;
 pub mod skills;
@@ -993,6 +994,11 @@ fn skill_delete(
 }
 
 #[tauri::command]
+fn skill_audit_list(limit: Option<usize>) -> Result<Vec<skill_audit::SkillAuditEvent>, String> {
+    skill_audit::list(limit.unwrap_or(50))
+}
+
+#[tauri::command]
 fn skill_analyze_import(source: String) -> Result<skill_transfer::SkillImportPreview, String> {
     skill_transfer::analyze(&source)
 }
@@ -1208,6 +1214,7 @@ pub fn run() {
             skill_inspect,
             skill_save,
             skill_delete,
+            skill_audit_list,
             skill_analyze_import,
             skill_import,
             skill_export,
