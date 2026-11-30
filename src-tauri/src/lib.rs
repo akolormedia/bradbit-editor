@@ -19,6 +19,7 @@ pub mod pty;
 pub mod search;
 pub mod settings;
 pub mod skill_ops;
+pub mod skill_transfer;
 pub mod skills;
 pub mod templates;
 pub mod watcher;
@@ -963,6 +964,29 @@ fn skill_delete(
 }
 
 #[tauri::command]
+fn skill_analyze_import(source: String) -> Result<skill_transfer::SkillImportPreview, String> {
+    skill_transfer::analyze(&source)
+}
+
+#[tauri::command]
+fn skill_import(
+    root: Option<String>,
+    request: skill_transfer::SkillImportRequest,
+) -> Result<skills::SkillInfo, String> {
+    skill_transfer::import(root.as_deref(), &request)
+}
+
+#[tauri::command]
+fn skill_export(
+    root: Option<String>,
+    path: String,
+    destination: String,
+    format: String,
+) -> Result<skill_transfer::SkillExportResult, String> {
+    skill_transfer::export(root.as_deref(), &path, &destination, &format)
+}
+
+#[tauri::command]
 fn open_folder(path: String, show_config: bool) -> Result<OpenedFolder, String> {
     let opened = fs_ops::open_folder(&path, show_config)?;
     let _ = settings::record_recent_project(&opened.root_path, &opened.name);
@@ -1130,6 +1154,9 @@ pub fn run() {
             skill_inspect,
             skill_save,
             skill_delete,
+            skill_analyze_import,
+            skill_import,
+            skill_export,
             list_directory_tree,
             read_text_file,
             write_text_file,

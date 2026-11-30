@@ -48,6 +48,9 @@ export interface SkillsBrowserOptions {
   onEdit: (skill: SkillInfo) => void;
   onDuplicate: (skill: SkillInfo) => void;
   onDelete: (skill: SkillInfo) => void;
+  onInstall: () => void;
+  onUpdate: (skill: SkillInfo) => void;
+  onExport: (skill: SkillInfo) => void;
 }
 
 const SOURCES: SkillSource[] = [
@@ -234,7 +237,19 @@ export class SkillsBrowser {
     );
     create.onclick = () => this.options.onCreate();
 
-    toolbar.append(search, create, refresh);
+    const install = document.createElement("button");
+    install.type = "button";
+    install.className = "toolbar-btn skills-install";
+    install.dataset.testid = "skills-install";
+    install.append(
+      createIcon("download", 14),
+      document.createTextNode(
+        t(this.options.language, "settingsSkillImportAction"),
+      ),
+    );
+    install.onclick = () => this.options.onInstall();
+
+    toolbar.append(search, install, create, refresh);
 
     const filters = document.createElement("div");
     filters.className = "skills-filters";
@@ -639,6 +654,34 @@ export class SkillsBrowser {
     );
     duplicate.onclick = () => this.options.onDuplicate(skill);
     actions.appendChild(duplicate);
+
+    if (owned) {
+      const update = document.createElement("button");
+      update.type = "button";
+      update.className = "toolbar-btn";
+      update.dataset.testid = "skill-detail-update";
+      update.append(
+        createIcon("refresh-cw", 14),
+        document.createTextNode(
+          t(language, "settingsSkillUpdateAction"),
+        ),
+      );
+      update.onclick = () => this.options.onUpdate(skill);
+      actions.appendChild(update);
+    }
+
+    const exportButton = document.createElement("button");
+    exportButton.type = "button";
+    exportButton.className = "toolbar-btn";
+    exportButton.dataset.testid = "skill-detail-export";
+    exportButton.append(
+      createIcon("external-link", 14),
+      document.createTextNode(
+        t(language, "settingsSkillExportAction"),
+      ),
+    );
+    exportButton.onclick = () => this.options.onExport(skill);
+    actions.appendChild(exportButton);
 
     if (owned) {
       const remove = document.createElement("button");

@@ -192,7 +192,7 @@ pub fn delete(
     }
 }
 
-fn owned_root(project_root: Option<&str>, scope: &str) -> Result<PathBuf, String> {
+pub(crate) fn owned_root(project_root: Option<&str>, scope: &str) -> Result<PathBuf, String> {
     let root = match scope {
         "global" => crate::settings::config_dir()?.join("skills"),
         "project" => {
@@ -687,7 +687,14 @@ fn save_in_root(
         if let Some(source) = &copy_source {
             let mut copied_files = 0usize;
             let mut copied_bytes = 0u64;
-            copy_directory(source, &temp, 0, &mut copied_files, &mut copied_bytes)?;
+            copy_directory(
+                source,
+                &temp,
+                0,
+                &mut copied_files,
+                &mut copied_bytes,
+                copy_from_path.is_some(),
+            )?;
         }
         write_atomic(&temp.join("SKILL.md"), rendered.as_bytes())?;
         for file in &draft.files {
@@ -745,7 +752,11 @@ fn save_in_root(
     Ok(target_dir.join("SKILL.md"))
 }
 
-fn commit_directory(temp: &Path, target: &Path, old_path: Option<&Path>) -> Result<(), String> {
+pub(crate) fn commit_directory(
+    temp: &Path,
+    target: &Path,
+    old_path: Option<&Path>,
+) -> Result<(), String> {
     let parent = target
         .parent()
         .ok_or_else(|| "The skill destination has no parent folder".to_string())?;
@@ -777,7 +788,7 @@ fn commit_directory(temp: &Path, target: &Path, old_path: Option<&Path>) -> Resu
     }
 }
 
-fn find_skill_path(root: &Path, id: &str) -> Result<PathBuf, String> {
+pub(crate) fn find_skill_path(root: &Path, id: &str) -> Result<PathBuf, String> {
     if !skills::valid_skill_id(id) {
         return Err(format!("'{id}' is not a valid skill ID"));
     }
@@ -924,12 +935,13 @@ fn collect_edit_files_inner(
     }
 }
 
-fn copy_directory(
+pub(crate) fn copy_directory(
     source: &Path,
     target: &Path,
     depth: usize,
     files: &mut usize,
     bytes: &mut u64,
+    skip_hidden: bool,
 ) -> Result<(), String> {
     if depth > MAX_COPY_DEPTH {
         return Ok(());
@@ -949,6 +961,7 @@ fn copy_directory(
             || name == ".DS_Store"
             || name.eq_ignore_ascii_case("node_modules")
             || name.starts_with(".bradbit-skill-")
+            || (skip_hidden && name.starts_with('.'))
         {
             continue;
         }
@@ -960,7 +973,7 @@ fn copy_directory(
                     destination.display()
                 )
             })?;
-            copy_directory(&path, &destination, depth + 1, files, bytes)?;
+            copy_directory(&path, &destination, depth + 1, files, bytes, skip_hidden)?;
         } else if file_type.is_file() {
             let size = entry.metadata().map(|metadata| metadata.len()).unwrap_or(0);
             *files += 1;
@@ -984,7 +997,7 @@ fn copy_directory(
     Ok(())
 }
 
-fn write_atomic(path: &Path, content: &[u8]) -> Result<(), String> {
+pub(crate) fn write_atomic(path: &Path, content: &[u8]) -> Result<(), String> {
     if is_symlink(path) {
         return Err("Cannot write over a symbolic link".to_string());
     }
@@ -1013,7 +1026,7 @@ fn write_atomic(path: &Path, content: &[u8]) -> Result<(), String> {
     result
 }
 
-fn remove_path(path: &Path) -> Result<(), String> {
+pub(crate) fn remove_path(path: &Path) -> Result<(), String> {
     let metadata = fs::symlink_metadata(path)
         .map_err(|error| format!("Could not inspect '{}': {error}", path.display()))?;
     if metadata.is_dir() {
@@ -1046,7 +1059,7 @@ fn move_to_trash(_path: &Path) -> Result<(), String> {
     Err("The Trash is only available on macOS".to_string())
 }
 
-fn unique_sibling(parent: &Path, prefix: &str) -> Result<PathBuf, String> {
+pub(crate) fn unique_sibling(parent: &Path, prefix: &str) -> Result<PathBuf, String> {
     for attempt in 0..100 {
         let candidate = parent.join(format!("{prefix}-{}-{attempt}", unique_suffix()));
         if !candidate.exists() {
@@ -1056,7 +1069,7 @@ fn unique_sibling(parent: &Path, prefix: &str) -> Result<PathBuf, String> {
     Err("Could not create a temporary name for the skill".to_string())
 }
 
-fn unique_suffix() -> String {
+pub(crate) fn unique_suffix() -> String {
     let nanos = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|duration| duration.as_nanos())
@@ -1064,7 +1077,7 @@ fn unique_suffix() -> String {
     format!("{}-{}", std::process::id(), nanos)
 }
 
-fn is_symlink(path: &Path) -> bool {
+pub(crate) fn is_symlink(path: &Path) -> bool {
     fs::symlink_metadata(path)
         .map(|metadata| metadata.file_type().is_symlink())
         .unwrap_or(false)

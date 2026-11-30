@@ -44,6 +44,9 @@ import {
   SkillDocument,
   SkillDraft,
   SkillEditData,
+  SkillExportResult,
+  SkillImportPreview,
+  SkillImportRequest,
   SkillInfo,
   SkillValidation,
   TemplateInfo,
@@ -278,6 +281,27 @@ export const backend = {
     return typeof selected === "string" ? selected : null;
   },
 
+  async pickSkillZipDialog(): Promise<string | null> {
+    if (!isTauriEnvironment()) return null;
+    const { open } = await import("@tauri-apps/plugin-dialog");
+    const selected = await open({
+      directory: false,
+      multiple: false,
+      filters: [{ name: "Skill package", extensions: ["zip"] }],
+    });
+    return typeof selected === "string" ? selected : null;
+  },
+
+  async pickSkillExportZipDialog(defaultName: string): Promise<string | null> {
+    if (!isTauriEnvironment()) return null;
+    const { save } = await import("@tauri-apps/plugin-dialog");
+    const selected = await save({
+      defaultPath: defaultName,
+      filters: [{ name: "Skill package", extensions: ["zip"] }],
+    });
+    return typeof selected === "string" ? selected : null;
+  },
+
   async readDocxFile(path: string): Promise<string> {
     return tauriInvoke<string>("read_docx_file", { path });
   },
@@ -398,6 +422,45 @@ export const backend = {
       scope,
       id,
       useTrash,
+    });
+  },
+
+  async skillAnalyzeImport(source: string): Promise<SkillImportPreview> {
+    if (!isTauriEnvironment()) {
+      throw new Error("Skills require the desktop app");
+    }
+    return tauriInvoke<SkillImportPreview>("skill_analyze_import", {
+      source,
+    });
+  },
+
+  async skillImport(
+    rootPath: string | null,
+    request: SkillImportRequest,
+  ): Promise<SkillInfo> {
+    if (!isTauriEnvironment()) {
+      throw new Error("Skills require the desktop app");
+    }
+    return tauriInvoke<SkillInfo>("skill_import", {
+      root: rootPath,
+      request,
+    });
+  },
+
+  async skillExport(
+    rootPath: string | null,
+    path: string,
+    destination: string,
+    format: "folder" | "zip",
+  ): Promise<SkillExportResult> {
+    if (!isTauriEnvironment()) {
+      throw new Error("Skills require the desktop app");
+    }
+    return tauriInvoke<SkillExportResult>("skill_export", {
+      root: rootPath,
+      path,
+      destination,
+      format,
     });
   },
 

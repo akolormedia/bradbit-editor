@@ -423,6 +423,60 @@ export const translations = {
     settingsSkillEditorDeleteConfirm: "Eliminar",
     settingsSkillEditorDeleteBusy: "Eliminando…",
     settingsSkillEditorDeleteError: "No se pudo eliminar la skill.",
+    settingsSkillImportAction: "Instalar skill",
+    settingsSkillUpdateAction: "Actualizar",
+    settingsSkillExportAction: "Exportar",
+    settingsSkillImportTitle: "Instalar skill",
+    settingsSkillUpdateTitle: "Actualizar skill",
+    settingsSkillImportUpdatingHint:
+      "Se reemplazará el contenido de «{name}» con el paquete que elijas.",
+    settingsSkillImportHint:
+      "Elige una carpeta con SKILL.md o un ZIP. Verás una vista previa antes de copiar nada. No se descarga nada de internet.",
+    settingsSkillImportFolder: "Elegir carpeta…",
+    settingsSkillImportFolderHint:
+      "La carpeta debe contener SKILL.md o una única subcarpeta de skill.",
+    settingsSkillImportZip: "Elegir ZIP…",
+    settingsSkillImportZipHint:
+      "El ZIP puede contener SKILL.md en la raíz o dentro de una carpeta.",
+    settingsSkillImportAnalyzing: "Analizando el paquete…",
+    settingsSkillImportSourceFolder: "Carpeta",
+    settingsSkillImportSourceZip: "ZIP",
+    settingsSkillImportError: "No se pudo leer el paquete.",
+    settingsSkillImportInstallError: "No se pudo instalar la skill.",
+    settingsSkillImportFiles: "{count} archivos · {size}",
+    settingsSkillImportBinary: "Incluye archivos binarios.",
+    settingsSkillImportFileBinary: "binario",
+    settingsSkillImportNoDescription: "Sin descripción.",
+    settingsSkillImportErrors: "Errores",
+    settingsSkillImportWarnings: "Avisos",
+    settingsSkillImportBack: "Elegir otro origen",
+    settingsSkillImportUpdate: "Actualizar",
+    settingsSkillImportInstalling: "Instalando…",
+    settingsSkillImportUpdating: "Actualizando…",
+    settingsSkillImportInstall: "Instalar",
+    settingsSkillImportConflict:
+      "Ya existe una skill con el ID «{id}» en {scope}.",
+    settingsSkillImportStrategySkip: "No instalar",
+    settingsSkillImportStrategyReplace: "Reemplazar la existente",
+    settingsSkillImportStrategyRename: "Instalar con otro ID",
+    settingsSkillImportReplaceUnavailable:
+      "La skill existente pertenece a otra herramienta. Elige otro ID para no editarla en su lugar.",
+    settingsSkillImportRenameHint:
+      "Se propone un ID libre. Puedes ajustarlo antes de instalar.",
+    settingsSkillExportTitle: "Exportar skill",
+    settingsSkillExportIncludes:
+      "Se incluirán SKILL.md y sus archivos de apoyo.",
+    settingsSkillExportFolder: "Exportar a carpeta…",
+    settingsSkillExportFolderHint:
+      "Se creará una carpeta con el ID de la skill dentro de la carpeta que elijas.",
+    settingsSkillExportZip: "Exportar a ZIP…",
+    settingsSkillExportZipHint:
+      "Se creará un paquete ZIP con la carpeta de la skill.",
+    settingsSkillExporting: "Exportando…",
+    settingsSkillExportSuccess: "Skill exportada en {path}",
+    settingsSkillExportResult: "{count} archivos · {size}",
+    settingsSkillExportError: "No se pudo exportar la skill.",
+    settingsSkillExportClose: "Cerrar",
     settingsByokTitle: "Proveedores y claves",
     settingsByokHint:
       "Conecta tus propias claves. Se guardan en el Keychain de macOS y se inyectan al agente; nunca se escriben en el proyecto.",
@@ -1423,6 +1477,60 @@ export const translations = {
     settingsSkillEditorDeleteConfirm: "Delete",
     settingsSkillEditorDeleteBusy: "Deleting…",
     settingsSkillEditorDeleteError: "Could not delete the skill.",
+    settingsSkillImportAction: "Install skill",
+    settingsSkillUpdateAction: "Update",
+    settingsSkillExportAction: "Export",
+    settingsSkillImportTitle: "Install skill",
+    settingsSkillUpdateTitle: "Update skill",
+    settingsSkillImportUpdatingHint:
+      "The contents of “{name}” will be replaced with the package you choose.",
+    settingsSkillImportHint:
+      "Choose a folder with SKILL.md or a ZIP. You will see a preview before anything is copied. Nothing is downloaded from the internet.",
+    settingsSkillImportFolder: "Choose folder…",
+    settingsSkillImportFolderHint:
+      "The folder must contain SKILL.md or a single skill subfolder.",
+    settingsSkillImportZip: "Choose ZIP…",
+    settingsSkillImportZipHint:
+      "The ZIP can contain SKILL.md at its root or inside one folder.",
+    settingsSkillImportAnalyzing: "Analyzing the package…",
+    settingsSkillImportSourceFolder: "Folder",
+    settingsSkillImportSourceZip: "ZIP",
+    settingsSkillImportError: "Could not read the package.",
+    settingsSkillImportInstallError: "Could not install the skill.",
+    settingsSkillImportFiles: "{count} files · {size}",
+    settingsSkillImportBinary: "Includes binary files.",
+    settingsSkillImportFileBinary: "binary",
+    settingsSkillImportNoDescription: "No description.",
+    settingsSkillImportErrors: "Errors",
+    settingsSkillImportWarnings: "Warnings",
+    settingsSkillImportBack: "Choose another source",
+    settingsSkillImportUpdate: "Update",
+    settingsSkillImportInstalling: "Installing…",
+    settingsSkillImportUpdating: "Updating…",
+    settingsSkillImportInstall: "Install",
+    settingsSkillImportConflict:
+      "A skill with the ID “{id}” already exists in {scope}.",
+    settingsSkillImportStrategySkip: "Do not install",
+    settingsSkillImportStrategyReplace: "Replace the existing skill",
+    settingsSkillImportStrategyRename: "Install with another ID",
+    settingsSkillImportReplaceUnavailable:
+      "The existing skill belongs to another tool. Choose another ID so you do not edit it in place.",
+    settingsSkillImportRenameHint:
+      "A free ID is suggested. You can adjust it before installing.",
+    settingsSkillExportTitle: "Export skill",
+    settingsSkillExportIncludes:
+      "SKILL.md and its support files will be included.",
+    settingsSkillExportFolder: "Export to folder…",
+    settingsSkillExportFolderHint:
+      "A folder named after the skill ID will be created inside the folder you choose.",
+    settingsSkillExportZip: "Export to ZIP…",
+    settingsSkillExportZipHint:
+      "A ZIP package will be created with the skill folder.",
+    settingsSkillExporting: "Exporting…",
+    settingsSkillExportSuccess: "Skill exported to {path}",
+    settingsSkillExportResult: "{count} files · {size}",
+    settingsSkillExportError: "Could not export the skill.",
+    settingsSkillExportClose: "Close",
     settingsByokTitle: "Providers and keys",
     settingsByokHint:
       "Connect your own keys. They are stored in the macOS Keychain and injected into the agent; they are never written to the project.",
