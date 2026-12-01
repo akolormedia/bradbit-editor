@@ -74,7 +74,7 @@ task-by-task feature inventory; the README gives the short version.
   - **Versions** section of the side selector, also available with **`⌘⌥G`**.
   - **Save version:** summarizes pending changes, lets you write the summary, and signs the commit with the configured version author; if none is set, it uses `Bradbit Writer <writer@bradbit.local>`.
   - **Current changes:** a readable list of *Edited*, *New*, *Deleted*, *Renamed* or *Conflict* files. Each row opens its Diff and offers discard or restore.
-  - **Version history:** a timeline of commits with date and author. Expanding a version lets you inspect its files and restore any of them without leaving the editor.
+  - **Version history and branches:** a timeline of commits with date and author plus a lane graph showing parallel drafts, merges and branch labels. Expanding a version lets you inspect its files and restore any of them without leaving the editor.
   - **Parallel drafts:** a list of Git branches, creation of a new draft from the current version, and switching drafts with a safe reload of open tabs.
   - In folders without Git, the panel offers **Enable history** to create the repository and start saving versions.
   - Files deleted from disk now appear in *Current changes* with their restore action.
