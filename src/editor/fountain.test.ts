@@ -7,6 +7,7 @@ import {
   fountainSceneNumbers,
   FountainState,
 } from "./fountain";
+import { fountainVisualLineClass } from "./fountainVisual";
 
 function classify(lines: string[]): Array<{ type: string; state: FountainState }> {
   let state = createFountainState();
@@ -119,6 +120,24 @@ describe("Fountain line classes (T-2.5.5)", () => {
     expect(fountainLineClass("action")).toBe("fountain-line-action");
     expect(fountainLineClass("titlepage")).toBe("fountain-line-titlepage");
     expect(fountainLineClass("note")).toBe("fountain-line-note");
+  });
+});
+
+describe("Fountain screenplay view (T-3.16.1)", () => {
+  it("maps completed lines to visual classes", () => {
+    expect(fountainVisualLineClass("scene")).toBe("fountain-visual-scene");
+    expect(fountainVisualLineClass("character")).toBe(
+      "fountain-visual-character",
+    );
+    expect(fountainVisualLineClass("dialogue")).toBe(
+      "fountain-visual-dialogue",
+    );
+    expect(fountainVisualLineClass("action")).toBe("fountain-visual-action");
+    expect(fountainVisualLineClass("blank")).toBeNull();
+  });
+
+  it("does not assign a layout class to blank lines", () => {
+    expect(fountainVisualLineClass("blank")).toBeNull();
   });
 });
 

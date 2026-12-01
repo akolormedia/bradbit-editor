@@ -179,6 +179,15 @@ describe("settings panel (T-2.4.4)", () => {
       fountainAutocomplete: false,
     });
 
+    const fountainVisual = panel.element.querySelector<HTMLInputElement>(
+      '[data-testid="settings-fountain-visual-mode"]',
+    )!;
+    fountainVisual.checked = false;
+    fountainVisual.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(onUpdateSettings).toHaveBeenCalledWith({
+      fountainVisualMode: false,
+    });
+
     const followActiveFile = panel.element.querySelector<HTMLInputElement>(
       '[data-testid="settings-follow-active-file"]',
     )!;

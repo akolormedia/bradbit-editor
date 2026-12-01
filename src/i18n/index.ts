@@ -243,6 +243,9 @@ export const translations = {
     settingsFountainAutocomplete: "Sugerencias Fountain",
     settingsFountainAutocompleteHint:
       "Abre sugerencias contextuales al escribir guiones. Nunca dentro del diálogo.",
+    settingsFountainVisualMode: "Vista de guion",
+    settingsFountainVisualModeHint:
+      "Da formato visual a escenas, personajes, diálogo y acción mientras escribes. El archivo sigue siendo Fountain y la línea activa no se mueve.",
     settingsFollowActiveFile: "Seguir el archivo activo de la IA",
     settingsFollowActiveFileHint:
       "Abre automáticamente el archivo actual mientras la IA trabaja. Desactívalo para que el editor no cambie de pestaña.",
@@ -1364,6 +1367,9 @@ export const translations = {
     settingsFountainAutocomplete: "Fountain suggestions",
     settingsFountainAutocompleteHint:
       "Open contextual suggestions while writing screenplays. Never inside dialogue.",
+    settingsFountainVisualMode: "Screenplay view",
+    settingsFountainVisualModeHint:
+      "Apply visual formatting to scenes, characters, dialogue and action while you write. The file stays Fountain and the active line does not move.",
     settingsFollowActiveFile: "Follow the AI's active file",
     settingsFollowActiveFileHint:
       "Automatically opens the active file while the AI works. Turn it off to keep the editor on your current tab.",

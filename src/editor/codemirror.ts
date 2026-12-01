@@ -66,6 +66,7 @@ import {
   EMPTY_FOUNTAIN_SYMBOLS,
   FountainSymbols,
 } from "./fountainSymbols";
+import { fountainVisualLineClass } from "./fountainVisual";
 import {
   buildInlineDiffHunks,
   buildInlineDiffHunksFromLines,
@@ -106,7 +107,10 @@ const liveWritingHighlightField = StateField.define<DecorationSet>({
  * never resets and later character cues are misclassified as dialogue. This
  * line decoration classifies the whole document, including blank lines.
  */
-function buildFountainDecorations(view: EditorView): DecorationSet {
+function buildFountainDecorations(
+  view: EditorView,
+  visualMode: boolean,
+): DecorationSet {
   const builder = new RangeSetBuilder<Decoration>();
   let state = createFountainState();
   for (let index = 1; index <= view.state.doc.lines; index += 1) {
@@ -114,35 +118,45 @@ function buildFountainDecorations(view: EditorView): DecorationSet {
     const classified = classifyFountainLine(line.text, state);
     state = classified.state;
     if (classified.type === "blank") continue;
+    const classes = [fountainLineClass(classified.type)];
+    if (visualMode) {
+      const visualClass = fountainVisualLineClass(classified.type);
+      if (visualClass) classes.push(visualClass);
+    }
     builder.add(
       line.from,
       line.from,
       Decoration.line({
-        class: fountainLineClass(classified.type),
+        class: classes.join(" "),
       }),
     );
   }
   return builder.finish();
 }
 
-const fountainHighlighting = ViewPlugin.fromClass(
-  class {
-    decorations: DecorationSet;
+function fountainHighlighting(visualMode: boolean) {
+  return ViewPlugin.fromClass(
+    class {
+      decorations: DecorationSet;
 
-    constructor(view: EditorView) {
-      this.decorations = buildFountainDecorations(view);
-    }
-
-    update(update: ViewUpdate) {
-      if (update.docChanged || update.viewportChanged) {
-        this.decorations = buildFountainDecorations(update.view);
+      constructor(view: EditorView) {
+        this.decorations = buildFountainDecorations(view, visualMode);
       }
-    }
-  },
-  {
-    decorations: (value) => value.decorations,
-  },
-);
+
+      update(update: ViewUpdate) {
+        if (update.docChanged || update.viewportChanged) {
+          this.decorations = buildFountainDecorations(
+            update.view,
+            visualMode,
+          );
+        }
+      }
+    },
+    {
+      decorations: (value) => value.decorations,
+    },
+  );
+}
 
 const sceneHoverTooltip = hoverTooltip(
   (view, pos) => {
@@ -204,10 +218,23 @@ const writerHighlightStyle = HighlightStyle.define([
   { tag: tags.contentSeparator, color: "var(--text-muted)" },
 ]);
 
-function languageExtensionForPath(path: string): Extension {
+function languageExtensionForPath(
+  path: string,
+  settings: AppSettings,
+): Extension {
   const lower = path.toLowerCase();
   if (lower.endsWith(".fountain") || lower.endsWith(".spmd")) {
-    return [fountainHighlighting, sceneHoverTooltip];
+    return [
+      fountainHighlighting(settings.fountainVisualMode),
+      ...(settings.fountainVisualMode
+        ? [
+            EditorView.editorAttributes.of({
+              class: "cm-fountain-visual",
+            }),
+          ]
+        : []),
+      sceneHoverTooltip,
+    ];
   }
   if (lower.endsWith(".md") || lower.endsWith(".mdx") || lower.endsWith(".markdown")) {
     return markdown();
@@ -854,6 +881,11 @@ export class BradbitCodeMirror {
           settings.lineNumbers ? [cmLineNumbers(), highlightActiveLineGutter()] : [],
         ),
         this.appearanceCompartment.reconfigure(buildAppearanceExtension(settings)),
+        this.languageCompartment.reconfigure(
+          this.currentPath
+            ? languageExtensionForPath(this.currentPath, settings)
+            : [],
+        ),
         this.completionCompartment.reconfigure(
           fountain
             ? fountainCompletionExtension(
@@ -1142,7 +1174,7 @@ export class BradbitCodeMirror {
           }
           return transaction;
         }),
-        this.languageCompartment.of(languageExtensionForPath(path)),
+        this.languageCompartment.of(languageExtensionForPath(path, settings)),
         this.inlineDiff.extension(),
         this.inlineBlame.extension(),
         keymap.of([

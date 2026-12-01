@@ -47,6 +47,7 @@ export interface AppSettings {
   wordWrap: boolean;
   lineNumbers: boolean;
   fountainAutocomplete: boolean;
+  fountainVisualMode: boolean;
   followActiveFile: boolean;
   showConfigFiles: boolean;
   showDeveloperOptions: boolean;
