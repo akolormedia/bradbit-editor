@@ -316,6 +316,8 @@ pub struct Commit {
     /// RFC 3339 timestamp with the commit's original offset.
     pub date: String,
     pub subject: String,
+    /// Parent commit ids. Merge commits have more than one.
+    pub parents: Vec<String>,
 }
 
 /// A file touched by a commit.
@@ -477,7 +479,7 @@ impl Repository {
         Ok((has_branch.then_some(branch), entries))
     }
 
-    /// Last `limit` commits (newest first), at most 1000.
+    /// Last `limit` commits reachable from HEAD (newest first), at most 1000.
     pub fn log(&self, limit: usize, options: OpOptions) -> Result<Vec<Commit>, GitError> {
         check_cancel("log", &options)?;
         let limit = limit.clamp(1, 1000);
@@ -488,27 +490,35 @@ impl Repository {
         }
         walk.set_sorting(Sort::TIME)
             .map_err(|error| git_error("log", error))?;
-        let mut commits = Vec::new();
-        for oid in walk.take(limit) {
-            let oid = oid.map_err(|error| git_error("log", error))?;
-            let commit = repo
-                .find_commit(oid)
-                .map_err(|error| git_error("log", error))?;
-            let author = commit.author();
-            commits.push(Commit {
-                id: oid.to_string(),
-                author: author.name().unwrap_or_default().to_string(),
-                email: author.email().unwrap_or_default().to_string(),
-                date: format_commit_date(commit.time()),
-                subject: commit
-                    .summary()
-                    .ok()
-                    .flatten()
-                    .unwrap_or_default()
-                    .to_string(),
-            });
+        collect_commits(&repo, walk, limit)
+    }
+
+    /// Last `limit` commits reachable from any local branch or HEAD, newest
+    /// first. This is what the version graph uses so separated branches remain
+    /// visible.
+    pub fn log_all(&self, limit: usize, options: OpOptions) -> Result<Vec<Commit>, GitError> {
+        check_cancel("log", &options)?;
+        let limit = limit.clamp(1, 1000);
+        let repo = self.open_engine("log")?;
+        let mut walk = repo.revwalk().map_err(|error| git_error("log", error))?;
+        let mut pushed = walk.push_head().is_ok();
+        for branch in repo
+            .branches(Some(BranchType::Local))
+            .map_err(|error| git_error("log", error))?
+        {
+            let (branch, _) = branch.map_err(|error| git_error("log", error))?;
+            let Some(oid) = branch.get().target() else {
+                continue;
+            };
+            walk.push(oid).map_err(|error| git_error("log", error))?;
+            pushed = true;
         }
-        Ok(commits)
+        if !pushed {
+            return Ok(Vec::new());
+        }
+        walk.set_sorting(Sort::TIME)
+            .map_err(|error| git_error("log", error))?;
+        collect_commits(&repo, walk, limit)
     }
 
     /// Files changed by a commit, including rename detection.
@@ -1544,6 +1554,38 @@ fn checkout_branch(repo: &GitRepository, name: &str) -> Result<(), git2::Error> 
     checkout.safe();
     repo.checkout_tree(target.as_object(), Some(&mut checkout))?;
     repo.set_head(&format!("refs/heads/{name}"))
+}
+
+fn collect_commits(
+    repo: &git2::Repository,
+    walk: git2::Revwalk<'_>,
+    limit: usize,
+) -> Result<Vec<Commit>, GitError> {
+    let mut commits = Vec::new();
+    for oid in walk.take(limit) {
+        let oid = oid.map_err(|error| git_error("log", error))?;
+        let commit = repo
+            .find_commit(oid)
+            .map_err(|error| git_error("log", error))?;
+        let author = commit.author();
+        commits.push(Commit {
+            id: oid.to_string(),
+            author: author.name().unwrap_or_default().to_string(),
+            email: author.email().unwrap_or_default().to_string(),
+            date: format_commit_date(commit.time()),
+            subject: commit
+                .summary()
+                .ok()
+                .flatten()
+                .unwrap_or_default()
+                .to_string(),
+            parents: commit
+                .parent_ids()
+                .map(|parent| parent.to_string())
+                .collect(),
+        });
+    }
+    Ok(commits)
 }
 
 fn format_commit_date(time: git2::Time) -> String {
