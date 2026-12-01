@@ -9,6 +9,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   lineNumbers: false,
   fountainAutocomplete: true,
   fountainVisualMode: true,
+  fountainColumnWidth: 64,
+  fountainFont: "mono",
   followActiveFile: true,
   showConfigFiles: false,
   showDeveloperOptions: false,

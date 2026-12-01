@@ -32,6 +32,10 @@ pub struct AppSettings {
     pub fountain_autocomplete: bool,
     #[serde(default = "default_true")]
     pub fountain_visual_mode: bool,
+    #[serde(default = "default_fountain_column_width")]
+    pub fountain_column_width: u32,
+    #[serde(default = "default_fountain_font")]
+    pub fountain_font: String,
     #[serde(default = "default_true")]
     pub follow_active_file: bool,
     pub show_config_files: bool,
@@ -69,6 +73,14 @@ fn default_color_theme() -> String {
     "bradbit".to_string()
 }
 
+fn default_fountain_column_width() -> u32 {
+    64
+}
+
+fn default_fountain_font() -> String {
+    "mono".to_string()
+}
+
 fn default_true() -> bool {
     true
 }
@@ -84,6 +96,8 @@ impl Default for AppSettings {
             line_numbers: false,
             fountain_autocomplete: true,
             fountain_visual_mode: true,
+            fountain_column_width: default_fountain_column_width(),
+            fountain_font: default_fountain_font(),
             follow_active_file: true,
             show_config_files: false,
             show_developer_options: false,
@@ -195,6 +209,8 @@ mod tests {
         let defaults = load_settings().unwrap();
         assert_eq!(defaults.language, "es");
         assert!(!defaults.show_config_files);
+        assert_eq!(defaults.fountain_column_width, 64);
+        assert_eq!(defaults.fountain_font, "mono");
 
         let updated = AppSettings {
             language: "en".to_string(),
@@ -205,6 +221,8 @@ mod tests {
             line_numbers: true,
             fountain_autocomplete: false,
             fountain_visual_mode: false,
+            fountain_column_width: 72,
+            fountain_font: "courier".to_string(),
             follow_active_file: false,
             show_config_files: true,
             show_developer_options: true,
@@ -256,6 +274,8 @@ mod tests {
         assert_eq!(parsed.search_ai_effort, "low");
         assert_eq!(parsed.terminal_command, "shell");
         assert_eq!(parsed.color_theme, "bradbit");
+        assert_eq!(parsed.fountain_column_width, 64);
+        assert_eq!(parsed.fountain_font, "mono");
         assert!(parsed.byok_providers.is_empty());
     }
 }

@@ -246,6 +246,15 @@ export const translations = {
     settingsFountainVisualMode: "Vista de guion",
     settingsFountainVisualModeHint:
       "Da formato visual a escenas, personajes, diálogo y acción mientras escribes. El archivo sigue siendo Fountain y la línea activa no se mueve.",
+    settingsFountainColumnWidth: "Ancho de la columna de guion",
+    settingsFountainColumnWidthHint:
+      "Ajusta la medida de la página entre 44 y 80 caracteres.",
+    settingsFountainFont: "Tipografía del guion",
+    settingsFountainFontHint:
+      "Elige la fuente de la vista de guion sin cambiar el archivo.",
+    settingsFountainFontMono: "Monoespaciada",
+    settingsFountainFontEditor: "Fuente del editor",
+    settingsFountainFontCourier: "Máquina de escribir",
     settingsFollowActiveFile: "Seguir el archivo activo de la IA",
     settingsFollowActiveFileHint:
       "Abre automáticamente el archivo actual mientras la IA trabaja. Desactívalo para que el editor no cambie de pestaña.",
@@ -1370,6 +1379,15 @@ export const translations = {
     settingsFountainVisualMode: "Screenplay view",
     settingsFountainVisualModeHint:
       "Apply visual formatting to scenes, characters, dialogue and action while you write. The file stays Fountain and the active line does not move.",
+    settingsFountainColumnWidth: "Screenplay column width",
+    settingsFountainColumnWidthHint:
+      "Adjust the page measure between 44 and 80 characters.",
+    settingsFountainFont: "Screenplay font",
+    settingsFountainFontHint:
+      "Choose the screenplay view font without changing the file.",
+    settingsFountainFontMono: "Monospaced",
+    settingsFountainFontEditor: "Editor font",
+    settingsFountainFontCourier: "Typewriter",
     settingsFollowActiveFile: "Follow the AI's active file",
     settingsFollowActiveFileHint:
       "Automatically opens the active file while the AI works. Turn it off to keep the editor on your current tab.",

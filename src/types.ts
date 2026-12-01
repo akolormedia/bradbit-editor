@@ -38,6 +38,7 @@ export interface ByokTestResult {
 }
 
 export type SearchAiEffort = "none" | "low" | "high" | "max";
+export type FountainFont = "mono" | "editor" | "courier";
 
 export interface AppSettings {
   language: Language;
@@ -48,6 +49,8 @@ export interface AppSettings {
   lineNumbers: boolean;
   fountainAutocomplete: boolean;
   fountainVisualMode: boolean;
+  fountainColumnWidth: number;
+  fountainFont: FountainFont;
   followActiveFile: boolean;
   showConfigFiles: boolean;
   showDeveloperOptions: boolean;

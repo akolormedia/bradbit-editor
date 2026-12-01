@@ -188,6 +188,24 @@ describe("settings panel (T-2.4.4)", () => {
       fountainVisualMode: false,
     });
 
+    const columnWidth = panel.element.querySelector<HTMLInputElement>(
+      '[data-testid="settings-fountain-column-width"]',
+    )!;
+    columnWidth.value = "72";
+    columnWidth.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(onUpdateSettings).toHaveBeenCalledWith({
+      fountainColumnWidth: 72,
+    });
+
+    const fountainFont = panel.element.querySelector<HTMLSelectElement>(
+      '[data-testid="settings-fountain-font"]',
+    )!;
+    fountainFont.value = "courier";
+    fountainFont.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(onUpdateSettings).toHaveBeenCalledWith({
+      fountainFont: "courier",
+    });
+
     const followActiveFile = panel.element.querySelector<HTMLInputElement>(
       '[data-testid="settings-follow-active-file"]',
     )!;

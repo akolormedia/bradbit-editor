@@ -37,6 +37,8 @@ describe("settings catalog (T-2.4.4)", () => {
       "lineNumbers",
       "fountainAutocomplete",
       "fountainVisualMode",
+      "fountainColumnWidth",
+      "fountainFont",
       "followActiveFile",
       "showConfigFiles",
       "terminalCommand",

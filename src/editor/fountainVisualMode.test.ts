@@ -57,13 +57,39 @@ describe("Fountain visual mode (T-3.16.1)", () => {
     expect(parent.querySelectorAll(".fountain-visual-scene").length).toBe(2);
   });
 
+  it("applies column and font variables and updates them live", () => {
+    const { parent, editor } = mount();
+    const root = parent.querySelector<HTMLElement>(
+      ".cm-editor.cm-fountain-visual",
+    )!;
+    expect(root.style.getPropertyValue("--fountain-column")).toBe("64ch");
+    expect(root.style.getPropertyValue("--fountain-font")).toContain(
+      "--font-mono",
+    );
+
+    editor.applySettings({
+      ...DEFAULT_SETTINGS,
+      fountainColumnWidth: 72,
+      fountainFont: "courier",
+    });
+    const updated = parent.querySelector<HTMLElement>(
+      ".cm-editor.cm-fountain-visual",
+    )!;
+    expect(updated.style.getPropertyValue("--fountain-column")).toBe("72ch");
+    expect(updated.style.getPropertyValue("--fountain-font")).toContain(
+      "Courier Prime",
+    );
+  });
+
   it("removes the visual layer when the setting is turned off", () => {
     const { parent, editor } = mount();
     editor.applySettings({
       ...DEFAULT_SETTINGS,
       fountainVisualMode: false,
     });
-    expect(parent.querySelector(".cm-editor.cm-fountain-visual")).toBeNull();
+    const root = parent.querySelector<HTMLElement>(".cm-editor")!;
+    expect(root.classList.contains("cm-fountain-visual")).toBe(false);
+    expect(root.style.getPropertyValue("--fountain-column")).toBe("");
     expect(parent.querySelector(".fountain-visual-character")).toBeNull();
     expect(parent.querySelector(".fountain-line-character")).not.toBeNull();
   });

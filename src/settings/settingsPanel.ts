@@ -2,6 +2,7 @@ import { t } from "../i18n";
 import {
   AppSettings,
   ByokProviderStatus,
+  FountainFont,
   Language,
   SearchAiEffort,
   SkillActivationState,
@@ -11,6 +12,11 @@ import {
   SkillInfo,
   SkillRuntimeState,
 } from "../types";
+import {
+  DEFAULT_FOUNTAIN_COLUMN_WIDTH,
+  MAX_FOUNTAIN_COLUMN_WIDTH,
+  MIN_FOUNTAIN_COLUMN_WIDTH,
+} from "../editor/fountainVisual";
 import { COLOR_THEMES, ColorThemeId } from "../theme/palettes";
 import { createIcon } from "../ui/icons";
 import { createIconButton } from "../ui/iconButton";
@@ -519,6 +525,75 @@ export class SettingsPanel {
               this.options.onUpdateSettings({ fountainVisualMode: checked }),
             t(this.options.language, "settingsFountainVisualMode"),
           ),
+        ),
+      );
+    }
+    if (has("fountainColumnWidth")) {
+      const control = document.createElement("div");
+      control.className = "settings-range-wrap";
+      const value = document.createElement("span");
+      value.className = "settings-range-value";
+      const initial = Number.isFinite(
+        this.options.settings.fountainColumnWidth,
+      )
+        ? this.options.settings.fountainColumnWidth
+        : DEFAULT_FOUNTAIN_COLUMN_WIDTH;
+      value.textContent = `${initial}ch`;
+      const range = document.createElement("input");
+      range.type = "range";
+      range.className = "settings-range";
+      range.dataset.testid = "settings-fountain-column-width";
+      range.setAttribute(
+        "aria-label",
+        t(this.options.language, "settingsFountainColumnWidth"),
+      );
+      range.min = String(MIN_FOUNTAIN_COLUMN_WIDTH);
+      range.max = String(MAX_FOUNTAIN_COLUMN_WIDTH);
+      range.value = String(initial);
+      range.oninput = () => {
+        value.textContent = `${range.value}ch`;
+      };
+      range.onchange = () =>
+        this.options.onUpdateSettings({
+          fountainColumnWidth: Number(range.value),
+        });
+      control.append(range, value);
+      this.contentEl.appendChild(
+        this.row(
+          t(this.options.language, "settingsFountainColumnWidth"),
+          t(this.options.language, "settingsFountainColumnWidthHint"),
+          control,
+        ),
+      );
+    }
+    if (has("fountainFont")) {
+      const font = this.selectControl(
+        "settings-fountain-font",
+        [
+          {
+            value: "mono",
+            label: t(this.options.language, "settingsFountainFontMono"),
+          },
+          {
+            value: "editor",
+            label: t(this.options.language, "settingsFountainFontEditor"),
+          },
+          {
+            value: "courier",
+            label: t(this.options.language, "settingsFountainFontCourier"),
+          },
+        ],
+        this.options.settings.fountainFont,
+        (value) =>
+          this.options.onUpdateSettings({
+            fountainFont: value as FountainFont,
+          }),
+      );
+      this.contentEl.appendChild(
+        this.row(
+          t(this.options.language, "settingsFountainFont"),
+          t(this.options.language, "settingsFountainFontHint"),
+          font,
         ),
       );
     }

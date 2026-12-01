@@ -136,6 +136,18 @@ export const SETTINGS_ENTRIES: SettingsEntry[] = [
     descriptionKey: "settingsFountainVisualModeHint",
   },
   {
+    id: "fountainColumnWidth",
+    category: "editor",
+    labelKey: "settingsFountainColumnWidth",
+    descriptionKey: "settingsFountainColumnWidthHint",
+  },
+  {
+    id: "fountainFont",
+    category: "editor",
+    labelKey: "settingsFountainFont",
+    descriptionKey: "settingsFountainFontHint",
+  },
+  {
     id: "followActiveFile",
     category: "editor",
     labelKey: "settingsFollowActiveFile",
