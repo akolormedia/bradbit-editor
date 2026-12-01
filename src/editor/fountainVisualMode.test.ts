@@ -44,7 +44,7 @@ afterEach(() => {
 });
 
 describe("Fountain visual mode (T-3.16.1)", () => {
-  it("applies visual classes to completed lines only", () => {
+  it("keeps the active line in its visual position", () => {
     const { parent } = mount();
     expect(parent.querySelector(".cm-editor.cm-fountain-visual")).not.toBeNull();
     expect(parent.querySelector(".fountain-visual-character")).not.toBeNull();
@@ -53,8 +53,8 @@ describe("Fountain visual mode (T-3.16.1)", () => {
 
     const firstLine = parent.querySelector<HTMLElement>(".cm-line");
     expect(firstLine?.classList.contains("fountain-line-scene")).toBe(true);
-    expect(firstLine?.classList.contains("fountain-visual-scene")).toBe(false);
-    expect(parent.querySelectorAll(".fountain-visual-scene").length).toBe(1);
+    expect(firstLine?.classList.contains("fountain-visual-scene")).toBe(true);
+    expect(parent.querySelectorAll(".fountain-visual-scene").length).toBe(2);
   });
 
   it("removes the visual layer when the setting is turned off", () => {

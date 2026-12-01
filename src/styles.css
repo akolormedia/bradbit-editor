@@ -3517,18 +3517,18 @@ textarea.text-input {
   padding-inline: 0;
 }
 
-.cm-editor.cm-fountain-visual .cm-activeLine {
-  background: transparent;
+.cm-editor.cm-fountain-visual .cm-activeLine,
+.cm-editor.cm-fountain-visual .cm-activeLineGutter {
+  background: transparent !important;
 }
 
 .cm-line.fountain-visual-scene {
-  padding-top: 1.35em;
+  padding-bottom: 0.9em;
   font-weight: 700;
   letter-spacing: 0.02em;
 }
 
 .cm-line.fountain-visual-character {
-  padding-top: 1.15em;
   text-align: center;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -3557,25 +3557,11 @@ textarea.text-input {
 }
 
 .cm-line.fountain-visual-section {
-  padding-top: 1.1em;
   text-align: center;
   font-weight: 700;
 }
 
-.cm-editor.cm-fountain-visual .cm-line.fountain-line-scene,
-.cm-editor.cm-fountain-visual .cm-line.fountain-line-character,
-.cm-editor.cm-fountain-visual .cm-line.fountain-line-dialogue,
-.cm-editor.cm-fountain-visual .cm-line.fountain-line-action,
-.cm-editor.cm-fountain-visual .cm-line.fountain-line-section,
-.cm-editor.cm-fountain-visual .cm-line.fountain-line-transition {
-  color: var(--text-primary);
-}
 
-.cm-editor.cm-fountain-visual .cm-line.fountain-line-parenthetical,
-.cm-editor.cm-fountain-visual .cm-line.fountain-line-note,
-.cm-editor.cm-fountain-visual .cm-line.fountain-line-titlepage {
-  color: var(--text-muted);
-}
 
 /* Fountain line highlighting (T-2.5.5) */
 .cm-line.fountain-line-scene,

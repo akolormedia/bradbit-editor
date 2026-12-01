@@ -7,10 +7,7 @@ import {
   fountainSceneNumbers,
   FountainState,
 } from "./fountain";
-import {
-  fountainVisualApplies,
-  fountainVisualLineClass,
-} from "./fountainVisual";
+import { fountainVisualLineClass } from "./fountainVisual";
 
 function classify(lines: string[]): Array<{ type: string; state: FountainState }> {
   let state = createFountainState();
@@ -139,10 +136,8 @@ describe("Fountain screenplay view (T-3.16.1)", () => {
     expect(fountainVisualLineClass("blank")).toBeNull();
   });
 
-  it("never restyles the active line", () => {
-    expect(fountainVisualApplies("character", 4, 4)).toBe(false);
-    expect(fountainVisualApplies("character", 4, 5)).toBe(true);
-    expect(fountainVisualApplies("blank", 4, 5)).toBe(false);
+  it("does not assign a layout class to blank lines", () => {
+    expect(fountainVisualLineClass("blank")).toBeNull();
   });
 });
 

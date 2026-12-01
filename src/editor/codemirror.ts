@@ -66,10 +66,7 @@ import {
   EMPTY_FOUNTAIN_SYMBOLS,
   FountainSymbols,
 } from "./fountainSymbols";
-import {
-  fountainVisualApplies,
-  fountainVisualLineClass,
-} from "./fountainVisual";
+import { fountainVisualLineClass } from "./fountainVisual";
 import {
   buildInlineDiffHunks,
   buildInlineDiffHunksFromLines,
@@ -115,9 +112,6 @@ function buildFountainDecorations(
   visualMode: boolean,
 ): DecorationSet {
   const builder = new RangeSetBuilder<Decoration>();
-  const activeLine = view.state.doc.lineAt(
-    view.state.selection.main.head,
-  ).number;
   let state = createFountainState();
   for (let index = 1; index <= view.state.doc.lines; index += 1) {
     const line = view.state.doc.line(index);
@@ -125,10 +119,7 @@ function buildFountainDecorations(
     state = classified.state;
     if (classified.type === "blank") continue;
     const classes = [fountainLineClass(classified.type)];
-    if (
-      visualMode &&
-      fountainVisualApplies(classified.type, index, activeLine)
-    ) {
+    if (visualMode) {
       const visualClass = fountainVisualLineClass(classified.type);
       if (visualClass) classes.push(visualClass);
     }
@@ -147,25 +138,13 @@ function fountainHighlighting(visualMode: boolean) {
   return ViewPlugin.fromClass(
     class {
       decorations: DecorationSet;
-      activeLine: number;
 
       constructor(view: EditorView) {
-        this.activeLine = view.state.doc.lineAt(
-          view.state.selection.main.head,
-        ).number;
         this.decorations = buildFountainDecorations(view, visualMode);
       }
 
       update(update: ViewUpdate) {
-        const nextActiveLine = update.view.state.doc.lineAt(
-          update.view.state.selection.main.head,
-        ).number;
-        if (
-          update.docChanged ||
-          update.viewportChanged ||
-          nextActiveLine !== this.activeLine
-        ) {
-          this.activeLine = nextActiveLine;
+        if (update.docChanged || update.viewportChanged) {
           this.decorations = buildFountainDecorations(
             update.view,
             visualMode,
