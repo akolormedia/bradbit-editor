@@ -3502,15 +3502,27 @@ textarea.text-input {
   min-width: 0;
 }
 
-/* Screenplay view (T-3.16.1) */
+/* Screenplay view (T-3.16.1, typography in T-3.16.2) */
+.cm-editor.cm-fountain-visual {
+  --fountain-column: 64ch;
+  --fountain-dialogue: 38ch;
+  --fountain-parenthetical: 34ch;
+  --fountain-line-height: 1.72;
+  --fountain-font: var(--font-mono);
+}
+
 .cm-editor.cm-fountain-visual .cm-scroller .cm-content {
   flex-grow: 0;
   flex-shrink: 1;
-  width: min(640px, calc(100% - 56px));
+  width: min(var(--fountain-column), calc(100% - 56px));
   margin: 0 auto;
-  padding: 42px 0 80px;
-  font-family: var(--font-mono);
+  padding: 46px 0 84px;
+  font-family: var(--fountain-font);
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
   letter-spacing: 0.01em;
+  line-height: var(--fountain-line-height);
+  text-rendering: optimizeLegibility;
 }
 
 .cm-editor.cm-fountain-visual .cm-scroller .cm-line {
@@ -3523,42 +3535,70 @@ textarea.text-input {
 }
 
 .cm-line.fountain-visual-scene {
-  padding-bottom: 0.9em;
+  padding-bottom: 1.05em;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.035em;
+  line-height: 1.4;
 }
 
 .cm-line.fountain-visual-character {
-  text-align: center;
+  font-size: 0.94em;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
+  line-height: 1.45;
+  text-align: center;
 }
 
 .cm-line.fountain-visual-parenthetical {
-  max-width: 56%;
+  max-width: min(var(--fountain-parenthetical), 100%);
   margin-inline: auto;
-  text-align: center;
-  font-style: italic;
   color: var(--cm-parenthetical);
+  font-size: 0.9em;
+  font-style: italic;
+  letter-spacing: 0.01em;
+  line-height: 1.55;
+  text-align: center;
 }
 
 .cm-line.fountain-visual-dialogue {
-  max-width: 62%;
+  max-width: min(var(--fountain-dialogue), 100%);
   margin-inline: auto;
+  font-size: 0.97em;
+  line-height: 1.65;
   text-align: center;
 }
 
 .cm-line.fountain-visual-action {
+  letter-spacing: 0.005em;
   text-align: left;
 }
 
 .cm-line.fountain-visual-transition {
+  font-weight: 600;
+  letter-spacing: 0.045em;
   text-align: right;
 }
 
 .cm-line.fountain-visual-section {
-  text-align: center;
   font-weight: 700;
+  letter-spacing: 0.045em;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .cm-editor.cm-fountain-visual .cm-scroller .cm-content {
+    width: calc(100% - 36px);
+    padding-top: 32px;
+    padding-bottom: 64px;
+  }
+
+  .cm-line.fountain-visual-dialogue {
+    max-width: min(36ch, 92%);
+  }
+
+  .cm-line.fountain-visual-parenthetical {
+    max-width: min(32ch, 86%);
+  }
 }
 
 
