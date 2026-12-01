@@ -1000,7 +1000,7 @@ class BradbitApp {
     try {
       const [branches, history, remotes] = await Promise.all([
         backend.gitBranches(root),
-        backend.gitHistory(root, 30),
+        backend.gitHistory(root, 60),
         backend.gitRemotes(root),
       ]);
       if (!this.folder || this.folder.rootPath !== root) return;

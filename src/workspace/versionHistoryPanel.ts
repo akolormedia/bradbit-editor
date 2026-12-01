@@ -8,6 +8,7 @@ import {
   Language,
 } from "../types";
 import { createIconButton } from "../ui/iconButton";
+import { buildGitGraph, GitGraphRow } from "./gitGraph";
 import { createVersionStatus } from "./versionStatus";
 import { versionTerm } from "./versionTerms";
 
@@ -56,6 +57,102 @@ export function createVersionHistoryPanel(
   return root;
 }
 
+const GRAPH_PADDING = 8;
+const GRAPH_LANE_GAP = 14;
+const GRAPH_TIGHT_LANE_GAP = 10;
+
+function graphLaneGap(maxLanes: number): number {
+  return maxLanes > 6 ? GRAPH_TIGHT_LANE_GAP : GRAPH_LANE_GAP;
+}
+
+function graphCellWidth(maxLanes: number): number {
+  return Math.max(
+    26,
+    GRAPH_PADDING * 2 +
+      Math.max(0, maxLanes - 1) * graphLaneGap(maxLanes) +
+      10,
+  );
+}
+
+function graphLaneX(lane: number, maxLanes: number): number {
+  return GRAPH_PADDING + lane * graphLaneGap(maxLanes);
+}
+
+function laneColor(lane: number): string {
+  return `var(--graph-lane-${lane % 6})`;
+}
+
+function graphPath(
+  svg: SVGSVGElement,
+  d: string,
+  color: string,
+  width = 1.4,
+): void {
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", d);
+  path.setAttribute("fill", "none");
+  path.setAttribute("stroke", color);
+  path.setAttribute("stroke-width", String(width));
+  path.setAttribute("stroke-linecap", "round");
+  path.setAttribute("vector-effect", "non-scaling-stroke");
+  path.setAttribute("class", "version-graph-path");
+  svg.appendChild(path);
+}
+
+function renderGraphCell(
+  row: GitGraphRow,
+  maxLanes: number,
+): HTMLElement {
+  const width = graphCellWidth(maxLanes);
+  const cell = document.createElement("span");
+  cell.className = "version-commit-graph";
+  cell.style.width = `${width}px`;
+  cell.dataset.testid = `commit-graph-${row.commit.id}`;
+
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", `0 0 ${width} 100`);
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("class", "version-commit-graph-svg");
+
+  const top = new Set(row.top);
+  const bottom = new Set(row.bottom);
+  const nodeX = graphLaneX(row.lane, maxLanes);
+  for (let lane = 0; lane < maxLanes; lane += 1) {
+    const inTop = top.has(lane);
+    const inBottom = bottom.has(lane);
+    if (!inTop && !inBottom) continue;
+    const x = graphLaneX(lane, maxLanes);
+    if (inTop && inBottom) {
+      graphPath(svg, `M ${x} 0 L ${x} 100`, laneColor(lane));
+    } else if (inTop) {
+      graphPath(svg, `M ${x} 0 L ${x} 50`, laneColor(lane));
+    } else if (lane === row.lane) {
+      graphPath(svg, `M ${x} 50 L ${x} 100`, laneColor(lane));
+    }
+  }
+  for (const edge of row.edges) {
+    if (edge.to === row.lane) continue;
+    const targetX = graphLaneX(edge.to, maxLanes);
+    graphPath(
+      svg,
+      `M ${nodeX} 50 C ${nodeX} 74, ${targetX} 74, ${targetX} 100`,
+      laneColor(edge.to),
+      1.6,
+    );
+  }
+
+  const node = document.createElement("span");
+  node.className = "version-graph-node";
+  if (row.commit.parents.length > 1) node.classList.add("merge");
+  node.style.left = `${nodeX}px`;
+  node.style.setProperty("--node-color", laneColor(row.lane));
+  node.title = row.commit.subject;
+
+  cell.append(svg, node);
+  return cell;
+}
+
 function renderCommitList(
   state: VersionHistoryState,
   handlers: VersionHistoryHandlers,
@@ -77,11 +174,16 @@ function renderCommitList(
     return section;
   }
 
-  for (const commit of state.history) {
+  const graph = buildGitGraph(state.history);
+  for (let index = 0; index < state.history.length; index += 1) {
+    const commit = state.history[index];
+    const graphRow = graph.rows[index];
     const expanded = state.expandedCommitId === commit.id;
     const item = document.createElement("div");
     item.className = "version-commit";
     item.classList.toggle("expanded", expanded);
+    const graphWidth = graphCellWidth(graph.maxLanes);
+    item.style.setProperty("--version-graph-width", `${graphWidth}px`);
 
     const head = document.createElement("button");
     head.type = "button";
@@ -89,15 +191,45 @@ function renderCommitList(
     head.dataset.commitId = commit.id;
     head.setAttribute("aria-expanded", String(expanded));
 
+    const content = document.createElement("span");
+    content.className = "version-commit-content";
+
     const subject = document.createElement("span");
     subject.className = "version-commit-subject";
     subject.textContent = commit.subject;
+    content.appendChild(subject);
+
+    if (commit.refs.length > 0) {
+      const refs = document.createElement("span");
+      refs.className = "version-commit-refs";
+      for (const ref of commit.refs) {
+        const chip = document.createElement("span");
+        chip.className = "version-ref-chip";
+        if (ref.current) chip.classList.add("current");
+        chip.dataset.branchName = ref.name;
+        chip.textContent = ref.name;
+        chip.title = ref.current
+          ? versionTerm(
+              state.language,
+              state.developerTerms,
+              "versionsCurrentDraft",
+            )
+          : ref.name;
+        chip.style.setProperty("--ref-color", laneColor(graphRow.lane));
+        refs.appendChild(chip);
+      }
+      content.appendChild(refs);
+    }
 
     const meta = document.createElement("span");
     meta.className = "version-commit-meta";
     meta.textContent = `${formatVersionDate(commit.date, state.language)} · ${commit.author}`;
+    content.appendChild(meta);
 
-    head.append(subject, meta);
+    head.append(
+      renderGraphCell(graphRow, graph.maxLanes),
+      content,
+    );
     head.onclick = () => handlers.onToggleCommit(commit.id);
     item.appendChild(head);
 

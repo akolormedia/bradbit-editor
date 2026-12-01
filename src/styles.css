@@ -30,6 +30,12 @@
   --cm-character: #a6da95;
   --cm-dialogue: #f28b9b;
   --cm-parenthetical: #9aa4b2;
+  --graph-lane-0: #7c8cff;
+  --graph-lane-1: #58c488;
+  --graph-lane-2: #e0af68;
+  --graph-lane-3: #f28b9b;
+  --graph-lane-4: #a6da95;
+  --graph-lane-5: #c6a0f6;
   --font-ui: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
   --font-editor: "iA Writer Quattro", "Charter", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", "SF Mono", "Courier Prime", Menlo, monospace;
@@ -68,6 +74,12 @@
   --cm-character: #2f7d4f;
   --cm-dialogue: #b33a4a;
   --cm-parenthetical: #6b7280;
+  --graph-lane-0: #445ce6;
+  --graph-lane-1: #2a8f56;
+  --graph-lane-2: #a96f0a;
+  --graph-lane-3: #b33a4a;
+  --graph-lane-4: #2f7d4f;
+  --graph-lane-5: #7c5cbf;
 }
 
 * {
@@ -798,24 +810,23 @@ body,
 
 .version-commit {
   border-top: 1px solid var(--border-color);
-  padding-top: 5px;
 }
 
 .version-commit:first-of-type {
   border-top: none;
-  padding-top: 0;
 }
 
 .version-commit-head {
   display: flex;
-  flex-direction: column;
-  gap: 3px;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0;
   width: 100%;
   background: transparent;
   border: none;
   color: inherit;
   text-align: left;
-  padding: 5px;
+  padding: 0;
   border-radius: 5px;
   cursor: pointer;
   font-family: var(--font-ui);
@@ -825,12 +836,84 @@ body,
   background: var(--bg-hover);
 }
 
+.version-commit-graph {
+  position: relative;
+  flex: 0 0 auto;
+  align-self: stretch;
+  min-height: 36px;
+  overflow: visible;
+}
+
+.version-commit-graph-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.version-graph-node {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--bg-sidebar);
+  border-radius: 50%;
+  background: var(--node-color);
+  box-shadow: 0 0 0 1px var(--node-color);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.version-graph-node.merge {
+  width: 10px;
+  height: 10px;
+  border-width: 2px;
+}
+
+.version-commit-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 5px 5px 5px 4px;
+}
+
 .version-commit-subject {
   font-size: 11.5px;
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.version-commit-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.version-ref-chip {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0 5px;
+  border: 1px solid var(--ref-color);
+  border-radius: 999px;
+  color: var(--ref-color);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.version-ref-chip.current {
+  background: var(--ref-color);
+  color: var(--bg-editor);
 }
 
 .version-commit-meta {
@@ -845,14 +928,14 @@ body,
 }
 
 .version-files-loading {
-  padding: 4px 5px;
+  padding: 4px 5px 4px calc(var(--version-graph-width, 0px) + 12px);
 }
 
 .version-file-row {
   display: flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 5px 3px 12px;
+  padding: 3px 5px 3px calc(var(--version-graph-width, 0px) + 12px);
   border-radius: 4px;
 }
 

@@ -221,6 +221,100 @@ describe("version sidebar (T-3.11.2)", () => {
     expect(calls.onToggleCommit).toHaveBeenCalledWith("abc");
   });
 
+  it("draws branch lanes and ref chips in the history", () => {
+    const root = createVersionSidebar(
+      state({
+        view: "history",
+        history: [
+          {
+            id: "feature",
+            author: "Ana",
+            email: "ana@example.com",
+            date: "2026-12-01T10:00:00Z",
+            subject: "Escena alternativa",
+            parents: ["base"],
+            refs: [{ name: "feature", current: false }],
+          },
+          {
+            id: "main",
+            author: "Ana",
+            email: "ana@example.com",
+            date: "2026-12-01T09:00:00Z",
+            subject: "Escena principal",
+            parents: ["base"],
+            refs: [{ name: "main", current: true }],
+          },
+          {
+            id: "base",
+            author: "Ana",
+            email: "ana@example.com",
+            date: "2026-12-01T08:00:00Z",
+            subject: "Base",
+            parents: [],
+            refs: [],
+          },
+        ],
+      }),
+      handlers(),
+    );
+
+    expect(root.querySelectorAll(".version-commit-graph")).toHaveLength(3);
+    expect(root.querySelectorAll(".version-graph-node")).toHaveLength(3);
+    expect(
+      root.querySelector<HTMLElement>('[data-testid="commit-graph-feature"]')
+        ?.style.width,
+    ).not.toBe("");
+    expect(root.querySelector(".version-ref-chip.current")?.textContent).toBe(
+      "main",
+    );
+    expect(root.querySelectorAll(".version-graph-path").length).toBeGreaterThan(
+      0,
+    );
+  });
+
+  it("marks merge commits with a larger graph node", () => {
+    const root = createVersionSidebar(
+      state({
+        view: "history",
+        history: [
+          {
+            id: "merge",
+            author: "Ana",
+            email: "ana@example.com",
+            date: "2026-12-01T12:00:00Z",
+            subject: "Combina la escena alternativa",
+            parents: ["main", "feature"],
+            refs: [],
+          },
+          {
+            id: "main",
+            author: "Ana",
+            email: "ana@example.com",
+            date: "2026-12-01T11:00:00Z",
+            subject: "Main",
+            parents: [],
+            refs: [],
+          },
+          {
+            id: "feature",
+            author: "Ana",
+            email: "ana@example.com",
+            date: "2026-12-01T10:00:00Z",
+            subject: "Feature",
+            parents: [],
+            refs: [],
+          },
+        ],
+      }),
+      handlers(),
+    );
+
+    expect(root.querySelectorAll(".version-graph-node.merge")).toHaveLength(1);
+    expect(root.querySelectorAll(".version-graph-path").length).toBeGreaterThan(
+      2,
+    );
+  });
+
   it("shows the files of a version and restores one", () => {
     const calls = handlers();
     const root = createVersionSidebar(
