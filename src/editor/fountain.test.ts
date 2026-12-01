@@ -7,7 +7,12 @@ import {
   fountainSceneNumbers,
   FountainState,
 } from "./fountain";
-import { fountainVisualLineClass } from "./fountainVisual";
+import {
+  clampFountainColumnWidth,
+  fountainCompositionStyle,
+  fountainFontFamily,
+  fountainVisualLineClass,
+} from "./fountainVisual";
 
 function classify(lines: string[]): Array<{ type: string; state: FountainState }> {
   let state = createFountainState();
@@ -138,6 +143,21 @@ describe("Fountain screenplay view (T-3.16.1)", () => {
 
   it("does not assign a layout class to blank lines", () => {
     expect(fountainVisualLineClass("blank")).toBeNull();
+  });
+
+  it("clamps the screenplay column and maps font choices", () => {
+    expect(clampFountainColumnWidth(40)).toBe(44);
+    expect(clampFountainColumnWidth(64)).toBe(64);
+    expect(clampFountainColumnWidth(100)).toBe(80);
+    expect(fountainFontFamily("mono")).toBe("var(--font-mono)");
+    expect(fountainFontFamily("editor")).toBe("var(--font-editor)");
+    expect(fountainFontFamily("courier")).toContain("Courier New");
+    expect(
+      fountainCompositionStyle({
+        fountainColumnWidth: 72,
+        fountainFont: "courier",
+      }),
+    ).toContain("--fountain-column: 72ch");
   });
 });
 

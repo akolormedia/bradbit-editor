@@ -67,7 +67,10 @@ import {
   EMPTY_FOUNTAIN_SYMBOLS,
   FountainSymbols,
 } from "./fountainSymbols";
-import { fountainVisualLineClass } from "./fountainVisual";
+import {
+  fountainCompositionStyle,
+  fountainVisualLineClass,
+} from "./fountainVisual";
 import {
   buildInlineDiffHunks,
   buildInlineDiffHunksFromLines,
@@ -231,6 +234,7 @@ function languageExtensionForPath(
         ? [
             EditorView.editorAttributes.of({
               class: "cm-fountain-visual",
+              style: fountainCompositionStyle(settings),
             }),
           ]
         : []),
