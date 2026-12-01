@@ -507,6 +507,21 @@ export class SettingsPanel {
         ),
       );
     }
+    if (has("fountainVisualMode")) {
+      this.contentEl.appendChild(
+        this.row(
+          t(this.options.language, "settingsFountainVisualMode"),
+          t(this.options.language, "settingsFountainVisualModeHint"),
+          this.switchControl(
+            "settings-fountain-visual-mode",
+            this.options.settings.fountainVisualMode,
+            (checked) =>
+              this.options.onUpdateSettings({ fountainVisualMode: checked }),
+            t(this.options.language, "settingsFountainVisualMode"),
+          ),
+        ),
+      );
+    }
     if (has("followActiveFile")) {
       this.contentEl.appendChild(
         this.row(

@@ -3502,6 +3502,81 @@ textarea.text-input {
   min-width: 0;
 }
 
+/* Screenplay view (T-3.16.1) */
+.cm-editor.cm-fountain-visual .cm-scroller .cm-content {
+  flex-grow: 0;
+  flex-shrink: 1;
+  width: min(640px, calc(100% - 56px));
+  margin: 0 auto;
+  padding: 42px 0 80px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.01em;
+}
+
+.cm-editor.cm-fountain-visual .cm-scroller .cm-line {
+  padding-inline: 0;
+}
+
+.cm-editor.cm-fountain-visual .cm-activeLine {
+  background: transparent;
+}
+
+.cm-line.fountain-visual-scene {
+  padding-top: 1.35em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.cm-line.fountain-visual-character {
+  padding-top: 1.15em;
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.cm-line.fountain-visual-parenthetical {
+  max-width: 56%;
+  margin-inline: auto;
+  text-align: center;
+  font-style: italic;
+  color: var(--cm-parenthetical);
+}
+
+.cm-line.fountain-visual-dialogue {
+  max-width: 62%;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.cm-line.fountain-visual-action {
+  text-align: left;
+}
+
+.cm-line.fountain-visual-transition {
+  text-align: right;
+}
+
+.cm-line.fountain-visual-section {
+  padding-top: 1.1em;
+  text-align: center;
+  font-weight: 700;
+}
+
+.cm-editor.cm-fountain-visual .cm-line.fountain-line-scene,
+.cm-editor.cm-fountain-visual .cm-line.fountain-line-character,
+.cm-editor.cm-fountain-visual .cm-line.fountain-line-dialogue,
+.cm-editor.cm-fountain-visual .cm-line.fountain-line-action,
+.cm-editor.cm-fountain-visual .cm-line.fountain-line-section,
+.cm-editor.cm-fountain-visual .cm-line.fountain-line-transition {
+  color: var(--text-primary);
+}
+
+.cm-editor.cm-fountain-visual .cm-line.fountain-line-parenthetical,
+.cm-editor.cm-fountain-visual .cm-line.fountain-line-note,
+.cm-editor.cm-fountain-visual .cm-line.fountain-line-titlepage {
+  color: var(--text-muted);
+}
+
 /* Fountain line highlighting (T-2.5.5) */
 .cm-line.fountain-line-scene,
 .cm-line.fountain-line-section {

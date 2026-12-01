@@ -130,6 +130,12 @@ export const SETTINGS_ENTRIES: SettingsEntry[] = [
     descriptionKey: "settingsFountainAutocompleteHint",
   },
   {
+    id: "fountainVisualMode",
+    category: "editor",
+    labelKey: "settingsFountainVisualMode",
+    descriptionKey: "settingsFountainVisualModeHint",
+  },
+  {
     id: "followActiveFile",
     category: "editor",
     labelKey: "settingsFollowActiveFile",

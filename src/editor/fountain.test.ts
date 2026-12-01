@@ -7,6 +7,10 @@ import {
   fountainSceneNumbers,
   FountainState,
 } from "./fountain";
+import {
+  fountainVisualApplies,
+  fountainVisualLineClass,
+} from "./fountainVisual";
 
 function classify(lines: string[]): Array<{ type: string; state: FountainState }> {
   let state = createFountainState();
@@ -119,6 +123,26 @@ describe("Fountain line classes (T-2.5.5)", () => {
     expect(fountainLineClass("action")).toBe("fountain-line-action");
     expect(fountainLineClass("titlepage")).toBe("fountain-line-titlepage");
     expect(fountainLineClass("note")).toBe("fountain-line-note");
+  });
+});
+
+describe("Fountain screenplay view (T-3.16.1)", () => {
+  it("maps completed lines to visual classes", () => {
+    expect(fountainVisualLineClass("scene")).toBe("fountain-visual-scene");
+    expect(fountainVisualLineClass("character")).toBe(
+      "fountain-visual-character",
+    );
+    expect(fountainVisualLineClass("dialogue")).toBe(
+      "fountain-visual-dialogue",
+    );
+    expect(fountainVisualLineClass("action")).toBe("fountain-visual-action");
+    expect(fountainVisualLineClass("blank")).toBeNull();
+  });
+
+  it("never restyles the active line", () => {
+    expect(fountainVisualApplies("character", 4, 4)).toBe(false);
+    expect(fountainVisualApplies("character", 4, 5)).toBe(true);
+    expect(fountainVisualApplies("blank", 4, 5)).toBe(false);
   });
 });
 
