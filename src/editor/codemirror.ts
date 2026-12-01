@@ -1,6 +1,7 @@
 import { startCompletion } from "@codemirror/autocomplete";
 import {
   Compartment,
+  EditorSelection,
   EditorState,
   Extension,
   RangeSetBuilder,
@@ -757,8 +758,33 @@ export class BradbitCodeMirror {
     view.scrollDOM.addEventListener(
       "mousedown",
       (event) => {
+        // A new mouse gesture always supersedes the single-click collapse
+        // guard. Otherwise the guard can erase the word/line selection created
+        // by a double or triple click.
+        recentClick = null;
         if (event.button !== 0) return;
         const target = event.target as HTMLElement | null;
+        const lineNumber = target?.closest(
+          ".cm-lineNumbers .cm-gutterElement",
+        );
+        if (lineNumber) {
+          const position = view.posAtCoords({
+            x: view.contentDOM.getBoundingClientRect().left + 4,
+            y: event.clientY,
+          });
+          if (position === null) return;
+          const line = view.state.doc.lineAt(position);
+          const selection = event.shiftKey
+            ? EditorSelection.range(
+                view.state.selection.main.anchor,
+                line.to,
+              )
+            : EditorSelection.range(line.from, line.to);
+          event.preventDefault();
+          view.dispatch({ selection });
+          view.focus();
+          return;
+        }
         if (target?.closest(".cm-git-deleted-ghost")) {
           if (target.closest("button")) return;
           event.preventDefault();
@@ -782,9 +808,11 @@ export class BradbitCodeMirror {
         };
         moved = false;
         if (event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) {
-          recentClick = null;
           return;
         }
+        // Let CodeMirror's native double/triple-click selection run. Our
+        // single-click guard must never collapse it.
+        if (event.detail > 1) return;
         if (target !== view.contentDOM) return;
         const position = this.clickPosition(view, event);
         if (position === null) return;
