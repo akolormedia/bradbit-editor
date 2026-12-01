@@ -1,6 +1,7 @@
 use super::{DiffScope, GitError, OpOptions, Repository, WorktreeStatus};
 use crate::fs_ops;
 use serde::Serialize;
+use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 
@@ -200,6 +201,15 @@ pub struct GitCommit {
     pub email: String,
     pub date: String,
     pub subject: String,
+    pub parents: Vec<String>,
+    pub refs: Vec<GitCommitRef>,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct GitCommitRef {
+    pub name: String,
+    pub current: bool,
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
@@ -351,15 +361,38 @@ pub fn history(root: &str, limit: usize) -> Result<Vec<GitCommit>, String> {
     }
     let repo =
         Repository::open(Path::new(root), OpOptions::default()).map_err(|e| e.to_string())?;
-    match repo.log(limit, OpOptions::default()) {
+    let mut refs_by_commit: HashMap<String, Vec<GitCommitRef>> = HashMap::new();
+    for branch in repo.branches(OpOptions::default()).unwrap_or_default() {
+        if branch.id.is_empty() {
+            continue;
+        }
+        refs_by_commit
+            .entry(branch.id)
+            .or_default()
+            .push(GitCommitRef {
+                name: branch.name,
+                current: branch.current,
+            });
+    }
+    for refs in refs_by_commit.values_mut() {
+        refs.sort_by(|left, right| {
+            right
+                .current
+                .cmp(&left.current)
+                .then_with(|| left.name.cmp(&right.name))
+        });
+    }
+    match repo.log_all(limit, OpOptions::default()) {
         Ok(commits) => Ok(commits
             .into_iter()
             .map(|commit| GitCommit {
-                id: commit.id,
+                id: commit.id.clone(),
                 author: commit.author,
                 email: commit.email,
                 date: commit.date,
                 subject: commit.subject,
+                parents: commit.parents,
+                refs: refs_by_commit.remove(&commit.id).unwrap_or_default(),
             })
             .collect()),
         Err(GitError::CommandFailed { stderr, .. })

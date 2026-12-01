@@ -222,12 +222,19 @@ export interface GitFileChange {
   removed: number;
 }
 
+export interface GitCommitRef {
+  name: string;
+  current: boolean;
+}
+
 export interface GitCommit {
   id: string;
   author: string;
   email: string;
   date: string;
   subject: string;
+  parents: string[];
+  refs: GitCommitRef[];
 }
 
 export interface GitCommitFile {

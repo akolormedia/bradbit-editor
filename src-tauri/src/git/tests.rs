@@ -269,6 +269,11 @@ fn save_version_history_and_restore_work_on_a_real_repository() {
     assert_eq!(history[1].subject, "primera version");
     assert_eq!(history[0].author, "Ana");
     assert_eq!(history[0].email, "ana@example.com");
+    assert_eq!(history[0].parents, vec![history[1].id.clone()]);
+    assert!(history[0]
+        .refs
+        .iter()
+        .any(|item| item.name == "main" && item.current));
 
     let changed = super::api::commit_files(root, &history[0].id).unwrap();
     assert!(changed.iter().any(|file| file.path == "a.md"));
@@ -294,6 +299,41 @@ fn history_is_empty_before_the_first_version_and_saving_needs_changes() {
     let error =
         super::api::save_version(root, "sin cambios", "Ana", "ana@example.com").unwrap_err();
     assert!(error.contains("There are no changes"));
+}
+
+#[test]
+fn history_includes_all_local_branches_with_parents_and_tips() {
+    let (dir, repo) = initialized_repo();
+    let root = dir.path().to_str().unwrap();
+    fs::write(dir.path().join("a.md"), "base").unwrap();
+    super::api::save_version(root, "base", "Ana", "ana@example.com").unwrap();
+
+    repo.checkout_new("feature", options()).unwrap();
+    fs::write(dir.path().join("b.md"), "rama").unwrap();
+    repo.stage_all(options()).unwrap();
+    repo.commit("feature", "Ana", "ana@example.com", options())
+        .unwrap();
+    repo.checkout("main", options()).unwrap();
+    fs::write(dir.path().join("c.md"), "main").unwrap();
+    repo.stage_all(options()).unwrap();
+    repo.commit("main second", "Ana", "ana@example.com", options())
+        .unwrap();
+
+    let history = super::api::history(root, 10).unwrap();
+    let feature = history
+        .iter()
+        .find(|commit| commit.subject == "feature")
+        .expect("feature commit");
+    let main = history
+        .iter()
+        .find(|commit| commit.subject == "main second")
+        .expect("main commit");
+    assert!(feature.parents.len() == 1);
+    assert!(feature.refs.iter().any(|item| item.name == "feature"));
+    assert!(main
+        .refs
+        .iter()
+        .any(|item| item.name == "main" && item.current));
 }
 
 #[test]
@@ -585,6 +625,7 @@ fn merge_fast_forwards_creates_commits_and_aborts_conflicts() {
     assert!(!repo.is_merging(options()).unwrap());
     let head = repo.log(1, options()).unwrap().remove(0);
     assert_eq!(head.subject, "Merge branch 'normal'");
+    assert_eq!(head.parents.len(), 2);
 
     // Conflicting changes stay unresolved until abort.
     repo.checkout_new("conflict", options()).unwrap();
