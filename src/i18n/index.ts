@@ -313,6 +313,17 @@ export const translations = {
     settingsSkillsFrontmatterEmpty: "Sin frontmatter.",
     settingsSkillsSupportFiles: "Archivos de apoyo",
     settingsSkillsNoSupportFiles: "Sin archivos de apoyo.",
+    settingsSkillsScriptsDetected:
+      "Scripts incluidos: {count}. Se muestran como aviso de confianza y no se ejecutan automáticamente.",
+    settingsSkillsAuditTitle: "Registro de actividad ({count})",
+    settingsSkillsAuditRefresh: "Actualizar registro",
+    settingsSkillsAuditLoading: "Cargando el registro…",
+    settingsSkillsAuditEmpty:
+      "Aún no hay instalaciones, actualizaciones ni desinstalaciones registradas.",
+    settingsSkillsAuditInstall: "Instalada",
+    settingsSkillsAuditUpdate: "Actualizada",
+    settingsSkillsAuditUninstall: "Desinstalada",
+    settingsSkillsAuditFiles: "archivos",
     settingsSkillsDiagnostics: "Validación",
     settingsSkillsValid: "La skill es válida.",
     settingsSkillsErrors: "Errores",
@@ -490,6 +501,21 @@ export const translations = {
       "La skill existente pertenece a otra herramienta. Elige otro ID para no editarla en su lugar.",
     settingsSkillImportRenameHint:
       "Se propone un ID libre. Puedes ajustarlo antes de instalar.",
+    settingsSkillImportTrustTitle: "Instalar desde fuera de Bradbit",
+    settingsSkillImportTrustText:
+      "Esta skill viene de una carpeta o ZIP externo. Revisa sus archivos antes de instalarla. Bradbit bloquea rutas fuera del destino y no ejecuta scripts automáticamente.",
+    settingsSkillImportTrustLimits:
+      "Límites: 500 archivos, 10 MB por archivo y 50 MB en total.",
+    settingsSkillImportTrustConfirm:
+      "Revisé el paquete y entiendo que los scripts no se ejecutan automáticamente.",
+    settingsSkillImportScripts: "scripts: {count}",
+    settingsSkillImportScriptsHint:
+      "Estos archivos se guardan como apoyo y no se ejecutan automáticamente.",
+    settingsSkillImportScriptWarning:
+      "Scripts incluidos: {count}. No se ejecutarán automáticamente.",
+    settingsSkillImportFileScript: "script",
+    settingsSkillImportDuplicateName:
+      "Ya existe otra skill con el mismo nombre en este ámbito: «{id}».",
     settingsSkillExportTitle: "Exportar skill",
     settingsSkillExportIncludes:
       "Se incluirán SKILL.md y sus archivos de apoyo.",
@@ -1407,6 +1433,17 @@ export const translations = {
     settingsSkillsFrontmatterEmpty: "No frontmatter.",
     settingsSkillsSupportFiles: "Support files",
     settingsSkillsNoSupportFiles: "No support files.",
+    settingsSkillsScriptsDetected:
+      "Scripts included: {count}. They are shown as a trust warning and are never executed automatically.",
+    settingsSkillsAuditTitle: "Activity log ({count})",
+    settingsSkillsAuditRefresh: "Refresh log",
+    settingsSkillsAuditLoading: "Loading the log…",
+    settingsSkillsAuditEmpty:
+      "No installs, updates or uninstalls have been recorded yet.",
+    settingsSkillsAuditInstall: "Installed",
+    settingsSkillsAuditUpdate: "Updated",
+    settingsSkillsAuditUninstall: "Uninstalled",
+    settingsSkillsAuditFiles: "files",
     settingsSkillsDiagnostics: "Validation",
     settingsSkillsValid: "The skill is valid.",
     settingsSkillsErrors: "Errors",
@@ -1581,6 +1618,21 @@ export const translations = {
       "The existing skill belongs to another tool. Choose another ID so you do not edit it in place.",
     settingsSkillImportRenameHint:
       "A free ID is suggested. You can adjust it before installing.",
+    settingsSkillImportTrustTitle: "Installing from outside Bradbit",
+    settingsSkillImportTrustText:
+      "This skill comes from an external folder or ZIP. Review its files before installing it. Bradbit blocks paths outside the destination and never runs scripts automatically.",
+    settingsSkillImportTrustLimits:
+      "Limits: 500 files, 10 MB per file and 50 MB total.",
+    settingsSkillImportTrustConfirm:
+      "I reviewed the package and understand that scripts are not executed automatically.",
+    settingsSkillImportScripts: "scripts: {count}",
+    settingsSkillImportScriptsHint:
+      "These files are stored as support material and are never executed automatically.",
+    settingsSkillImportScriptWarning:
+      "Scripts included: {count}. They will not run automatically.",
+    settingsSkillImportFileScript: "script",
+    settingsSkillImportDuplicateName:
+      "Another skill with the same name already exists in this scope: “{id}”.",
     settingsSkillExportTitle: "Export skill",
     settingsSkillExportIncludes:
       "SKILL.md and its support files will be included.",

@@ -47,6 +47,7 @@ import {
   SkillEditData,
   SkillExportResult,
   SkillActivationState,
+  SkillAuditEvent,
   SkillImportPreview,
   SkillImportRequest,
   SkillInfo,
@@ -425,6 +426,11 @@ export const backend = {
       id,
       useTrash,
     });
+  },
+
+  async skillAudit(limit = 50): Promise<SkillAuditEvent[]> {
+    if (!isTauriEnvironment()) return [];
+    return tauriInvoke<SkillAuditEvent[]>("skill_audit_list", { limit });
   },
 
   async skillAnalyzeImport(source: string): Promise<SkillImportPreview> {

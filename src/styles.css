@@ -9269,6 +9269,189 @@ button.project-search-context-line {
   flex-shrink: 0;
 }
 
+.skill-import-file-list li.script code {
+  color: var(--accent);
+}
+
+.skill-import-trust {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--git-modified);
+  border-radius: 8px;
+  background: rgba(218, 165, 32, 0.08);
+}
+
+.skill-import-trust-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--git-modified);
+  font-size: 12px;
+}
+
+.skill-import-trust-heading .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.skill-import-trust p {
+  margin: 0;
+}
+
+.skill-import-script-warning {
+  margin: 0;
+  color: var(--git-modified);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.skill-import-trust-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.skill-import-trust-confirm input {
+  margin-top: 2px;
+}
+
+.skill-import-duplicate-name {
+  margin: 0;
+}
+
+.skills-audit {
+  margin-top: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  background: var(--bg-surface);
+}
+
+.skills-audit-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+}
+
+.skills-audit-list {
+  max-height: 180px;
+  margin: 0;
+  padding: 0 10px 10px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.skills-audit-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.skills-audit-refresh:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.skills-audit-refresh:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.skills-audit-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 7px;
+  padding: 5px 0;
+  border-top: 1px solid var(--border-color);
+  font-size: 11px;
+}
+
+.skills-audit-action {
+  flex-shrink: 0;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--bg-active);
+  color: var(--text-muted);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.skills-audit-action.install {
+  color: var(--success);
+}
+
+.skills-audit-action.update {
+  color: var(--accent);
+}
+
+.skills-audit-action.uninstall {
+  color: var(--danger);
+}
+
+.skills-audit-list code {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.skills-audit-meta {
+  flex: 1;
+  min-width: 160px;
+  color: var(--text-muted);
+  text-align: right;
+  font-size: 10px;
+}
+
+.skills-audit-error {
+  margin: 0;
+  padding: 0 10px 10px;
+  color: var(--danger);
+  font-size: 11px;
+}
+
+.skill-script-warning {
+  margin: 0 0 6px;
+  color: var(--git-modified);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.skill-file-list li.script {
+  color: var(--accent);
+}
+
+.skill-file-badge {
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--bg-active);
+  color: var(--accent);
+  font-family: var(--font-ui);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
 .skill-export-summary {
   display: flex;
   flex-direction: column;

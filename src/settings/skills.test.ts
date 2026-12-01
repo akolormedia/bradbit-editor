@@ -6,6 +6,7 @@ import {
   countEffectiveSkills,
   filterSkills,
   isOwnedSkill,
+  isScriptPath,
   localizedSkillAliases,
   localizedSkillDescription,
   localizedSkillName,
@@ -179,6 +180,13 @@ describe("skills helpers (T-3.15.2)", () => {
     expect(skillStateLabelKey("invalid")).toBe(
       "settingsSkillsStateInvalid",
     );
+  });
+
+  it("recognizes script support files as a trust signal", () => {
+    expect(isScriptPath("scripts/check.sh")).toBe(true);
+    expect(isScriptPath("tools/release.py")).toBe(true);
+    expect(isScriptPath("scripts/run")).toBe(false);
+    expect(isScriptPath("references/checklist.md")).toBe(false);
   });
 
   it("only treats the app library and .bradbit project skills as editable", () => {

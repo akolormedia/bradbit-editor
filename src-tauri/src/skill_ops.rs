@@ -5,6 +5,7 @@
 //! Compatibility sources (`~/.claude/skills`, `.opencode/skills`, ...) are
 //! inspected and duplicated, never edited in place.
 
+use crate::skill_audit::{self, SkillAuditEvent};
 use crate::skills::{self, SkillInfo, SkillLocalized};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
@@ -159,7 +160,7 @@ pub fn save(
 
     let catalog = skills::discover(project_root)?;
     let canonical = fs::canonicalize(&saved_path).unwrap_or(saved_path);
-    catalog
+    let saved = catalog
         .skills
         .into_iter()
         .find(|skill| {
@@ -170,7 +171,20 @@ pub fn save(
         .ok_or_else(|| {
             "The skill was saved but could not be read back. Check the folder permissions"
                 .to_string()
-        })
+        })?;
+    let _ = skill_audit::record(SkillAuditEvent::success(
+        if original_id.is_some() {
+            "update"
+        } else {
+            "install"
+        },
+        scope,
+        &saved.id,
+        Some("editor".to_string()),
+        saved.files.len() + 1,
+        0,
+    ));
+    Ok(saved)
 }
 
 pub fn delete(
@@ -185,11 +199,43 @@ pub fn delete(
     if is_symlink(&target) {
         return Err("Symbolic links cannot be deleted from the skills manager".to_string());
     }
-    if use_trash {
+    let files = count_files(&target);
+    let result = if use_trash {
         move_to_trash(&target)
     } else {
         remove_path(&target)
+    };
+    if result.is_ok() {
+        let _ = skill_audit::record(SkillAuditEvent::success(
+            "uninstall",
+            scope,
+            id,
+            None,
+            files,
+            0,
+        ));
     }
+    result
+}
+
+fn count_files(path: &Path) -> usize {
+    let Ok(metadata) = fs::symlink_metadata(path) else {
+        return 0;
+    };
+    if metadata.is_file() {
+        return 1;
+    }
+    if !metadata.is_dir() {
+        return 0;
+    }
+    fs::read_dir(path)
+        .map(|entries| {
+            entries
+                .filter_map(Result::ok)
+                .map(|entry| count_files(&entry.path()))
+                .sum()
+        })
+        .unwrap_or(0)
 }
 
 pub(crate) fn owned_root(project_root: Option<&str>, scope: &str) -> Result<PathBuf, String> {

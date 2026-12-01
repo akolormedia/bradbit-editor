@@ -430,6 +430,8 @@ export interface SkillImportFile {
   path: string;
   size: number;
   binary: boolean;
+  /** Script-like files are listed as a trust signal, never executed. */
+  script: boolean;
 }
 
 export interface SkillImportPreview {
@@ -460,6 +462,20 @@ export interface SkillExportResult {
   path: string;
   files: number;
   bytes: number;
+}
+
+export type SkillAuditAction = "install" | "update" | "uninstall";
+
+export interface SkillAuditEvent {
+  timestamp: number;
+  action: SkillAuditAction;
+  scope: "global" | "project";
+  id: string;
+  source: string | null;
+  files: number;
+  bytes: number;
+  result: "success" | "error";
+  message: string | null;
 }
 
 export interface SkillActivationState {

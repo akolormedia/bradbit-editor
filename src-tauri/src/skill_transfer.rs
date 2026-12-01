@@ -3,6 +3,7 @@
 //! Imports are previewed before writing, are limited in size and depth, skip
 //! hidden files and symlinks, and only write to the two app-managed roots.
 
+use crate::skill_audit::{self, SkillAuditEvent};
 use crate::skill_ops;
 use crate::skills;
 use serde::{Deserialize, Serialize};
@@ -26,6 +27,8 @@ pub struct SkillImportFile {
     pub path: String,
     pub size: u64,
     pub binary: bool,
+    /// Script-like files are listed and warned about, but never executed.
+    pub script: bool,
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
@@ -212,6 +215,7 @@ pub fn import(
         return Err(error);
     }
 
+    let updating = existing.is_some() && strategy == "replace";
     let old_path = existing.as_deref().and_then(|path| {
         if path
             .file_name()
@@ -231,7 +235,7 @@ pub fn import(
     let catalog = skills::discover(project_root)?;
     let canonical =
         fs::canonicalize(target_dir.join("SKILL.md")).unwrap_or(target_dir.join("SKILL.md"));
-    catalog
+    let imported = catalog
         .skills
         .into_iter()
         .find(|skill| {
@@ -242,7 +246,17 @@ pub fn import(
         .ok_or_else(|| {
             "The skill was imported but could not be read back. Check the folder permissions"
                 .to_string()
-        })
+        })?;
+
+    let _ = skill_audit::record(SkillAuditEvent::success(
+        if updating { "update" } else { "install" },
+        &request.scope,
+        &imported.id,
+        Some(prepared.source.clone()),
+        scanned.files.len(),
+        scanned.total_bytes,
+    ));
+    Ok(imported)
 }
 
 pub fn export(
@@ -634,10 +648,12 @@ fn walk_skill_files(
         if binary {
             *has_binary = true;
         }
+        let script = !binary && is_script_file(&path, &relative);
         files.push(SkillImportFile {
             path: relative,
             size,
             binary,
+            script,
         });
     }
     Ok(())
@@ -804,6 +820,54 @@ fn is_binary_file(path: &Path) -> Result<bool, String> {
         .read(&mut buffer)
         .map_err(|error| format!("Could not read '{}': {error}", path.display()))?;
     Ok(buffer[..read].contains(&0))
+}
+
+fn is_script_file(path: &Path, relative: &str) -> bool {
+    let extension = Path::new(relative)
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .unwrap_or_default()
+        .to_ascii_lowercase();
+    if matches!(
+        extension.as_str(),
+        "sh" | "bash"
+            | "zsh"
+            | "fish"
+            | "py"
+            | "rb"
+            | "pl"
+            | "php"
+            | "js"
+            | "mjs"
+            | "cjs"
+            | "ts"
+            | "ps1"
+            | "bat"
+            | "cmd"
+            | "applescript"
+            | "scpt"
+    ) {
+        return true;
+    }
+    let has_shebang = fs::File::open(path)
+        .and_then(|mut file| {
+            let mut magic = [0u8; 2];
+            file.read_exact(&mut magic).map(|()| &magic == b"#!")
+        })
+        .unwrap_or(false);
+    if has_shebang {
+        return true;
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        if let Ok(metadata) = fs::metadata(path) {
+            if metadata.permissions().mode() & 0o111 != 0 {
+                return true;
+            }
+        }
+    }
+    false
 }
 
 fn suggested_id(label: &str) -> String {
@@ -1133,6 +1197,12 @@ mod tests {
         )
         .unwrap();
         fs::write(source.path().join("review/image.png"), [0u8, 1, 2]).unwrap();
+        fs::create_dir_all(source.path().join("review/scripts")).unwrap();
+        fs::write(
+            source.path().join("review/scripts/check.sh"),
+            "#!/bin/sh\necho check\n",
+        )
+        .unwrap();
 
         let preview = analyze(source.path().to_str().unwrap()).unwrap();
         assert_eq!(preview.source_kind, "folder");
@@ -1142,12 +1212,24 @@ mod tests {
         assert_eq!(preview.description, "Review a draft");
         assert!(preview.valid);
         assert!(preview.errors.is_empty());
-        assert_eq!(preview.files.len(), 3);
+        assert_eq!(preview.files.len(), 4);
         assert!(preview.has_binary);
         assert!(preview
             .files
             .iter()
             .any(|file| file.path == "references/checklist.md"));
+        assert!(preview
+            .files
+            .iter()
+            .any(|file| file.path == "scripts/check.sh" && file.script));
+        assert!(
+            !preview
+                .files
+                .iter()
+                .find(|file| file.path == "references/checklist.md")
+                .unwrap()
+                .script
+        );
     }
 
     #[test]
@@ -1213,6 +1295,33 @@ mod tests {
         );
         let error = analyze(zip.to_str().unwrap()).unwrap_err();
         assert!(error.to_lowercase().contains("unsafe") || error.contains(".."));
+    }
+
+    #[test]
+    fn rejects_packages_over_the_file_and_size_limits() {
+        let source = tempdir().unwrap();
+        write_skill(source.path(), "review", "Review", "Desc", "Body");
+        let many = source.path().join("review/many");
+        fs::create_dir_all(&many).unwrap();
+        for index in 0..MAX_FILES {
+            fs::write(many.join(format!("{index}.txt")), "x").unwrap();
+        }
+        let preview = analyze(source.path().join("review").to_str().unwrap()).unwrap();
+        assert!(!preview.valid);
+        assert!(preview
+            .errors
+            .iter()
+            .any(|error| error.contains("more than 500 files")));
+
+        let large = source.path().join("review/large.bin");
+        let file = fs::File::create(&large).unwrap();
+        file.set_len(MAX_FILE_BYTES + 1).unwrap();
+        let preview = analyze(source.path().join("review").to_str().unwrap()).unwrap();
+        assert!(!preview.valid);
+        assert!(preview
+            .errors
+            .iter()
+            .any(|error| error.contains("10 MB limit")));
     }
 
     #[test]
