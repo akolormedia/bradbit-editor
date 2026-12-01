@@ -516,7 +516,7 @@ impl Repository {
         if !pushed {
             return Ok(Vec::new());
         }
-        walk.set_sorting(Sort::TIME)
+        walk.set_sorting(Sort::TIME | Sort::TOPOLOGICAL)
             .map_err(|error| git_error("log", error))?;
         collect_commits(&repo, walk, limit)
     }
