@@ -906,6 +906,14 @@ mod tests {
             parsed["commands"]["history"]["description"],
             "Summarizes the recent saved versions of the project."
         );
+        assert!(parsed["commands"]["git-guide"]["template"]
+            .as_str()
+            .unwrap()
+            .contains("recommend one safe next step"));
+        assert!(parsed["commands"]["branch"]["template"]
+            .as_str()
+            .unwrap()
+            .contains("Never create or switch branches before approval"));
     }
 
     #[test]

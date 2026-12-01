@@ -40,6 +40,40 @@ export const GENERAL_COMMANDS: KitCommand[] = [
       },
     },
   },
+  {
+    id: "git-guide",
+    name: "Git guide",
+    description:
+      "Reviews the Git state and recommends the next safe versioning step.",
+    agent: null,
+    path: "builtin:git-guide",
+    aliases: ["git-guide"],
+    i18n: {
+      es: {
+        name: "Guía de Git",
+        description:
+          "Revisa el estado de Git y recomienda el siguiente paso seguro.",
+        aliases: ["guia-git"],
+      },
+    },
+  },
+  {
+    id: "branch",
+    name: "Parallel draft",
+    description:
+      "Proposes a safe parallel draft and creates it only after approval.",
+    agent: null,
+    path: "builtin:branch",
+    aliases: ["branch"],
+    i18n: {
+      es: {
+        name: "Borrador paralelo",
+        description:
+          "Propone un borrador paralelo seguro y lo crea solo con aprobación.",
+        aliases: ["rama"],
+      },
+    },
+  },
 ];
 
 /**

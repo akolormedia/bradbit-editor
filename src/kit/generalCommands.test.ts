@@ -29,6 +29,8 @@ describe("general kit commands", () => {
     expect(GENERAL_COMMANDS.map((command) => command.id)).toEqual([
       "save-version",
       "history",
+      "git-guide",
+      "branch",
     ]);
     expect(localizedKitText(GENERAL_COMMANDS[0], "es").name).toBe(
       "Guardar versión",
@@ -39,6 +41,20 @@ describe("general kit commands", () => {
     expect(matchesKitCommand(GENERAL_COMMANDS[0], "guardar-version", "es")).toBe(
       true,
     );
+    expect(
+      matchesKitCommand(
+        GENERAL_COMMANDS.find((command) => command.id === "git-guide")!,
+        "guia-git",
+        "es",
+      ),
+    ).toBe(true);
+    expect(
+      matchesKitCommand(
+        GENERAL_COMMANDS.find((command) => command.id === "branch")!,
+        "rama",
+        "es",
+      ),
+    ).toBe(true);
   });
 
   it("puts general commands first and drops kit duplicates", () => {
@@ -46,6 +62,8 @@ describe("general kit commands", () => {
     expect(merged.commands.map((command) => command.id)).toEqual([
       "save-version",
       "history",
+      "git-guide",
+      "branch",
       "idea",
     ]);
     expect(merged.commands[0].path).toBe("builtin:save-version");
