@@ -8,9 +8,42 @@ export interface SymbolEntry {
   name: string;
   aliases: string[];
   sourceId: string;
+  kind: string;
+  path: string;
+  /** Bounded plain-text preview of the sheet, without frontmatter or title. */
+  excerpt: string;
 }
 
 export type SymbolIndex = Map<string, SymbolEntry[]>;
+
+export const SYMBOL_EXCERPT_LIMIT = 600;
+
+/**
+ * Builds a short, prompt-friendly excerpt from a sheet. It removes the BOM,
+ * frontmatter, the first title heading and repeated blank lines, then cuts the
+ * result at a word boundary so the context stays bounded.
+ */
+export function extractSymbolExcerpt(
+  markdown: string,
+  limit = SYMBOL_EXCERPT_LIMIT,
+): string {
+  let text = markdown.replace(/^\uFEFF/, "");
+  if (text.startsWith("---")) {
+    const end = text.indexOf("\n---", 3);
+    if (end >= 0) text = text.slice(end + 4);
+  }
+  if (limit <= 0) return "";
+  const lines = text.split(/\r?\n/);
+  const firstContent = lines.findIndex((line) => line.trim() !== "");
+  if (firstContent >= 0 && /^#\s+/.test(lines[firstContent].trim())) {
+    lines.splice(firstContent, 1);
+  }
+  text = lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  if (text.length <= limit) return text;
+  const cut = text.lastIndexOf(" ", limit - 1);
+  const end = cut > Math.floor(limit * 0.6) ? cut : limit - 1;
+  return `${text.slice(0, end).trimEnd()}…`;
+}
 
 function uniqueNames(values: string[]): string[] {
   const seen = new Set<string>();
@@ -138,6 +171,9 @@ export function parseSymbolDocument(
     name: all[0],
     aliases: all.slice(1),
     sourceId: source.id,
+    kind: source.kind,
+    path,
+    excerpt: extractSymbolExcerpt(markdown),
   };
 }
 
@@ -190,6 +226,7 @@ export async function loadSymbolIndex(
       const existing = byName.get(key);
       if (existing) {
         existing.aliases = uniqueNames([...existing.aliases, ...entry.aliases]);
+        if (!existing.excerpt && entry.excerpt) existing.excerpt = entry.excerpt;
       } else {
         byName.set(key, entry);
       }
