@@ -4,6 +4,12 @@ import { ChatPanel, ChatPanelOptions } from "./chatPanel";
 import { appendUserMessage, chatStarted, chatStarting, initialChatState } from "./chatState";
 import { NarrativeEntity } from "../symbols/context";
 
+function missingNarrativeEntity(
+  overrides: Partial<NarrativeEntity> = {},
+): NarrativeEntity {
+  return narrativeEntity({ path: null, hasSheet: false, ...overrides });
+}
+
 function narrativeEntity(
   overrides: Partial<NarrativeEntity> = {},
 ): NarrativeEntity {
@@ -1725,6 +1731,150 @@ describe("chat panel (T-2.1.1)", () => {
       '[data-testid^="message-entity-"]',
     );
     expect(chip?.textContent).toContain("Mara · Personaje");
+  });
+
+  it("shows a missing-sheet tip and fills the composer without sending", () => {
+    const onSend = vi.fn();
+    const panel = new ChatPanel(
+      options({
+        onSend,
+        narrativeContext: [missingNarrativeEntity({ name: "Mara" })],
+      }),
+    );
+    panel.update(readyState());
+    const card = panel.element.querySelector<HTMLElement>(
+      '[data-testid="chat-context-tip"]',
+    )!;
+    expect(card.hidden).toBe(false);
+    expect(card.textContent).toContain("Mara no tiene ficha");
+    expect(card.textContent).toContain("Crear ficha");
+
+    card
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="chat-context-tip-action"]',
+      )!
+      .click();
+    const input = panel.element.querySelector<HTMLTextAreaElement>(
+      '[data-testid="chat-input"]',
+    )!;
+    expect(input.value).toContain("Ayúdame a crear una ficha para Mara");
+    expect(card.hidden).toBe(true);
+    expect(onSend).not.toHaveBeenCalled();
+  });
+
+  it("dismisses a contextual tip permanently through the callback", () => {
+    const onDismissContextTip = vi.fn();
+    const panel = new ChatPanel(
+      options({
+        onDismissContextTip,
+        narrativeContext: [missingNarrativeEntity({ name: "Mara" })],
+      }),
+    );
+    panel.update(readyState());
+    const card = panel.element.querySelector<HTMLElement>(
+      '[data-testid="chat-context-tip"]',
+    )!;
+    card
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="chat-context-tip-dismiss"]',
+      )!
+      .click();
+    expect(onDismissContextTip).toHaveBeenCalledWith(
+      "missing-sheet:character:mara",
+    );
+    expect(card.hidden).toBe(true);
+  });
+
+  it("consumes the active tip when the user sends a message", () => {
+    const onSend = vi.fn();
+    const panel = new ChatPanel(
+      options({
+        onSend,
+        narrativeContext: [missingNarrativeEntity({ name: "Mara" })],
+      }),
+    );
+    panel.update(readyState());
+    const input = panel.element.querySelector<HTMLTextAreaElement>(
+      '[data-testid="chat-input"]',
+    )!;
+    const card = panel.element.querySelector<HTMLElement>(
+      '[data-testid="chat-context-tip"]',
+    )!;
+    input.value = "hola";
+    input.dispatchEvent(new Event("input"));
+    panel.element
+      .querySelector<HTMLButtonElement>('[data-testid="chat-send"]')!
+      .click();
+    expect(onSend).toHaveBeenCalled();
+    expect(card.hidden).toBe(true);
+
+    input.value = "";
+    input.dispatchEvent(new Event("input"));
+    expect(card.hidden).toBe(true);
+  });
+
+  it("aggregates missing sheets and hides while the composer is busy", () => {
+    const panel = new ChatPanel(
+      options({
+        narrativeContext: [
+          missingNarrativeEntity({ name: "Mara" }),
+          missingNarrativeEntity({ name: "Mateo" }),
+          missingNarrativeEntity({ name: "Casa", kind: "location" }),
+        ],
+      }),
+    );
+    panel.update(readyState());
+    const card = panel.element.querySelector<HTMLElement>(
+      '[data-testid="chat-context-tip"]',
+    )!;
+    expect(card.textContent).toContain("3 entidades sin ficha");
+    expect(card.textContent).toContain("Crear fichas");
+
+    const input = panel.element.querySelector<HTMLTextAreaElement>(
+      '[data-testid="chat-input"]',
+    )!;
+    input.value = "hola";
+    input.dispatchEvent(new Event("input"));
+    expect(card.hidden).toBe(true);
+  });
+
+  it("respects the setting, project dismissals and streaming", () => {
+    const disabled = new ChatPanel(
+      options({
+        contextTipsEnabled: false,
+        narrativeContext: [missingNarrativeEntity({ name: "Mara" })],
+      }),
+    );
+    disabled.update(readyState());
+    expect(
+      disabled.element.querySelector<HTMLElement>(
+        '[data-testid="chat-context-tip"]',
+      )!.hidden,
+    ).toBe(true);
+
+    const dismissed = new ChatPanel(
+      options({
+        dismissedContextTips: ["missing-sheet:character:mara"],
+        narrativeContext: [missingNarrativeEntity({ name: "Mara" })],
+      }),
+    );
+    dismissed.update(readyState());
+    expect(
+      dismissed.element.querySelector<HTMLElement>(
+        '[data-testid="chat-context-tip"]',
+      )!.hidden,
+    ).toBe(true);
+
+    const streaming = new ChatPanel(
+      options({ narrativeContext: [missingNarrativeEntity({ name: "Mara" })] }),
+    );
+    streaming.update({ ...readyState(), streaming: true });
+    const card = streaming.element.querySelector<HTMLElement>(
+      '[data-testid="chat-context-tip"]',
+    )!;
+    expect(card.hidden).toBe(true);
+    streaming.update(readyState());
+    expect(card.hidden).toBe(false);
   });
 
   it("blocks sending an inactive @skill mention", () => {

@@ -52,6 +52,7 @@ export interface AppSettings {
   fountainColumnWidth: number;
   fountainFont: FountainFont;
   followActiveFile: boolean;
+  contextTips: boolean;
   showConfigFiles: boolean;
   showDeveloperOptions: boolean;
   gitDeveloperTerms: boolean;
@@ -674,6 +675,7 @@ export interface ProjectWorkspaceState {
   activeSessionId: string | null;
   layout: WorkspaceLayout;
   inlineBlame: boolean;
+  dismissedContextTips: string[];
 }
 
 export interface OpenCodeStatus {

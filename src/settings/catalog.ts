@@ -6,6 +6,7 @@ export type SettingsCategoryId =
   | "general"
   | "appearance"
   | "editor"
+  | "chat"
   | "files"
   | "terminal"
   | "git"
@@ -41,6 +42,11 @@ export const SETTINGS_CATEGORIES: SettingsCategory[] = [
     id: "editor",
     labelKey: "settingsCategoryEditor",
     icon: "pen-line",
+  },
+  {
+    id: "chat",
+    labelKey: "settingsCategoryChat",
+    icon: "message-square",
   },
   {
     id: "files",
@@ -152,6 +158,12 @@ export const SETTINGS_ENTRIES: SettingsEntry[] = [
     category: "editor",
     labelKey: "settingsFollowActiveFile",
     descriptionKey: "settingsFollowActiveFileHint",
+  },
+  {
+    id: "contextTips",
+    category: "chat",
+    labelKey: "settingsContextTips",
+    descriptionKey: "settingsContextTipsHint",
   },
   {
     id: "showConfigFiles",

@@ -38,6 +38,8 @@ pub struct AppSettings {
     pub fountain_font: String,
     #[serde(default = "default_true")]
     pub follow_active_file: bool,
+    #[serde(default = "default_true")]
+    pub context_tips: bool,
     pub show_config_files: bool,
     #[serde(default)]
     pub show_developer_options: bool,
@@ -99,6 +101,7 @@ impl Default for AppSettings {
             fountain_column_width: default_fountain_column_width(),
             fountain_font: default_fountain_font(),
             follow_active_file: true,
+            context_tips: true,
             show_config_files: false,
             show_developer_options: false,
             git_developer_terms: false,
@@ -224,6 +227,7 @@ mod tests {
             fountain_column_width: 72,
             fountain_font: "courier".to_string(),
             follow_active_file: false,
+            context_tips: false,
             show_config_files: true,
             show_developer_options: true,
             git_developer_terms: true,
@@ -276,6 +280,7 @@ mod tests {
         assert_eq!(parsed.color_theme, "bradbit");
         assert_eq!(parsed.fountain_column_width, 64);
         assert_eq!(parsed.fountain_font, "mono");
+        assert!(parsed.context_tips);
         assert!(parsed.byok_providers.is_empty());
     }
 }

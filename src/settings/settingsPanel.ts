@@ -322,6 +322,9 @@ export class SettingsPanel {
       case "editor":
         this.renderEditor(has);
         break;
+      case "chat":
+        this.renderChat(has);
+        break;
       case "files":
         this.renderFiles(has);
         break;
@@ -612,6 +615,22 @@ export class SettingsPanel {
         ),
       );
     }
+  }
+
+  private renderChat(has: (id: string) => boolean): void {
+    if (!has("contextTips")) return;
+    this.contentEl.appendChild(
+      this.row(
+        t(this.options.language, "settingsContextTips"),
+        t(this.options.language, "settingsContextTipsHint"),
+        this.switchControl(
+          "settings-context-tips",
+          this.options.settings.contextTips,
+          (checked) => this.options.onUpdateSettings({ contextTips: checked }),
+          t(this.options.language, "settingsContextTips"),
+        ),
+      ),
+    );
   }
 
   private renderFiles(has: (id: string) => boolean): void {

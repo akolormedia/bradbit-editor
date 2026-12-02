@@ -12,6 +12,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   fountainColumnWidth: 64,
   fountainFont: "mono",
   followActiveFile: true,
+  contextTips: true,
   showConfigFiles: false,
   showDeveloperOptions: false,
   gitDeveloperTerms: false,

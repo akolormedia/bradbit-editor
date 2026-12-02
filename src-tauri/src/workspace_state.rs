@@ -70,6 +70,8 @@ pub struct ProjectWorkspaceState {
     pub layout: WorkspaceLayout,
     #[serde(default)]
     pub inline_blame: bool,
+    #[serde(default)]
+    pub dismissed_context_tips: Vec<String>,
 }
 
 impl ProjectWorkspaceState {
@@ -154,6 +156,7 @@ mod tests {
                 editor_visible: true,
             },
             inline_blame: true,
+            dismissed_context_tips: vec!["missing-sheet:character:mara".into()],
         };
         save_to(&path, "/proyecto/a", &state).unwrap();
         assert_eq!(load_from(&path, "/proyecto/a").unwrap(), state);
@@ -190,6 +193,7 @@ mod tests {
                 editor_visible: false,
             },
             inline_blame: false,
+            dismissed_context_tips: vec![],
         };
         save_to(&path, "/proyecto", &state).unwrap();
         let loaded = load_from(&path, "/proyecto").unwrap();

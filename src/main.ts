@@ -552,6 +552,7 @@ class BradbitApp {
       editorVisible: true,
     },
     inlineBlame: false,
+    dismissedContextTips: [],
   };
   private chatPanel: ChatPanel | null = null;
   private chatVisible = true;
@@ -718,6 +719,7 @@ class BradbitApp {
             editorVisible: true,
           },
           inlineBlame: false,
+          dismissedContextTips: [],
         };
         this.applyWorkspaceLayout(this.workspaceState.layout);
         this.inlineBlameEnabled = false;
@@ -3699,6 +3701,10 @@ class BradbitApp {
         models: this.chatModels,
         skills: this.chatSkills(),
         getNarrativeContext: () => this.getNarrativeContext(),
+        contextTipsEnabled: this.settings.contextTips,
+        dismissedContextTips: this.workspaceState.dismissedContextTips,
+        chatVisible: this.chatVisible,
+        onDismissContextTip: (id) => this.dismissContextTip(id),
         projectFiles: this.projectFiles(),
         hiddenModels: this.settings.hiddenModels,
         recentModels: this.settings.recentModels,
@@ -3724,6 +3730,10 @@ class BradbitApp {
       models: this.chatModels,
       skills: this.chatSkills(),
       getNarrativeContext: () => this.getNarrativeContext(),
+      contextTipsEnabled: this.settings.contextTips,
+      dismissedContextTips: this.workspaceState.dismissedContextTips,
+      chatVisible: this.chatVisible,
+      onDismissContextTip: (id) => this.dismissContextTip(id),
       projectFiles: this.projectFiles(),
       hiddenModels: this.settings.hiddenModels,
       recentModels: this.settings.recentModels,
@@ -3756,6 +3766,16 @@ class BradbitApp {
       });
   }
 
+  private dismissContextTip(id: string): void {
+    if (!id || this.workspaceState.dismissedContextTips.includes(id)) return;
+    this.workspaceState = {
+      ...this.workspaceState,
+      dismissedContextTips: [...this.workspaceState.dismissedContextTips, id],
+    };
+    this.persistWorkspaceState();
+    this.updateChatPanel();
+  }
+
   private persistWorkspaceState(): void {
     if (!this.folder) return;
     const state: ProjectWorkspaceState = {
@@ -3767,6 +3787,7 @@ class BradbitApp {
         editorVisible: this.editorVisible,
       },
       inlineBlame: this.inlineBlameEnabled,
+      dismissedContextTips: [...this.workspaceState.dismissedContextTips],
     };
     this.workspaceState = state;
     void backend

@@ -221,6 +221,10 @@ export const translations = {
     settingsCategoryGeneral: "General",
     settingsCategoryAppearance: "Apariencia",
     settingsCategoryEditor: "Editor",
+    settingsCategoryChat: "Chat",
+    settingsContextTips: "Sugerencias contextuales",
+    settingsContextTipsHint:
+      "Muestra una sugerencia discreta cuando detecta personajes o lugares sin ficha. No usa el modelo.",
     settingsCategoryFiles: "Archivos y búsqueda",
     settingsCategoryTerminal: "Terminal",
     settingsCategoryGit: "Git",
@@ -1124,6 +1128,19 @@ export const translations = {
     chatMentionLocation: "Lugar",
     chatMentionEntity: "Entidad",
     chatMentionNoSheet: "Sin ficha",
+    chatTipMissingSheetTitle: "{name} no tiene ficha",
+    chatTipMissingSheetBody:
+      "Aparece en el documento. Crea una ficha para darle contexto al agente.",
+    chatTipMissingSheetsTitle: "{count} entidades sin ficha",
+    chatTipMissingSheetsBody:
+      "Crea las fichas de {names} para dar más contexto al agente.",
+    chatTipCreateSheet: "Crear ficha",
+    chatTipCreateSheets: "Crear fichas",
+    chatTipDismiss: "Descartar sugerencia",
+    chatTipMissingSheetPrompt:
+      "Ayúdame a crear una ficha para {name}. Antes de escribirla, pregúntame lo que necesites sobre ella.",
+    chatTipMissingSheetsPrompt:
+      "Ayúdame a crear fichas para {names}. Antes de escribirlas, pregúntame lo que necesites sobre cada una.",
     chatMentionSkillBadge: "Skill",
     chatMentionSkillInactive: "Inactiva",
     chatSkillDisabled:
@@ -1361,6 +1378,10 @@ export const translations = {
     settingsCategoryGeneral: "General",
     settingsCategoryAppearance: "Appearance",
     settingsCategoryEditor: "Editor",
+    settingsCategoryChat: "Chat",
+    settingsContextTips: "Contextual suggestions",
+    settingsContextTipsHint:
+      "Shows a discreet suggestion when it detects characters or locations without a sheet. It does not use the model.",
     settingsCategoryFiles: "Files & Search",
     settingsCategoryTerminal: "Terminal",
     settingsCategoryGit: "Git",
@@ -2258,6 +2279,19 @@ export const translations = {
     chatMentionLocation: "Location",
     chatMentionEntity: "Entity",
     chatMentionNoSheet: "No sheet",
+    chatTipMissingSheetTitle: "{name} has no sheet",
+    chatTipMissingSheetBody:
+      "It appears in the document. Create a sheet to give the agent context.",
+    chatTipMissingSheetsTitle: "{count} entities without a sheet",
+    chatTipMissingSheetsBody:
+      "Create the sheets for {names} to give the agent more context.",
+    chatTipCreateSheet: "Create sheet",
+    chatTipCreateSheets: "Create sheets",
+    chatTipDismiss: "Dismiss suggestion",
+    chatTipMissingSheetPrompt:
+      "Help me create a sheet for {name}. Before writing it, ask me what you need about it.",
+    chatTipMissingSheetsPrompt:
+      "Help me create sheets for {names}. Before writing them, ask me what you need about each one.",
     chatMentionSkillBadge: "Skill",
     chatMentionSkillInactive: "Inactive",
     chatSkillDisabled:

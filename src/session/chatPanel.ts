@@ -49,6 +49,11 @@ import {
   filterNarrativeEntities,
   promptEntityRefs,
 } from "./entityMentions";
+import {
+  buildContextTips,
+  ContextTip,
+  ContextTipScheduler,
+} from "./contextTips";
 
 function setCheckIcon(element: HTMLElement, active: boolean): void {
   element.replaceChildren();
@@ -103,6 +108,10 @@ export interface ChatPanelOptions {
   skills: ChatSkill[];
   narrativeContext?: NarrativeEntity[];
   getNarrativeContext?: () => NarrativeEntity[];
+  contextTipsEnabled?: boolean;
+  dismissedContextTips?: string[];
+  chatVisible?: boolean;
+  onDismissContextTip?: (id: string) => void;
   projectFiles: QuickOpenFile[];
   hiddenModels: string[];
   recentModels: string[];
@@ -166,6 +175,12 @@ export class ChatPanel {
   private popoverIndex = 0;
   private popoverMode: "command" | "mention" | null = null;
   private skillNoticeEl: HTMLElement;
+  private contextTipEl: HTMLElement;
+  private contextTipTitleEl: HTMLElement;
+  private contextTipBodyEl: HTMLElement;
+  private contextTipActionBtn: HTMLButtonElement;
+  private contextTip: ContextTip | null = null;
+  private tipScheduler = new ContextTipScheduler();
   private sendBtn: HTMLButtonElement;
   private stopBtn: HTMLButtonElement;
   private errorEl: HTMLElement;
@@ -283,6 +298,7 @@ export class ChatPanel {
       this.saveDraft();
       this.refreshPopover();
       this.updateSendState();
+      this.updateContextTip();
     };
     this.composer.onclick = () => this.refreshPopover();
     this.composer.onkeydown = (event) => {
@@ -318,6 +334,40 @@ export class ChatPanel {
     this.skillNoticeEl.className = "chat-composer-notice";
     this.skillNoticeEl.dataset.testid = "chat-skill-notice";
     this.skillNoticeEl.hidden = true;
+
+    this.contextTipEl = document.createElement("div");
+    this.contextTipEl.className = "chat-context-tip";
+    this.contextTipEl.dataset.testid = "chat-context-tip";
+    this.contextTipEl.hidden = true;
+    const contextTipIcon = document.createElement("span");
+    contextTipIcon.className = "chat-context-tip-icon";
+    contextTipIcon.appendChild(createIcon("sparkles", 14));
+    const contextTipCopy = document.createElement("div");
+    contextTipCopy.className = "chat-context-tip-copy";
+    this.contextTipTitleEl = document.createElement("span");
+    this.contextTipTitleEl.className = "chat-context-tip-title";
+    this.contextTipBodyEl = document.createElement("span");
+    this.contextTipBodyEl.className = "chat-context-tip-body";
+    contextTipCopy.append(this.contextTipTitleEl, this.contextTipBodyEl);
+    this.contextTipActionBtn = document.createElement("button");
+    this.contextTipActionBtn.type = "button";
+    this.contextTipActionBtn.className = "chat-context-tip-action";
+    this.contextTipActionBtn.dataset.testid = "chat-context-tip-action";
+    this.contextTipActionBtn.onclick = () => this.useContextTip();
+    const contextTipDismiss = createIconButton({
+      icon: "x",
+      label: t(options.language, "chatTipDismiss"),
+      className: "chat-context-tip-dismiss",
+      testId: "chat-context-tip-dismiss",
+      plain: true,
+      onClick: () => this.dismissContextTip(),
+    });
+    this.contextTipEl.append(
+      contextTipIcon,
+      contextTipCopy,
+      this.contextTipActionBtn,
+      contextTipDismiss,
+    );
 
     const bar = document.createElement("div");
     bar.className = "chat-composer-bar";
@@ -500,6 +550,7 @@ export class ChatPanel {
       this.errorEl,
       this.messageAreaEl,
       this.welcomePromptHost,
+      this.contextTipEl,
       composer,
     );
     this.update(initialChatState, options);
@@ -507,8 +558,14 @@ export class ChatPanel {
 
   public update(state: ChatState, options?: Partial<ChatPanelOptions>): void {
     const previousActive = this.options.activeSessionId;
+    const previousRoot = this.options.projectRoot;
     if (options) {
       this.options = { ...this.options, ...options };
+    }
+    if (previousRoot !== this.options.projectRoot) {
+      this.tipScheduler.reset();
+      this.contextTip = null;
+      this.contextTipEl.hidden = true;
     }
     if (previousActive !== this.options.activeSessionId) {
       this.forceScrollToBottom = true;
@@ -591,6 +648,7 @@ export class ChatPanel {
 
     this.renderMessages();
     this.updateSendState();
+    this.updateContextTip();
   }
 
   public setWelcomePrompt(element: HTMLElement | null): void {
@@ -606,6 +664,7 @@ export class ChatPanel {
       this.drafts.delete(this.draftSessionId);
     }
     this.updateSendState();
+    this.updateContextTip();
     this.composer.focus();
   }
 
@@ -620,6 +679,7 @@ export class ChatPanel {
     this.composer.value = current ? `${current}\n\n${addition}` : addition;
     this.saveDraft();
     this.updateSendState();
+    this.updateContextTip();
     this.hideMenus();
     this.composer.focus();
     this.composer.setSelectionRange(
@@ -1074,6 +1134,94 @@ export class ChatPanel {
     );
   }
 
+  private updateContextTip(): void {
+    if (!this.contextTipEl) return;
+    const hidden =
+      !(this.options.contextTipsEnabled ?? true) ||
+      this.options.chatVisible === false ||
+      this.state.status !== "ready" ||
+      this.state.streaming ||
+      this.composer.disabled ||
+      this.composer.value.trim().length > 0 ||
+      this.state.permissions.some((permission) => permission.status === "pending") ||
+      this.state.forms.some((form) => form.status === "pending");
+    if (hidden) {
+      this.contextTipEl.hidden = true;
+      return;
+    }
+    const dismissed = new Set(this.options.dismissedContextTips ?? []);
+    const tips = buildContextTips(this.narrativeEntities()).filter(
+      (tip) => !dismissed.has(tip.id),
+    );
+    const tip = this.tipScheduler.next(tips, Date.now());
+    if (!tip) {
+      this.contextTip = null;
+      this.contextTipEl.hidden = true;
+      return;
+    }
+    if (this.contextTip?.id !== tip.id) {
+      this.contextTip = tip;
+      this.renderContextTip(tip);
+    }
+    this.contextTipEl.hidden = false;
+  }
+
+  private renderContextTip(tip: ContextTip): void {
+    const lang = this.options.language;
+    if (tip.kind === "missing-sheet") {
+      const name = tip.entities[0]?.name ?? "";
+      this.contextTipTitleEl.textContent = t(lang, "chatTipMissingSheetTitle", {
+        name,
+      });
+      this.contextTipBodyEl.textContent = t(lang, "chatTipMissingSheetBody");
+      this.contextTipActionBtn.textContent = t(lang, "chatTipCreateSheet");
+    } else {
+      const names = tip.entities.map((entity) => entity.name);
+      const listed =
+        names.length > 4
+          ? `${names.slice(0, 4).join(", ")}…`
+          : names.join(", ");
+      this.contextTipTitleEl.textContent = t(
+        lang,
+        "chatTipMissingSheetsTitle",
+        { count: String(tip.count) },
+      );
+      this.contextTipBodyEl.textContent = t(
+        lang,
+        "chatTipMissingSheetsBody",
+        { names: listed },
+      );
+      this.contextTipActionBtn.textContent = t(lang, "chatTipCreateSheets");
+    }
+    this.contextTipEl.dataset.tipId = tip.id;
+  }
+
+  private useContextTip(): void {
+    const tip = this.contextTip;
+    if (!tip) return;
+    const names = tip.entities.map((entity) => entity.name).join(", ");
+    const prompt =
+      tip.kind === "missing-sheet"
+        ? t(this.options.language, "chatTipMissingSheetPrompt", {
+            name: names,
+          })
+        : t(this.options.language, "chatTipMissingSheetsPrompt", { names });
+    this.tipScheduler.close(tip.id, Date.now());
+    this.contextTip = null;
+    this.contextTipEl.hidden = true;
+    this.appendDraft(prompt);
+  }
+
+  private dismissContextTip(): void {
+    const tip = this.contextTip;
+    if (!tip) return;
+    this.tipScheduler.close(tip.id, Date.now());
+    this.contextTip = null;
+    this.contextTipEl.hidden = true;
+    this.options.onDismissContextTip?.(tip.id);
+    this.updateContextTip();
+  }
+
   private refreshPopover(): void {
     if (this.composer.disabled) {
       this.hidePopover();
@@ -1288,6 +1436,11 @@ export class ChatPanel {
     if (!text) return;
     this.hideMenus();
     this.forceScrollToBottom = true;
+    if (this.contextTip) {
+      this.tipScheduler.close(this.contextTip.id, Date.now());
+      this.contextTip = null;
+      this.contextTipEl.hidden = true;
+    }
     this.options.onSend(
       text,
       promptEntityRefs(text, this.narrativeEntities(), this.options.skills),

@@ -90,7 +90,7 @@ describe("settings panel (T-2.4.4)", () => {
     const panel = mount(options());
     expect(
       panel.element.querySelectorAll(".settings-nav-item"),
-    ).toHaveLength(6);
+    ).toHaveLength(7);
     expect(
       panel.element.querySelector('[data-testid="settings-language"]'),
     ).not.toBeNull();
@@ -216,6 +216,19 @@ describe("settings panel (T-2.4.4)", () => {
     });
   });
 
+  it("toggles contextual chat suggestions", () => {
+    const onUpdateSettings = vi.fn();
+    const panel = mount(
+      options({ initialCategory: "chat", onUpdateSettings }),
+    );
+    const toggle = panel.element.querySelector<HTMLInputElement>(
+      '[data-testid="settings-context-tips"]',
+    )!;
+    toggle.checked = false;
+    toggle.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(onUpdateSettings).toHaveBeenCalledWith({ contextTips: false });
+  });
+
   it("hides developer settings by default and reveals them with the toggle", () => {
     const onUpdateSettings = vi.fn();
     const panel = mount(options({ onUpdateSettings }));
@@ -246,7 +259,7 @@ describe("settings panel (T-2.4.4)", () => {
     );
     expect(
       visible.element.querySelectorAll(".settings-nav-item"),
-    ).toHaveLength(9);
+    ).toHaveLength(10);
     expect(
       visible.element.querySelector('[data-testid="settings-nav-terminal"]'),
     ).not.toBeNull();

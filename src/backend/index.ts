@@ -1598,6 +1598,7 @@ export const backend = {
           editorVisible: true,
         },
         inlineBlame: false,
+        dismissedContextTips: [],
       };
     }
     return tauriInvoke<ProjectWorkspaceState>("load_workspace_state", {

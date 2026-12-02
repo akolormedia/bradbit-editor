@@ -12,6 +12,7 @@ describe("settings catalog (T-2.4.4)", () => {
       "general",
       "appearance",
       "editor",
+      "chat",
       "files",
       "terminal",
       "git",
@@ -40,6 +41,7 @@ describe("settings catalog (T-2.4.4)", () => {
       "fountainColumnWidth",
       "fountainFont",
       "followActiveFile",
+      "contextTips",
       "showConfigFiles",
       "terminalCommand",
       "gitAuthorName",
@@ -67,8 +69,9 @@ describe("settings catalog (T-2.4.4)", () => {
     expect(matchingCategoryIds("es", "terminal")).toEqual(["general", "terminal"]);
     expect(matchingCategoryIds("es", "autor")).toEqual(["git"]);
     expect(matchingCategoryIds("es", "token")).toEqual(["github"]);
-    expect(matchingCategoryIds("es", "modelo")).toEqual(["models"]);
+    expect(matchingCategoryIds("es", "modelo")).toEqual(["chat", "models"]);
     expect(matchingCategoryIds("es", "skill")).toEqual(["skills"]);
+    expect(matchingCategoryIds("es", "ficha")).toEqual(["chat"]);
     expect(matchingCategoryIds("es", "")).toEqual(
       SETTINGS_CATEGORIES.map((category) => category.id),
     );
