@@ -125,6 +125,10 @@ cargo test --manifest-path src-tauri/Cargo.toml
 cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 ```
 
+`main` requires the **Frontend (typecheck, tests, build)** and
+**Backend (format, clippy, tests)** checks. Wait for both to be green before
+merging; the macOS backend runner can queue for a few minutes.
+
 Build the universal installer:
 
 ```bash
