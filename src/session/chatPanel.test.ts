@@ -2,6 +2,28 @@
 import { describe, expect, it, vi } from "vitest";
 import { ChatPanel, ChatPanelOptions } from "./chatPanel";
 import { appendUserMessage, chatStarted, chatStarting, initialChatState } from "./chatState";
+import { NarrativeEntity } from "../symbols/context";
+
+function narrativeEntity(
+  overrides: Partial<NarrativeEntity> = {},
+): NarrativeEntity {
+  const name = overrides.name ?? "Mara";
+  const kind = overrides.kind ?? "character";
+  const slug = overrides.slug ?? name.toLowerCase().replace(/\s+/g, "-");
+  return {
+    key: `${kind}:${slug}`,
+    slug,
+    name,
+    aliases: [],
+    kind,
+    sourceId: `source.${kind}`,
+    path: `bible/${kind}s/${slug}.md`,
+    excerpt: `${name} aparece en la historia.`,
+    hasSheet: true,
+    usedInDocument: true,
+    ...overrides,
+  };
+}
 
 function options(overrides: Partial<ChatPanelOptions> = {}): ChatPanelOptions {
   return {
@@ -254,13 +276,13 @@ describe("chat panel (T-2.1.1)", () => {
     expect(send.disabled).toBe(false);
 
     send.click();
-    expect(onSend).toHaveBeenCalledWith("Escribe una escena");
+    expect(onSend).toHaveBeenCalledWith("Escribe una escena", []);
 
     onSend.mockClear();
     input.value = "Otra idea";
     input.dispatchEvent(new Event("input"));
     input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
-    expect(onSend).toHaveBeenCalledWith("Otra idea");
+    expect(onSend).toHaveBeenCalledWith("Otra idea", []);
 
     onSend.mockClear();
     input.value = "con salto";
@@ -1575,6 +1597,132 @@ describe("chat panel (T-2.1.1)", () => {
     expect(release.textContent).toContain("Inactiva");
   });
 
+  it("completes @entity mentions with sections and kind badges", () => {
+    const mara = narrativeEntity({ name: "Mara" });
+    const casa = narrativeEntity({
+      name: "Casa de las Mareas",
+      kind: "location",
+      path: "bible/locations/casa.md",
+    });
+    const panel = new ChatPanel(
+      options({
+        getNarrativeContext: () => [mara, casa],
+      }),
+    );
+    panel.update(readyState());
+    const input = panel.element.querySelector<HTMLTextAreaElement>(
+      '[data-testid="chat-input"]',
+    )!;
+
+    input.value = "@mar";
+    input.setSelectionRange(4, 4);
+    input.dispatchEvent(new Event("input"));
+    expect(panel.element.textContent).toContain("Contexto narrativo");
+    const maraOption = panel.element.querySelector<HTMLButtonElement>(
+      '[data-testid="composer-option-0"]',
+    )!;
+    expect(maraOption.dataset.kind).toBe("entity");
+    expect(maraOption.textContent).toContain("@mara");
+    expect(maraOption.textContent).toContain("Personaje");
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    expect(input.value).toBe("@mara ");
+
+    input.value = "@casa";
+    input.setSelectionRange(5, 5);
+    input.dispatchEvent(new Event("input"));
+    const casaOption = panel.element.querySelector<HTMLButtonElement>(
+      '[data-testid="composer-option-0"]',
+    )!;
+    expect(casaOption.textContent).toContain("@casa-de-las-mareas");
+    expect(casaOption.textContent).toContain("Lugar");
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    expect(input.value).toBe("@casa-de-las-mareas ");
+  });
+
+  it("qualifies an entity mention that collides with a skill", () => {
+    const panel = new ChatPanel(
+      options({
+        skills: [
+          {
+            id: "mara",
+            name: "Mara skill",
+            description: "",
+            aliases: [],
+            active: true,
+          },
+        ],
+        narrativeContext: [narrativeEntity({ name: "Mara" })],
+      }),
+    );
+    panel.update(readyState());
+    const input = panel.element.querySelector<HTMLTextAreaElement>(
+      '[data-testid="chat-input"]',
+    )!;
+
+    input.value = "@mar";
+    input.setSelectionRange(4, 4);
+    input.dispatchEvent(new Event("input"));
+    const optionsEls = panel.element.querySelectorAll<HTMLButtonElement>(
+      '[data-testid^="composer-option-"]',
+    );
+    expect(optionsEls[0].dataset.kind).toBe("skill");
+    expect(optionsEls[1].dataset.kind).toBe("entity");
+    optionsEls[1].click();
+    expect(input.value).toBe("@character/mara ");
+  });
+
+  it("sends resolved entity refs and shows them in the user history", () => {
+    const onSend = vi.fn();
+    const mara = narrativeEntity({ name: "Mara" });
+    const panel = new ChatPanel(
+      options({ onSend, narrativeContext: [mara] }),
+    );
+    panel.update(readyState());
+    const input = panel.element.querySelector<HTMLTextAreaElement>(
+      '[data-testid="chat-input"]',
+    )!;
+    const send = panel.element.querySelector<HTMLButtonElement>(
+      '[data-testid="chat-send"]',
+    )!;
+
+    input.value = "Habla con @mara";
+    input.dispatchEvent(new Event("input"));
+    send.click();
+    expect(onSend).toHaveBeenCalledWith("Habla con @mara", [
+      {
+        key: "character:mara",
+        slug: "mara",
+        name: "Mara",
+        kind: "character",
+        path: "bible/characters/mara.md",
+        sourceId: "source.character",
+        hasSheet: true,
+      },
+    ]);
+
+    const state = appendUserMessage(
+      readyState(),
+      "Habla con @mara",
+      [],
+      [
+        {
+          key: "character:mara",
+          slug: "mara",
+          name: "Mara",
+          kind: "character",
+          path: "bible/characters/mara.md",
+          sourceId: "source.character",
+          hasSheet: true,
+        },
+      ],
+    );
+    panel.update(state);
+    const chip = panel.element.querySelector(
+      '[data-testid^="message-entity-"]',
+    );
+    expect(chip?.textContent).toContain("Mara · Personaje");
+  });
+
   it("blocks sending an inactive @skill mention", () => {
     const onSend = vi.fn();
     const panel = new ChatPanel(
@@ -1620,7 +1768,7 @@ describe("chat panel (T-2.1.1)", () => {
     input.dispatchEvent(new Event("input"));
     expect(send.disabled).toBe(false);
     send.click();
-    expect(onSend).toHaveBeenCalledWith("Usa @review");
+    expect(onSend).toHaveBeenCalledWith("Usa @review", []);
   });
 
   it("shows attached skills in the user history", () => {

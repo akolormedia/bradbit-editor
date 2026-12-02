@@ -385,6 +385,17 @@ export interface ChatSkillRef {
   name: string;
 }
 
+/** A narrative entity mentioned explicitly in a user message. */
+export interface ChatEntityRef {
+  key: string;
+  slug: string;
+  name: string;
+  kind: string;
+  path: string | null;
+  sourceId: string | null;
+  hasSheet: boolean;
+}
+
 export interface PromptMention {
   start: number;
   end: number;

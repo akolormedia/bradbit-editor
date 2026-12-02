@@ -17,6 +17,7 @@ import {
   ByokProviderKind,
   ByokProviderStatus,
   ByokTestResult,
+  ChatEntityRef,
   ChatSkill,
   FileTreeNode,
   FolderPdfError,
@@ -3671,7 +3672,8 @@ class BradbitApp {
         sessions: this.chatSessionTabs(),
         activeSessionId: this.activeChatSessionId,
         canCreateSession: this.chatState.status === "ready",
-        onSend: (text) => void this.sendChatMessage(text),
+        onSend: (text, entities) =>
+          void this.sendChatMessage(text, entities),
         onStop: () => void this.stopChatGeneration(),
         onRetry: () => void this.retryChat(),
         onOpenSettings: () => this.openSettingsAt("models"),
@@ -3688,6 +3690,7 @@ class BradbitApp {
         kit: this.kitCatalog,
         models: this.chatModels,
         skills: this.chatSkills(),
+        getNarrativeContext: () => this.getNarrativeContext(),
         projectFiles: this.projectFiles(),
         hiddenModels: this.settings.hiddenModels,
         recentModels: this.settings.recentModels,
@@ -3712,6 +3715,7 @@ class BradbitApp {
       kit: this.kitCatalog,
       models: this.chatModels,
       skills: this.chatSkills(),
+      getNarrativeContext: () => this.getNarrativeContext(),
       projectFiles: this.projectFiles(),
       hiddenModels: this.settings.hiddenModels,
       recentModels: this.settings.recentModels,
@@ -4907,7 +4911,10 @@ class BradbitApp {
     this.maybeRestartSkillsRuntime();
   }
 
-  private async sendChatMessage(rawText: string): Promise<void> {
+  private async sendChatMessage(
+    rawText: string,
+    entities: ChatEntityRef[] = [],
+  ): Promise<void> {
     const sessionId = this.chatState.sessionId;
     if (
       !sessionId ||
@@ -4937,6 +4944,7 @@ class BradbitApp {
       this.chatState,
       text,
       skillRefsFromAttachments(skills),
+      entities,
     );
     this.chatSessions.set(sessionId, this.chatState);
     this.chatPanel?.clearDraft();
