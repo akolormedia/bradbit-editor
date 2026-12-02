@@ -2742,6 +2742,15 @@ textarea.text-input {
   color: var(--text-muted);
 }
 
+.chat-composer-popover-section {
+  padding: 6px 8px 2px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
 .chat-composer-option {
   display: flex;
   flex-direction: column;

@@ -1,5 +1,6 @@
 import { t } from "../i18n";
 import {
+  ChatEntityRef,
   ChatSkillRef,
   Language,
   OpenCodeChatMessage,
@@ -48,6 +49,8 @@ export interface ChatMessage {
   error?: boolean;
   /** Skills attached explicitly with `@skill-id` in this user message. */
   skills?: ChatSkillRef[];
+  /** Narrative entities resolved from `@entity` mentions in this user message. */
+  entities?: ChatEntityRef[];
 }
 
 export interface ChatPermission {
@@ -348,11 +351,16 @@ export function appendUserMessage(
   state: ChatState,
   text: string,
   skills: ChatSkillRef[] = [],
+  entities: ChatEntityRef[] = [],
 ): ChatState {
   const message: ChatMessage = {
     id: `user-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     role: "user",
     skills: skills.length > 0 ? skills.map((skill) => ({ ...skill })) : undefined,
+    entities:
+      entities.length > 0
+        ? entities.map((entity) => ({ ...entity }))
+        : undefined,
     parts: [{ type: "text", ordinal: 0, text }],
   };
   return {

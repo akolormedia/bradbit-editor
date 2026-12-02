@@ -1,6 +1,7 @@
 import { backend } from "../backend";
 import { t } from "../i18n";
 import {
+  ChatEntityRef,
   ChatSkill,
   ChatSkillRef,
   KitCatalog,
@@ -8,6 +9,7 @@ import {
   OpenCodeFormField,
   OpenCodeModel,
 } from "../types";
+import { NarrativeEntity } from "../symbols/context";
 import { createIcon, IconName } from "../ui/icons";
 import { renderMarkdownPreview } from "../editor/preview";
 import { classifyFountainLines } from "../editor/fountainPreview";
@@ -42,10 +44,27 @@ import {
   filterChatSkills,
   skillContentBody,
 } from "./skillMentions";
+import {
+  entityMentionToken,
+  filterNarrativeEntities,
+  promptEntityRefs,
+} from "./entityMentions";
 
 function setCheckIcon(element: HTMLElement, active: boolean): void {
   element.replaceChildren();
   if (active) element.appendChild(createIcon("check", 13));
+}
+
+function entityKindLabel(kind: string, language: Language): string {
+  if (kind === "character") return t(language, "chatMentionCharacter");
+  if (kind === "location") return t(language, "chatMentionLocation");
+  return kind || t(language, "chatMentionEntity");
+}
+
+function entityKindIcon(kind: string): IconName {
+  if (kind === "character") return "clapperboard";
+  if (kind === "location") return "image";
+  return "hash";
 }
 
 export interface ChatScrollState {
@@ -63,7 +82,7 @@ export interface ChatPanelOptions {
   sessions: SessionTabInfo[];
   activeSessionId: string | null;
   canCreateSession: boolean;
-  onSend: (text: string) => void;
+  onSend: (text: string, entities: ChatEntityRef[]) => void;
   onStop: () => void;
   onRetry: () => void;
   onOpenSettings: () => void;
@@ -80,6 +99,8 @@ export interface ChatPanelOptions {
   kit: KitCatalog;
   models: OpenCodeModel[];
   skills: ChatSkill[];
+  narrativeContext?: NarrativeEntity[];
+  getNarrativeContext?: () => NarrativeEntity[];
   projectFiles: QuickOpenFile[];
   hiddenModels: string[];
   recentModels: string[];
@@ -135,9 +156,10 @@ export class ChatPanel {
     value: string;
     label: string;
     description: string;
-    kind: "command" | "skill" | "file";
+    kind: "command" | "skill" | "entity" | "file";
     badge?: string;
     inactive?: boolean;
+    section?: string;
   }> = [];
   private popoverIndex = 0;
   private popoverMode: "command" | "mention" | null = null;
@@ -1042,6 +1064,14 @@ export class ChatPanel {
     this.refreshPopover();
   }
 
+  private narrativeEntities(): NarrativeEntity[] {
+    return (
+      this.options.getNarrativeContext?.() ??
+      this.options.narrativeContext ??
+      []
+    );
+  }
+
   private refreshPopover(): void {
     if (this.composer.disabled) {
       this.hidePopover();
@@ -1055,13 +1085,15 @@ export class ChatPanel {
       this.hidePopover();
       return;
     }
+    const lang = this.options.language;
+    const entities = this.narrativeEntities();
     const items =
       token.kind === "command"
         ? filterCommands(
-            kitCommandCandidates(this.options.kit.commands, this.options.language),
+            kitCommandCandidates(this.options.kit.commands, lang),
             token.query,
           ).map((command) => {
-            const localized = localizedKitText(command, this.options.language);
+            const localized = localizedKitText(command, lang);
             return {
               value: command.id,
               label: `/${localized.name}`,
@@ -1077,17 +1109,35 @@ export class ChatPanel {
                 description: skill.description || skill.name,
                 kind: "skill" as const,
                 badge: skill.active
-                  ? t(this.options.language, "chatMentionSkillBadge")
-                  : t(this.options.language, "chatMentionSkillInactive"),
+                  ? t(lang, "chatMentionSkillBadge")
+                  : t(lang, "chatMentionSkillInactive"),
                 inactive: !skill.active,
+                section: t(lang, "chatMentionsSkills"),
               }),
             ),
+            ...filterNarrativeEntities(entities, token.query).map((entity) => ({
+              value: entityMentionToken(
+                entity,
+                entities,
+                this.options.skills,
+              ),
+              label: `@${entity.slug}`,
+              description: `${entity.name} · ${
+                entity.hasSheet
+                  ? entity.path ?? entity.name
+                  : t(lang, "chatMentionNoSheet")
+              }`,
+              kind: "entity" as const,
+              badge: entityKindLabel(entity.kind, lang),
+              section: t(lang, "chatMentionsContext"),
+            })),
             ...filterProjectFiles(this.options.projectFiles, token.query, 40).map(
               (file) => ({
                 value: file.path,
                 label: file.path,
                 description: file.name ?? "",
                 kind: "file" as const,
+                section: t(lang, "chatMentionsFiles"),
               }),
             ),
           ].slice(0, 50);
@@ -1113,7 +1163,15 @@ export class ChatPanel {
         ? t(lang, "chatCommandsTitle")
         : t(lang, "chatMentionsTitle");
     this.popoverEl.appendChild(title);
+    let currentSection = "";
     this.popoverItems.forEach((item, index) => {
+      if (item.section && item.section !== currentSection) {
+        currentSection = item.section;
+        const section = document.createElement("div");
+        section.className = "chat-composer-popover-section";
+        section.textContent = item.section;
+        this.popoverEl.appendChild(section);
+      }
       const button = document.createElement("button");
       button.type = "button";
       button.className = "chat-composer-option";
@@ -1228,7 +1286,10 @@ export class ChatPanel {
     if (!text) return;
     this.hideMenus();
     this.forceScrollToBottom = true;
-    this.options.onSend(text);
+    this.options.onSend(
+      text,
+      promptEntityRefs(text, this.narrativeEntities(), this.options.skills),
+    );
   }
 
   private canSend(): boolean {
@@ -1569,6 +1630,11 @@ export class ChatPanel {
         if (message.skills && message.skills.length > 0) {
           row.appendChild(this.renderMessageSkills(message.id, message.skills));
         }
+        if (message.entities && message.entities.length > 0) {
+          row.appendChild(
+            this.renderMessageEntities(message.id, message.entities),
+          );
+        }
         this.textBubbles.set(`${message.id}:text`, bubble);
         this.renderedTexts.set(`${message.id}:text`, text);
       } else {
@@ -1759,6 +1825,29 @@ export class ChatPanel {
       chip.appendChild(createIcon("sparkles", 12));
       const label = document.createElement("span");
       label.textContent = known?.name || skill.name || skill.id;
+      chip.appendChild(label);
+      list.appendChild(chip);
+    }
+    return list;
+  }
+
+  private renderMessageEntities(
+    messageId: string,
+    entities: ChatEntityRef[],
+  ): HTMLElement {
+    const list = document.createElement("div");
+    list.className = "chat-message-skills chat-message-entities";
+    for (const entity of entities) {
+      const chip = document.createElement("span");
+      chip.className = "chat-skill-chip chat-entity-chip";
+      chip.dataset.testid = `message-entity-${messageId}-${entity.key}`;
+      chip.title = `@${entity.slug}`;
+      chip.appendChild(createIcon(entityKindIcon(entity.kind), 12));
+      const label = document.createElement("span");
+      label.textContent = `${entity.name} · ${entityKindLabel(
+        entity.kind,
+        this.options.language,
+      )}`;
       chip.appendChild(label);
       list.appendChild(chip);
     }
