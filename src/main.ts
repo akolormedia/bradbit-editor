@@ -212,7 +212,17 @@ import {
   symbolNames,
   SymbolIndex,
 } from "./symbols";
-import { FountainSymbols } from "./editor/fountainSymbols";
+import {
+  buildNarrativeContext,
+  NarrativeContextCache,
+  NarrativeEntity,
+  UsedSymbol,
+} from "./symbols/context";
+import {
+  extractFountainCharacters,
+  extractFountainLocations,
+  FountainSymbols,
+} from "./editor/fountainSymbols";
 import { MenuSyncQueue } from "./workspace/menuSync";
 import { extractOutline, OutlineItem } from "./workspace/outline";
 import {
@@ -358,6 +368,16 @@ function isNativeMenuShortcut(key: string, _shift: boolean, alt: boolean): boole
   if (key === "p") return true;
   if (key === "g" && alt) return true;
   return NATIVE_MENU_KEYS.has(key);
+}
+
+/** Cheap content fingerprint for the narrative-context cache key. */
+function textFingerprint(value: string): number {
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
 }
 
 function isFolderPdfError(value: unknown): value is FolderPdfError {
@@ -546,6 +566,9 @@ class BradbitApp {
   private editor: BradbitCodeMirror | null = null;
   private symbolSources: SymbolSourceContribution[] = [];
   private symbolIndex: SymbolIndex = new Map();
+  private symbolRevision = 0;
+  private narrativeContextCache = new NarrativeContextCache();
+  private narrativeContext: NarrativeEntity[] = [];
   private primaryPaths: string[] = [];
   private treeScrollTop = 0;
   private openingSurface: "chat" | "editor" | null = null;
@@ -626,6 +649,7 @@ class BradbitApp {
     this.folder = null;
     this.symbolSources = [];
     this.symbolIndex = new Map();
+    this.resetNarrativeContext();
     this.primaryPaths = [];
     this.kitCatalog = { agents: [], commands: GENERAL_COMMANDS, skills: [] };
     this.chatModels = [];
@@ -667,6 +691,7 @@ class BradbitApp {
       this.folder = opened;
       this.symbolSources = [];
       this.symbolIndex = new Map();
+      this.resetNarrativeContext();
       this.primaryPaths = [];
       this.kitCatalog = { agents: [], commands: GENERAL_COMMANDS, skills: [] };
       try {
@@ -757,6 +782,7 @@ class BradbitApp {
   private async refreshProjectContributions(): Promise<void> {
     this.symbolSources = [];
     this.symbolIndex = new Map();
+    this.resetNarrativeContext();
     this.primaryPaths = [];
     if (!this.folder || !isTauriEnvironment()) return;
     const root = this.folder.rootPath;
@@ -776,6 +802,7 @@ class BradbitApp {
   private async refreshProjectSymbols(): Promise<void> {
     if (!this.folder || !isTauriEnvironment() || this.symbolSources.length === 0) {
       this.symbolIndex = new Map();
+      this.resetNarrativeContext();
       return;
     }
     const root = this.folder.rootPath;
@@ -786,6 +813,41 @@ class BradbitApp {
     );
     if (this.folder?.rootPath !== root) return;
     this.symbolIndex = index;
+    this.resetNarrativeContext();
+  }
+
+  private resetNarrativeContext(): void {
+    this.symbolRevision += 1;
+    this.narrativeContextCache.invalidate();
+    this.narrativeContext = [];
+  }
+
+  /** Data layer for the chat context picker (T-3.19.2). */
+  public getNarrativeContext(): NarrativeEntity[] {
+    const active = this.getActiveTab();
+    const used: UsedSymbol[] = [];
+    if (active && isFountainPath(active.path)) {
+      used.push(
+        ...extractFountainCharacters(active.content).map((name) => ({
+          kind: "character",
+          name,
+        })),
+        ...extractFountainLocations(active.content).map((name) => ({
+          kind: "location",
+          name,
+        })),
+      );
+    }
+    const key = [
+      this.folder?.rootPath ?? "",
+      String(this.symbolRevision),
+      active?.path ?? "",
+      active ? `${active.content.length}:${textFingerprint(active.content)}` : "",
+    ].join("\u0000");
+    this.narrativeContext = this.narrativeContextCache.get(key, () =>
+      buildNarrativeContext(this.symbolIndex, used),
+    );
+    return this.narrativeContext;
   }
 
   private getFountainSymbols(): FountainSymbols {
