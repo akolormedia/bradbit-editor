@@ -1697,6 +1697,8 @@ describe("chat panel (T-2.1.1)", () => {
         path: "bible/characters/mara.md",
         sourceId: "source.character",
         hasSheet: true,
+        aliases: [],
+        excerpt: "Mara aparece en la historia.",
       },
     ]);
 
@@ -1713,6 +1715,8 @@ describe("chat panel (T-2.1.1)", () => {
           path: "bible/characters/mara.md",
           sourceId: "source.character",
           hasSheet: true,
+          aliases: [],
+          excerpt: "Mara aparece en la historia.",
         },
       ],
     );

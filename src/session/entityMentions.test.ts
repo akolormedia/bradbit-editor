@@ -128,6 +128,11 @@ describe("entity mentions in the chat composer (T-3.19.2)", () => {
     expect(mentions[0].entity).toBe(mara);
   });
 
+  it("caps prompt references to three entities per message", () => {
+    const text = "@mara @ana @maria @casa";
+    expect(promptEntityRefs(text, [mara, ana, maria, casa])).toHaveLength(3);
+  });
+
   it("builds message references with the sheet data", () => {
     expect(promptEntityRefs("Habla con @mara", [mara])).toEqual([
       {
@@ -138,6 +143,8 @@ describe("entity mentions in the chat composer (T-3.19.2)", () => {
         path: "bible/characters/mara.md",
         sourceId: "source.character",
         hasSheet: true,
+        aliases: [],
+        excerpt: "Mara aparece en la historia.",
       },
     ]);
   });

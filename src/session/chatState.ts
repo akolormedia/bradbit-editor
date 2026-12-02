@@ -1,5 +1,9 @@
 import { t } from "../i18n";
 import {
+  entityRefsFromPromptContext,
+  stripPromptContext,
+} from "./contextAttachments";
+import {
   ChatEntityRef,
   ChatSkillRef,
   Language,
@@ -177,20 +181,34 @@ export function chatFromHistory(
     ...state,
     model: model ?? session.model ?? null,
     agent: agent ?? null,
-    messages: messages.map((message) => ({
-      id: message.id,
-      role: message.role,
-      streaming: false,
-      skills: message.skills?.map((skill) => ({
-        id: skill.id,
-        name: skill.name,
-      })),
-      parts: message.parts.map((part, index) =>
-        part.type === "text"
-          ? { type: "text" as const, ordinal: index, text: part.text }
-          : { type: "tool" as const, tool: toolFromHistory(part.tool) },
-      ),
-    })),
+    messages: messages.map((message) => {
+      const entities =
+        message.role === "user"
+          ? entityRefsFromPromptContext(message.text)
+          : [];
+      return {
+        id: message.id,
+        role: message.role,
+        streaming: false,
+        skills: message.skills?.map((skill) => ({
+          id: skill.id,
+          name: skill.name,
+        })),
+        entities: entities.length > 0 ? entities : undefined,
+        parts: message.parts.map((part, index) =>
+          part.type === "text"
+            ? {
+                type: "text" as const,
+                ordinal: index,
+                text:
+                  message.role === "user"
+                    ? stripPromptContext(part.text)
+                    : part.text,
+              }
+            : { type: "tool" as const, tool: toolFromHistory(part.tool) },
+        ),
+      };
+    }),
     tokens: sumTokens(messages),
   };
 }
