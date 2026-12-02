@@ -58,7 +58,9 @@ function setCheckIcon(element: HTMLElement, active: boolean): void {
 function entityKindLabel(kind: string, language: Language): string {
   if (kind === "character") return t(language, "chatMentionCharacter");
   if (kind === "location") return t(language, "chatMentionLocation");
-  return kind || t(language, "chatMentionEntity");
+  return kind && kind !== "entity"
+    ? kind
+    : t(language, "chatMentionEntity");
 }
 
 function entityKindIcon(kind: string): IconName {

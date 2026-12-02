@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CONTEXT_END, CONTEXT_START } from "./contextAttachments";
 import {
   appendUserMessage,
   applyOpenCodeEvent,
@@ -102,6 +103,38 @@ describe("chat state (T-2.1.1)", () => {
       cacheRead: 7,
       cacheWrite: 1,
     });
+  });
+
+  it("strips attached narrative context from user history", () => {
+    const transcript = `Hola\n\n${CONTEXT_START}\n## Character: Mara\nPath: bible/characters/mara.md\nMara cuida el faro.\n${CONTEXT_END}`;
+    const state = chatFromHistory(session, [
+      {
+        id: "msg_user",
+        role: "user",
+        text: transcript,
+        parts: [{ type: "text", text: transcript }],
+      },
+    ]);
+    expect(messageText(state.messages[0])).toBe("Hola");
+    expect(state.messages[0].entities?.[0]).toMatchObject({
+      name: "Mara",
+      kind: "character",
+      path: "bible/characters/mara.md",
+      hasSheet: true,
+    });
+  });
+
+  it("keeps context-like markers in assistant output", () => {
+    const text = `La ficha dice:\n${CONTEXT_START}\n...\n${CONTEXT_END}`;
+    const state = chatFromHistory(session, [
+      {
+        id: "msg_assistant",
+        role: "assistant",
+        text,
+        parts: [{ type: "text", text }],
+      },
+    ]);
+    expect(messageText(state.messages[0])).toBe(text);
   });
 
   it("hydrates explicit skill references without duplicating their body", () => {

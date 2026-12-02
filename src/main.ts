@@ -114,6 +114,14 @@ import { addSessionTab, removeSessionTab, SessionTabInfo } from "./session/sessi
 import { projectRelativePath } from "./session/chatPaths";
 import { parseSlashCommand } from "./session/composer";
 import {
+  appendPromptContext,
+  buildPromptContext,
+  CONTEXT_ENTITY_MAX,
+  ContextEntitySource,
+  extractEntityOccurrences,
+  isSafeContextPath,
+} from "./session/contextAttachments";
+import {
   disabledSkillMentions,
   localizedSkillError,
   promptSkillAttachments,
@@ -4911,6 +4919,52 @@ class BradbitApp {
     this.maybeRestartSkillsRuntime();
   }
 
+  private async buildEntityPromptContext(
+    entities: ChatEntityRef[],
+  ): Promise<string> {
+    if (entities.length === 0) return "";
+    const active = this.getActiveTab();
+    const root = this.folder?.rootPath ?? null;
+    const unique: ChatEntityRef[] = [];
+    const seen = new Set<string>();
+    for (const entity of entities) {
+      if (seen.has(entity.key)) continue;
+      seen.add(entity.key);
+      unique.push(entity);
+    }
+    try {
+      const sources: ContextEntitySource[] = await Promise.all(
+        unique.slice(0, CONTEXT_ENTITY_MAX).map(async (entity) => {
+          let sheetText: string | null = null;
+          if (entity.hasSheet && entity.path) {
+            const open = this.tabState.tabs.find(
+              (tab) => tab.path === entity.path,
+            );
+            if (open) {
+              sheetText = open.content;
+            } else if (root && isSafeContextPath(entity.path)) {
+              try {
+                sheetText = await backend.readTextFile(root, entity.path);
+              } catch {
+                sheetText = null;
+              }
+            }
+          }
+          if (!sheetText && active) {
+            return {
+              entity,
+              occurrences: extractEntityOccurrences(active.content, entity),
+            };
+          }
+          return { entity, sheetText };
+        }),
+      );
+      return buildPromptContext(sources).text;
+    } catch {
+      return "";
+    }
+  }
+
   private async sendChatMessage(
     rawText: string,
     entities: ChatEntityRef[] = [],
@@ -4950,6 +5004,7 @@ class BradbitApp {
     this.chatPanel?.clearDraft();
     this.updateChatPanel();
     try {
+      const context = await this.buildEntityPromptContext(entities);
       const command = parseSlashCommand(text);
       const kitCommand = command
         ? this.kitCatalog.commands.find((candidate) =>
@@ -4960,11 +5015,15 @@ class BradbitApp {
         await backend.opencodeRunCommand(
           sessionId,
           kitCommand.id,
-          command.args,
+          appendPromptContext(command.args, context),
           promptSkillAttachments(command.args, chatSkills),
         );
       } else {
-        await backend.opencodeSend(sessionId, text, skills);
+        await backend.opencodeSend(
+          sessionId,
+          appendPromptContext(text, context),
+          skills,
+        );
       }
     } catch (err) {
       this.chatState = chatSendFailed(

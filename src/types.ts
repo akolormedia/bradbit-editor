@@ -394,6 +394,9 @@ export interface ChatEntityRef {
   path: string | null;
   sourceId: string | null;
   hasSheet: boolean;
+  aliases?: string[];
+  /** Bounded preview from the symbol index, used when the sheet is unavailable. */
+  excerpt?: string;
 }
 
 export interface PromptMention {

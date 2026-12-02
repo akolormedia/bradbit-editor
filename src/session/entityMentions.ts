@@ -16,6 +16,9 @@ export interface EntityMention {
 const MENTION_PATTERN = /(^|\s)@([^\s@]+)/g;
 const TRAILING_PUNCTUATION = /[.,;!?]+$/;
 
+/** Keep the composer, the message chips and the prompt attachment in sync. */
+export const MAX_ENTITY_REFS = 3;
+
 function kindRank(kind: string): number {
   if (kind === "character") return 0;
   if (kind === "location") return 1;
@@ -192,13 +195,17 @@ export function promptEntityRefs(
   entities: NarrativeEntity[],
   skills: ChatSkill[] = [],
 ): ChatEntityRef[] {
-  return entityMentions(text, entities, skills).map((mention) => ({
-    key: mention.entity.key,
-    slug: mention.entity.slug,
-    name: mention.entity.name,
-    kind: mention.entity.kind,
-    path: mention.entity.path,
-    sourceId: mention.entity.sourceId,
-    hasSheet: mention.entity.hasSheet,
-  }));
+  return entityMentions(text, entities, skills)
+    .slice(0, MAX_ENTITY_REFS)
+    .map((mention) => ({
+      key: mention.entity.key,
+      slug: mention.entity.slug,
+      name: mention.entity.name,
+      kind: mention.entity.kind,
+      path: mention.entity.path,
+      sourceId: mention.entity.sourceId,
+      hasSheet: mention.entity.hasSheet,
+      aliases: [...mention.entity.aliases],
+      excerpt: mention.entity.excerpt,
+    }));
 }
