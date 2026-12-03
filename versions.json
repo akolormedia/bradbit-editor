@@ -1,0 +1,9 @@
+{
+  "editor": "0.1.0-alpha.5",
+  "sidecar": "0.1.0-alpha.3",
+  "kits": {
+    "guionista-kit": "1.0.0",
+    "libro-kit": "1.0.0",
+    "campaign-kit": "1.0.0"
+  }
+}

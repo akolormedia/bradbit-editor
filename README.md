@@ -119,6 +119,7 @@ Useful checks:
 
 ```bash
 npm run typecheck
+npm run version:check
 npm test
 npm run build
 cargo test --manifest-path src-tauri/Cargo.toml
@@ -126,7 +127,8 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 ```
 
 `main` requires the **Frontend (typecheck, tests, build)** and
-**Backend (format, clippy, tests)** checks. Wait for both to be green before
+**Backend (format, clippy, tests)** checks. The frontend job also verifies
+`versions.json` with `npm run version:check`. Wait for both to be green before
 merging; the macOS backend runner can queue for a few minutes.
 
 Build the universal installer:
