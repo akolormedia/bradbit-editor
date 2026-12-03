@@ -9,6 +9,7 @@ pub mod fountain;
 pub mod fs_ops;
 pub mod git;
 pub mod git_assistant;
+pub mod app_channel;
 pub mod github;
 pub mod kit;
 pub mod language;
@@ -682,7 +683,11 @@ fn opencode_start(
     secrets: tauri::State<byok::ByokSecrets>,
 ) -> Result<(), String> {
     let settings = settings::load_settings()?;
-    let env = byok::runtime_env(&settings, &secrets)?;
+    let mut env = byok::runtime_env(&settings, &secrets)?;
+    let data_dir = settings::config_dir()?;
+    std::fs::create_dir_all(app_channel::runtime_root(&data_dir))
+        .map_err(|error| format!("Could not create the runtime data directory: {error}"))?;
+    env.extend(app_channel::runtime_env(&data_dir));
     let policy = language::write_policy(&settings.language)?;
     let general_skills = git_assistant::write_skill()?;
     let base_config = byok::config_content(&settings, Some(&policy), Some(&general_skills))?;

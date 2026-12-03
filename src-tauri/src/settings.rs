@@ -129,9 +129,9 @@ pub(crate) fn config_dir() -> Result<PathBuf, String> {
         return Ok(p);
     }
     let base = dirs::config_dir().ok_or_else(|| "Configuration directory not found".to_string())?;
-    let dir = base.join("Bradbit");
+    let dir = base.join(crate::app_channel::data_dir_name());
     fs::create_dir_all(&dir)
-        .map_err(|e| format!("Could not create the Bradbit directory: {}", e))?;
+        .map_err(|e| format!("Could not create the app data directory: {}", e))?;
     Ok(dir)
 }
 

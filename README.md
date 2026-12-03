@@ -141,6 +141,19 @@ npm run tauri build -- --target universal-apple-darwin --config src-tauri/tauri.
 
 The sidecar version and asset names are pinned in [`bradbit-cli.json`](bradbit-cli.json). Downloaded binaries live in `src-tauri/binaries/` and are not committed.
 
+### Beta app
+
+```bash
+npm run tauri:beta        # release bundle
+npm run tauri:beta:debug  # debug .app for side-by-side checks
+```
+
+The beta uses `Bradbit Editor Beta`, `com.bradbit.editor.beta`, its own icon,
+`Bradbit Beta` app data and a `bradbit.beta` Keychain namespace. The build sets
+`BRADBIT_CHANNEL=beta`, so the bundled runtime also keeps its state under the
+beta data folder. Stable and beta can open the same projects, but should not
+edit the same project at the same time.
+
 ## Contributing
 
 Issues and pull requests are welcome. Keep changes consistent with the editor's agnostic design: writing-specific behavior belongs in a kit or a template, not in the editor engine. For anything user-facing, include tests and update the docs in the same change.

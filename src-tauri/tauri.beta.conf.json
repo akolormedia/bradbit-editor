@@ -1,0 +1,25 @@
+{
+  "productName": "Bradbit Editor Beta",
+  "version": "0.1.0-alpha.5",
+  "identifier": "com.bradbit.editor.beta",
+  "app": {
+    "windows": [
+      {
+        "title": "Bradbit Editor Beta",
+        "width": 1240,
+        "height": 800,
+        "minWidth": 720,
+        "minHeight": 480,
+        "devtools": false
+      }
+    ]
+  },
+  "bundle": {
+    "icon": [
+      "icons/beta-icon.png"
+    ],
+    "externalBin": [
+      "binaries/bradbit"
+    ]
+  }
+}
