@@ -57,9 +57,7 @@ pub fn keychain_service() -> &'static str {
 /// channel-specific data folder, next to settings and workspace state.
 pub fn runtime_env(base: &Path) -> Vec<(String, String)> {
     let root = base.join("runtime");
-    let path = |name: &str| -> String {
-        root.join(name).to_string_lossy().into_owned()
-    };
+    let path = |name: &str| -> String { root.join(name).to_string_lossy().into_owned() };
     vec![
         ("XDG_DATA_HOME".to_string(), path("data")),
         ("XDG_CONFIG_HOME".to_string(), path("config")),
@@ -82,20 +80,14 @@ mod tests {
         assert_eq!(app_name_for("beta"), "Bradbit Editor Beta");
         assert_eq!(data_dir_name_for("stable"), "Bradbit");
         assert_eq!(data_dir_name_for("beta"), "Bradbit Beta");
-        assert_ne!(
-            data_dir_name_for("stable"),
-            data_dir_name_for("beta")
-        );
+        assert_ne!(data_dir_name_for("stable"), data_dir_name_for("beta"));
     }
 
     #[test]
     fn beta_has_its_own_keychain_namespace() {
         assert_eq!(keychain_service_for("stable"), "bradbit");
         assert_eq!(keychain_service_for("beta"), "bradbit.beta");
-        assert_ne!(
-            keychain_service_for("stable"),
-            keychain_service_for("beta")
-        );
+        assert_ne!(keychain_service_for("stable"), keychain_service_for("beta"));
     }
 
     #[test]
@@ -103,11 +95,7 @@ mod tests {
         let base = Path::new("/tmp/Bradbit Beta");
         let env = runtime_env(base);
         let values: Vec<_> = env.iter().map(|(_, value)| value.as_str()).collect();
-        assert_eq!(
-            values.len(),
-            4,
-            "one folder per XDG environment variable"
-        );
+        assert_eq!(values.len(), 4, "one folder per XDG environment variable");
         assert!(values
             .iter()
             .all(|value| (*value).starts_with("/tmp/Bradbit Beta/runtime/")));

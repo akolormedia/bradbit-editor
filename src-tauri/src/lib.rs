@@ -1,3 +1,4 @@
+pub mod app_channel;
 pub mod book_pdf;
 pub mod byok;
 pub mod cancel;
@@ -9,7 +10,6 @@ pub mod fountain;
 pub mod fs_ops;
 pub mod git;
 pub mod git_assistant;
-pub mod app_channel;
 pub mod github;
 pub mod kit;
 pub mod language;
