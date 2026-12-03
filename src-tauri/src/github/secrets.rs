@@ -10,8 +10,9 @@ use std::fmt;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 
-/// Keychain service name for every Bradbit-stored secret. Tests can override
-/// it with `BRADBIT_KEYRING_SERVICE` to use an isolated item.
+/// Historical stable Keychain service. The active default comes from
+/// `app_channel::keychain_service()`; tests can override it with
+/// `BRADBIT_KEYRING_SERVICE` to use an isolated item.
 pub const BRADBIT_SERVICE: &str = "bradbit";
 pub const BRADBIT_SERVICE_ENV: &str = "BRADBIT_KEYRING_SERVICE";
 pub const GITHUB_TOKEN_ACCOUNT: &str = "github";
@@ -68,12 +69,13 @@ impl Default for OsKeychain {
 }
 
 impl OsKeychain {
-    /// Default service (`bradbit`), or `BRADBIT_KEYRING_SERVICE` when set.
+    /// Channel service (`bradbit` or `bradbit.beta`), or
+    /// `BRADBIT_KEYRING_SERVICE` when set.
     pub fn new() -> Self {
         let service = std::env::var(BRADBIT_SERVICE_ENV)
             .ok()
             .filter(|value| !value.trim().is_empty())
-            .unwrap_or_else(|| BRADBIT_SERVICE.to_string());
+            .unwrap_or_else(|| crate::app_channel::keychain_service().to_string());
         Self { service }
     }
 }

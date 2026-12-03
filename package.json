@@ -16,6 +16,8 @@
     "version:check": "node scripts/version.mjs --check",
     "version:write": "node scripts/version.mjs --write",
     "version:set": "node scripts/version.mjs --set",
+    "tauri:beta": "BRADBIT_CHANNEL=beta tauri build --config src-tauri/tauri.beta.conf.json",
+    "tauri:beta:debug": "BRADBIT_CHANNEL=beta tauri build --debug --bundles app --config src-tauri/tauri.beta.conf.json",
     "sidecar:universal": "npm run fetch:bradbit -- --all && node scripts/make-universal-sidecar.mjs"
   },
   "dependencies": {

@@ -110,15 +110,28 @@ struct MenuLabels {
 
 impl MenuLabels {
     fn for_language(language: &str) -> Self {
+        let beta = crate::app_channel::is_beta();
         if language == "en" {
             Self {
-                about: "About Bradbit Editor",
+                about: if beta {
+                    "About Bradbit Editor Beta"
+                } else {
+                    "About Bradbit Editor"
+                },
                 settings: "Settings…",
                 services: "Services",
-                hide: "Hide Bradbit Editor",
+                hide: if beta {
+                    "Hide Bradbit Editor Beta"
+                } else {
+                    "Hide Bradbit Editor"
+                },
                 hide_others: "Hide Others",
                 show_all: "Show All",
-                quit: "Quit Bradbit Editor",
+                quit: if beta {
+                    "Quit Bradbit Editor Beta"
+                } else {
+                    "Quit Bradbit Editor"
+                },
                 file: "File",
                 open_folder: "Open Folder…",
                 open_recent: "Open Recent",
@@ -162,13 +175,25 @@ impl MenuLabels {
             }
         } else {
             Self {
-                about: "Acerca de Bradbit Editor",
+                about: if beta {
+                    "Acerca de Bradbit Editor Beta"
+                } else {
+                    "Acerca de Bradbit Editor"
+                },
                 settings: "Ajustes…",
                 services: "Servicios",
-                hide: "Ocultar Bradbit Editor",
+                hide: if beta {
+                    "Ocultar Bradbit Editor Beta"
+                } else {
+                    "Ocultar Bradbit Editor"
+                },
                 hide_others: "Ocultar otros",
                 show_all: "Mostrar todo",
-                quit: "Salir de Bradbit Editor",
+                quit: if beta {
+                    "Salir de Bradbit Editor Beta"
+                } else {
+                    "Salir de Bradbit Editor"
+                },
                 file: "Archivo",
                 open_folder: "Abrir carpeta…",
                 open_recent: "Abrir reciente",
@@ -322,11 +347,11 @@ pub fn build_menu<R: Runtime>(
 
     #[cfg(target_os = "macos")]
     {
-        let app_menu = SubmenuBuilder::new(app, "Bradbit Editor")
+        let app_menu = SubmenuBuilder::new(app, crate::app_channel::app_name())
             .about_with_text(
                 labels.about,
                 Some(AboutMetadata {
-                    name: Some("Bradbit Editor".to_string()),
+                    name: Some(crate::app_channel::app_name().to_string()),
                     version: Some(env!("CARGO_PKG_VERSION").to_string()),
                     copyright: Some("© 2026 Bradbit".to_string()),
                     ..Default::default()
