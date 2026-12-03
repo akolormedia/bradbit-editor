@@ -9,9 +9,11 @@ on:
 permissions:
   contents: read
 
+# Required checks on main: Frontend and Backend.
+# PR runs cancel stale jobs; main runs are never canceled by a newer push.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # Keep in sync with the toolchain used for local verification.
