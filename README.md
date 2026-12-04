@@ -36,7 +36,7 @@ Bradbit Editor is a macOS app for writing **Markdown**, **MDX**, **Fountain** an
 
 **Requirements:** macOS 13 Ventura or later, Apple Silicon or Intel, about 1 GB free.
 
-1. Download the newest `Bradbit Editor Beta_<version>_universal.dmg` from the [releases page](https://github.com/akolormedia/bradbit-editor/releases) (choose the newest **Pre-release** during the beta).
+1. Download the newest `Bradbit.Editor.Beta_<version>_universal.dmg` from the [releases page](https://github.com/akolormedia/bradbit-editor/releases) (choose the newest **Pre-release** during the beta).
 2. Drag **Bradbit Editor Beta** into **Applications**.
 3. On first launch, macOS blocks the app because it is ad-hoc signed but not notarized. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
 

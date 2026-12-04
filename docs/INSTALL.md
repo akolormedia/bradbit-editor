@@ -16,7 +16,7 @@ Bradbit Editor is a desktop app for macOS, distributed as a **universal** build 
 
 1. Open the official releases page: <https://github.com/akolormedia/bradbit-editor/releases>.
 2. During the `0.1.0` beta, choose the newest **Pre-release** and download the file ending in **`_universal.dmg`**, for example:
-   `Bradbit Editor Beta_0.1.0-beta.1_universal.dmg`.
+   `Bradbit.Editor.Beta_0.1.0-beta.1_universal.dmg`.
 3. Download only from the official releases page. Do not use third-party mirrors.
 
 > **Beta app:** the DMG installs **Bradbit Editor Beta** next to any stable copy. It uses its own settings, Keychain and runtime, so connect your AI provider again in the beta. Stable and beta can open the same projects, but do not edit one project in both apps at the same time.

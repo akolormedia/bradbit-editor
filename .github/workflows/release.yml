@@ -183,7 +183,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist/release
-          cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg dist/release/
+          for dmg in src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg; do
+            cp "$dmg" "dist/release/$(node scripts/release-assets.mjs "$dmg")"
+          done
           cd dist/release
           shasum -a 256 *.dmg | tee SHA256SUMS.txt
           ls -lh
