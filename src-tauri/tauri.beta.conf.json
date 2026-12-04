@@ -20,6 +20,10 @@
     ],
     "externalBin": [
       "binaries/bradbit"
-    ]
+    ],
+    "macOS": {
+      "signingIdentity": "-",
+      "hardenedRuntime": false
+    }
   }
 }

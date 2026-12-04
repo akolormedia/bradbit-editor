@@ -5,6 +5,26 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build (optional; defaults to versions.json on the selected ref)"
+        required: false
+        type: string
+      channel:
+        description: "Channel override for dry runs"
+        required: true
+        default: auto
+        type: choice
+        options:
+          - auto
+          - stable
+          - beta
+          - alpha
+      dry_run:
+        description: "Build and upload workflow artifacts without publishing a release"
+        required: true
+        default: true
+        type: boolean
 
 permissions:
   contents: write
@@ -12,15 +32,21 @@ permissions:
 env:
   # Keep in sync with the toolchain used for local verification.
   RUST_TOOLCHAIN: "1.95.0"
+  INPUT_TAG: ${{ inputs.tag }}
+  INPUT_CHANNEL: ${{ inputs.channel || 'auto' }}
+  DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
 
 jobs:
-  macos-bundle:
-    name: macOS installer
+  macos-release:
+    name: macOS release
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -28,33 +54,85 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Resolve channel and version
+        id: meta
+        run: node scripts/release-meta.mjs >> "$GITHUB_OUTPUT"
+
       - name: Install dependencies
         run: npm ci
+
+      - name: Check release versions
+        run: npm run version:check
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build frontend assets
+        run: npm run build
 
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: ${{ env.RUST_TOOLCHAIN }}
           targets: aarch64-apple-darwin,x86_64-apple-darwin
+          components: rustfmt, clippy
 
       - name: Cache Rust build
         uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
 
+      - name: Check formatting
+        run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
+
+      - name: Clippy (warnings are errors)
+        run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+
+      - name: Rust tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Verify Git tests run without system Git
+        run: |
+          BIN=$(find src-tauri/target/debug/deps -maxdepth 1 -type f -perm -111 -name 'bradbit_editor_lib-*' -print0 | xargs -0 stat -f '%m %N' | sort -nr | head -1 | cut -d' ' -f2-)
+          test -n "$BIN"
+          env -i PATH=/nonexistent HOME="$HOME" TMPDIR="$TMPDIR" "$BIN" git::
+
       - name: Fetch universal Bradbit sidecar
         run: npm run sidecar:universal
 
-      - name: Build the universal app bundle
+      - name: Build the universal beta app
+        if: steps.meta.outputs.channel == 'beta'
+        env:
+          BRADBIT_CHANNEL: beta
+        run: npm run tauri build -- --target universal-apple-darwin --config src-tauri/tauri.beta.conf.json
+
+      - name: Build the universal stable/alpha app
+        if: steps.meta.outputs.channel != 'beta'
         run: npm run tauri build -- --target universal-apple-darwin --config src-tauri/tauri.sidecar.conf.json
 
-      - name: Verify both architectures and the signature
+      - name: Verify the app identity, architecture and signature
+        shell: bash
         run: |
-          APP="src-tauri/target/universal-apple-darwin/release/bundle/macos/Bradbit Editor.app"
+          set -euo pipefail
+          VERSION="${{ steps.meta.outputs.version }}"
+          CHANNEL="${{ steps.meta.outputs.channel }}"
+          if [ "$CHANNEL" = "beta" ]; then
+            APP_NAME="Bradbit Editor Beta"
+            BUNDLE_ID="com.bradbit.editor.beta"
+          else
+            APP_NAME="Bradbit Editor"
+            BUNDLE_ID="com.bradbit.editor"
+          fi
+          APP="src-tauri/target/universal-apple-darwin/release/bundle/macos/$APP_NAME.app"
           MAIN="$APP/Contents/MacOS/bradbit-editor"
           SIDECAR="$APP/Contents/MacOS/bradbit"
           test -x "$MAIN"
           test -x "$SIDECAR"
+          test "$(plutil -extract CFBundleIdentifier raw "$APP/Contents/Info.plist")" = "$BUNDLE_ID"
+          test "$(plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info.plist")" = "$VERSION"
           lipo -archs "$MAIN" | tee /dev/stderr | grep -q "x86_64"
           lipo -archs "$MAIN" | grep -q "arm64"
           lipo -archs "$SIDECAR" | tee /dev/stderr | grep -q "x86_64"
@@ -70,29 +148,62 @@ jobs:
             echo "The app bundle still has the linker ad-hoc signature; macOS reports it as damaged." >&2
             exit 1
           fi
+          echo "Verified $APP_NAME $VERSION ($BUNDLE_ID)"
 
-      - name: Upload installer artifact
+      - name: Build release notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.meta.outputs.version }}"
+          CHANNEL="${{ steps.meta.outputs.channel }}"
+          {
+            echo "> Channel: **$CHANNEL**"
+            echo
+            if awk -v v="$VERSION" '
+              index($0, "## [" v "]") == 1 { found = 1; next }
+              found && /^## \[/ { exit }
+              found { print }
+            ' CHANGELOG.md > changelog-notes.md && [ -s changelog-notes.md ]; then
+              cat changelog-notes.md
+            else
+              echo "## Bradbit Editor $VERSION"
+              echo
+              PREV="$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)"
+              if [ -n "$PREV" ]; then
+                git log --pretty='- %s (%h)' "$PREV"..HEAD
+              else
+                git log -20 --pretty='- %s (%h)'
+              fi
+            fi
+          } > release-notes.md
+          cat release-notes.md
+
+      - name: Collect DMG and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/release
+          cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg dist/release/
+          cd dist/release
+          shasum -a 256 *.dmg | tee SHA256SUMS.txt
+          ls -lh
+
+      - name: Upload release artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: bradbit-editor-macos-universal
-          path: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          name: bradbit-editor-${{ steps.meta.outputs.channel }}-${{ steps.meta.outputs.version }}
+          path: dist/release/*
+          retention-days: 30
           if-no-files-found: error
 
-      - name: Extract release notes from CHANGELOG
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          awk -v version="$VERSION" '
-            index($0, "## [" version "]") == 1 { found = 1; next }
-            found && /^## \[/ { exit }
-            found { print }
-          ' CHANGELOG.md > release-notes.md
-          test -s release-notes.md
-
-      - name: Publish pre-release
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish release
+        if: steps.meta.outputs.publish == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          files: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: Bradbit Editor ${{ steps.meta.outputs.version }}
           body_path: release-notes.md
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          files: dist/release/*
+          prerelease: ${{ steps.meta.outputs.channel != 'stable' }}
+          make_latest: ${{ steps.meta.outputs.channel == 'stable' }}
+          fail_on_unmatched_files: true
