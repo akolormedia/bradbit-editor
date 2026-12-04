@@ -40,7 +40,9 @@ describe("macOS installation guide (T-3.5.7)", () => {
     expect(english).toContain("Command Line Tools");
     expect(english).toContain("Keychain");
     expect(english).toContain("is damaged");
-    expect(english).toContain("releases/latest");
+    expect(english).toContain("github.com/akolormedia/bradbit-editor/releases");
+    expect(english).toContain("Pre-release");
+    expect(english).toContain("Bradbit Editor Beta");
 
     expect(spanish).toContain("macOS 13 Ventura o posterior");
     expect(spanish).toContain("_universal.dmg");
@@ -50,7 +52,9 @@ describe("macOS installation guide (T-3.5.7)", () => {
     expect(spanish).toContain("Command Line Tools");
     expect(spanish).toContain("Keychain");
     expect(spanish).toContain("dañado");
-    expect(spanish).toContain("releases/latest");
+    expect(spanish).toContain("github.com/akolormedia/bradbit-editor/releases");
+    expect(spanish).toContain("Pre-release");
+    expect(spanish).toContain("Bradbit Editor Beta");
   });
 
   it("links the languages, README and changelog", () => {
