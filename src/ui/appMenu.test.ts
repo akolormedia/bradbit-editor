@@ -92,6 +92,7 @@ describe("application menu model (T-2.4.2)", () => {
       "view.togglePreview",
       "view.wordWrap",
       "view.lineNumbers",
+      "app.checkUpdates",
       "app.settings",
     ]);
   });
@@ -111,6 +112,7 @@ describe("application menu model (T-2.4.2)", () => {
     expect(commandItem(empty, "file.exportEpub").enabled).toBe(false);
     expect(commandItem(empty, "view.togglePreview").enabled).toBe(false);
     expect(commandItem(empty, "view.wordWrap").enabled).toBe(true);
+    expect(commandItem(empty, "app.checkUpdates").enabled).toBe(true);
     expect(commandItem(empty, "app.settings").enabled).toBe(true);
 
     const ready = buildAppMenu(state());

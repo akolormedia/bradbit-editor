@@ -192,6 +192,12 @@ export function buildAppMenu(state: MenuUiState): AppMenuGroup[] {
       label: t(lang, "appMenuApp"),
       items: [
         {
+          command: { id: "app.checkUpdates" },
+          label: t(lang, "checkUpdates"),
+          enabled: true,
+          separatorBefore: false,
+        },
+        {
           command: { id: "app.settings" },
           label: t(lang, "settings"),
           shortcut: "⌘,",

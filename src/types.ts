@@ -139,6 +139,20 @@ export interface MenuCommand {
   path?: string;
 }
 
+export interface UpdateInfo {
+  available: boolean;
+  channel: "stable" | "beta";
+  currentVersion: string;
+  version?: string;
+  notes?: string;
+  date?: string;
+}
+
+export interface UpdateProgress {
+  downloaded: number;
+  total?: number | null;
+}
+
 export interface SearchContextLine {
   line: number;
   text: string;
