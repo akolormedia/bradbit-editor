@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://updates.bradbit.io/schemas/updater-manifest.schema.json",
+  "title": "Bradbit updater manifest",
+  "description": "Channel-specific manifest consumed by the Bradbit updater contract. Every stable and beta release publishes its own latest.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["channel", "version", "platforms"],
+  "properties": {
+    "channel": {
+      "description": "Channel that produced the manifest. Stable apps must never accept beta and vice versa.",
+      "enum": ["stable", "beta"]
+    },
+    "version": {
+      "description": "SemVer version of the published build, without a leading v.",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-(?:[0-9A-Za-z-]+)(?:\\.[0-9A-Za-z-]+)*)?(?:\\+(?:[0-9A-Za-z-]+)(?:\\.[0-9A-Za-z-]+)*)?$"
+    },
+    "notes": {
+      "description": "Release notes shown in the update prompt.",
+      "type": "string"
+    },
+    "pub_date": {
+      "description": "Publication time in RFC 3339 / ISO 8601 format.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "platforms": {
+      "description": "Update artifacts by Tauri platform key.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["signature", "url"],
+        "properties": {
+          "signature": {
+            "description": "Tauri updater signature for the artifact.",
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "description": "HTTPS URL of the signed update artifact.",
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          }
+        }
+      }
+    }
+  }
+}
