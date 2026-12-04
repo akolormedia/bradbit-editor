@@ -25,6 +25,7 @@ pub mod skill_ops;
 pub mod skill_transfer;
 pub mod skills;
 pub mod templates;
+pub mod updater;
 pub mod watcher;
 pub mod welcome;
 pub mod workspace_state;
@@ -1093,7 +1094,9 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(MenuContext::default())
+        .manage(updater::UpdaterState::default())
         .manage(watcher::WatcherState::default())
         .manage(github::secrets::GitHubSecrets::new())
         .manage(byok::ByokSecrets::new())
@@ -1132,6 +1135,9 @@ pub fn run() {
             export_markdown_epub,
             export_folder_pdf,
             search_in_folder,
+            updater::check_for_updates,
+            updater::install_update,
+            updater::restart_app,
             list_templates,
             create_project_from_template,
             welcome_prepare_workspace,

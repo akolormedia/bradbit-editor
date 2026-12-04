@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- **Channel-scoped automatic updates:** **Check for Updates…** in the app menu fetches a signed manifest for the app's own channel (`stable` or `beta`), shows the version and release notes, downloads with progress and installs after confirmation. The stable app can never install a beta and the beta app can never install stable. Update manifests and signatures are published by the release workflow.
+
 ### Changed
 - **Git no longer requires a system installation.** The Git module now uses the bundled **libgit2** engine (`git2`) for status, diffs, history, commits, restore/discard, branches, remotes, fetch, push and fast-forward pull. A clean Mac without Git or Command Line Tools can use Versions and GitHub sync.
 - **HTTPS on macOS** uses the system SecureTransport backend; tokens travel through an in-memory credential callback, never argv, `.git/config` or logs.

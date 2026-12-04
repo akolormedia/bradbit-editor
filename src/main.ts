@@ -50,6 +50,8 @@ import {
   SkillInfo,
   SkillRuntimeState,
   TemplateInfo,
+  UpdateInfo,
+  UpdateProgress,
   WelcomeProjectRequest,
   WelcomeTemplate,
 } from "./types";
@@ -277,6 +279,20 @@ type ModalState =
   | { kind: "none" }
   | { kind: "settings"; error?: string }
   | {
+      kind: "update";
+      stage:
+        | "checking"
+        | "available"
+        | "downloading"
+        | "installing"
+        | "installed"
+        | "up-to-date"
+        | "error";
+      info?: UpdateInfo;
+      progress?: UpdateProgress;
+      error?: string;
+    }
+  | {
       kind: "connect-model";
       initialKind?: ByokProviderKind;
       fromSettings?: boolean;
@@ -426,6 +442,8 @@ class BradbitApp {
   private importDocxRequest = 0;
   private importFdxRequest = 0;
   private modal: ModalState = { kind: "none" };
+  private updateProgressEl: HTMLElement | null = null;
+  private updateProgressTextEl: HTMLElement | null = null;
   private settingsCategory: SettingsCategoryId = "general";
   private settingsQuery = "";
   private skillsCatalog: SkillCatalog | null = null;
@@ -621,6 +639,13 @@ class BradbitApp {
       });
     } catch (err) {
       console.error("Could not listen for file changes", err);
+    }
+    try {
+      await backend.listenUpdateProgress((progress) => {
+        this.handleUpdateProgress(progress);
+      });
+    } catch (err) {
+      console.error("Could not listen for update progress", err);
     }
     this.applyThemeAttribute();
     this.render();
@@ -6804,6 +6829,9 @@ class BradbitApp {
       case "app.settings":
         this.openSettingsModal();
         break;
+      case "app.checkUpdates":
+        await this.checkForUpdates();
+        break;
       case "file.openFolder":
         await this.handleOpenFolderDialog();
         break;
@@ -6902,6 +6930,12 @@ class BradbitApp {
       const mod = e.metaKey || e.ctrlKey;
       if (e.key === "Escape" && this.modal.kind !== "none") {
         e.preventDefault();
+        if (
+          this.modal.kind === "update" &&
+          (this.modal.stage === "downloading" || this.modal.stage === "installing")
+        ) {
+          return;
+        }
         if (this.modal.kind === "skill-editor") {
           if (this.activeSkillEditor) {
             this.activeSkillEditor.requestCancel();
@@ -9954,6 +9988,235 @@ class BradbitApp {
     dialog.appendChild(panel.element);
   }
 
+  private async checkForUpdates(): Promise<void> {
+    this.modal = { kind: "update", stage: "checking" };
+    this.render();
+    try {
+      const info = await backend.checkForUpdates();
+      this.modal = {
+        kind: "update",
+        stage: info.available ? "available" : "up-to-date",
+        info,
+      };
+    } catch (error) {
+      this.modal = {
+        kind: "update",
+        stage: "error",
+        error: error instanceof Error ? error.message : String(error),
+      };
+    }
+    this.render();
+  }
+
+  private async installUpdate(): Promise<void> {
+    if (this.modal.kind !== "update" || this.modal.stage !== "available") return;
+    const info = this.modal.info;
+    this.modal = {
+      kind: "update",
+      stage: "downloading",
+      info,
+      progress: { downloaded: 0, total: null },
+    };
+    this.render();
+    try {
+      await backend.installUpdate();
+      if (this.modal.kind !== "update") return;
+      this.modal = { kind: "update", stage: "installed", info };
+    } catch (error) {
+      if (this.modal.kind !== "update") return;
+      this.modal = {
+        kind: "update",
+        stage: "error",
+        info,
+        error: error instanceof Error ? error.message : String(error),
+      };
+    }
+    this.render();
+  }
+
+  private handleUpdateProgress(progress: UpdateProgress): void {
+    if (this.modal.kind !== "update") return;
+    if (this.modal.stage !== "downloading" && this.modal.stage !== "installing") {
+      return;
+    }
+    this.modal.progress = progress;
+    if (
+      this.modal.stage === "downloading" &&
+      progress.total !== null &&
+      progress.total !== undefined &&
+      progress.downloaded >= progress.total
+    ) {
+      this.modal.stage = "installing";
+      this.render();
+      return;
+    }
+    const percent =
+      progress.total && progress.total > 0
+        ? Math.min(100, Math.round((progress.downloaded / progress.total) * 100))
+        : null;
+    if (this.updateProgressEl) {
+      this.updateProgressEl.style.width = percent === null ? "40%" : `${percent}%`;
+      this.updateProgressEl.classList.toggle("indeterminate", percent === null);
+    }
+    if (this.updateProgressTextEl) {
+      this.updateProgressTextEl.textContent = percent === null ? "" : `${percent}%`;
+    }
+  }
+
+  private renderUpdateModal(
+    lang: AppSettings["language"],
+    dialog: HTMLElement,
+  ): void {
+    if (this.modal.kind !== "update") return;
+    const modal = this.modal;
+    this.updateProgressEl = null;
+    this.updateProgressTextEl = null;
+
+    const h3 = document.createElement("h3");
+    h3.textContent = t(lang, "updateTitle");
+    dialog.appendChild(h3);
+
+    if (modal.stage === "checking") {
+      const p = document.createElement("p");
+      p.textContent = t(lang, "updateChecking");
+      dialog.appendChild(p);
+      return;
+    }
+
+    if (modal.stage === "up-to-date") {
+      const p = document.createElement("p");
+      p.textContent = t(lang, "updateUpToDate");
+      const footer = document.createElement("div");
+      footer.className = "modal-footer";
+      const close = document.createElement("button");
+      close.type = "button";
+      close.className = "toolbar-btn";
+      close.textContent = t(lang, "close");
+      close.onclick = () => {
+        this.modal = { kind: "none" };
+        this.render();
+      };
+      footer.appendChild(close);
+      dialog.append(p, footer);
+      return;
+    }
+
+    if (modal.stage === "error") {
+      const p = document.createElement("p");
+      p.textContent = modal.error
+        ? `${t(lang, "updateError")} ${modal.error}`
+        : t(lang, "updateError");
+      const footer = document.createElement("div");
+      footer.className = "modal-footer";
+      const close = document.createElement("button");
+      close.type = "button";
+      close.className = "toolbar-btn";
+      close.textContent = t(lang, "close");
+      close.onclick = () => {
+        this.modal = { kind: "none" };
+        this.render();
+      };
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "toolbar-btn primary";
+      retry.textContent = t(lang, "updateRetry");
+      retry.onclick = () => void this.checkForUpdates();
+      footer.append(close, retry);
+      dialog.append(p, footer);
+      return;
+    }
+
+    const info = modal.info;
+    if (!info) return;
+    const version = info.version ?? "";
+    if (modal.stage === "available") {
+      const p = document.createElement("p");
+      p.textContent = t(lang, "updateAvailable", { version });
+      const channel = document.createElement("p");
+      channel.className = "modal-hint";
+      channel.textContent = t(lang, "updateChannel", {
+        channel: info.channel,
+        current: info.currentVersion,
+      });
+      dialog.append(p, channel);
+      if (info.notes) {
+        const notesTitle = document.createElement("h4");
+        notesTitle.textContent = t(lang, "updateNotes");
+        const notes = document.createElement("div");
+        notes.className = "update-notes";
+        notes.textContent = info.notes;
+        dialog.append(notesTitle, notes);
+      }
+      const footer = document.createElement("div");
+      footer.className = "modal-footer";
+      const later = document.createElement("button");
+      later.type = "button";
+      later.className = "toolbar-btn";
+      later.textContent = t(lang, "updateLater");
+      later.onclick = () => {
+        this.modal = { kind: "none" };
+        this.render();
+      };
+      const install = document.createElement("button");
+      install.type = "button";
+      install.className = "toolbar-btn primary";
+      install.textContent = t(lang, "updateInstall");
+      install.onclick = () => void this.installUpdate();
+      footer.append(later, install);
+      dialog.appendChild(footer);
+      setTimeout(() => later.focus(), 10);
+      return;
+    }
+
+    if (modal.stage === "downloading" || modal.stage === "installing") {
+      const label = document.createElement("p");
+      label.textContent =
+        modal.stage === "installing"
+          ? t(lang, "updateInstalling")
+          : t(lang, "updateDownloading");
+      const bar = document.createElement("div");
+      bar.className = "update-progress";
+      const fill = document.createElement("div");
+      fill.className = "update-progress-fill";
+      bar.appendChild(fill);
+      const percent = document.createElement("div");
+      percent.className = "update-progress-label";
+      this.updateProgressEl = fill;
+      this.updateProgressTextEl = percent;
+      dialog.append(label, bar, percent);
+      if (modal.progress) {
+        queueMicrotask(() => {
+          if (this.modal.kind === "update") {
+            this.handleUpdateProgress(modal.progress!);
+          }
+        });
+      }
+      return;
+    }
+
+    if (modal.stage === "installed") {
+      const p = document.createElement("p");
+      p.textContent = t(lang, "updateInstalled");
+      const footer = document.createElement("div");
+      footer.className = "modal-footer";
+      const later = document.createElement("button");
+      later.type = "button";
+      later.className = "toolbar-btn";
+      later.textContent = t(lang, "updateLater");
+      later.onclick = () => {
+        this.modal = { kind: "none" };
+        this.render();
+      };
+      const restart = document.createElement("button");
+      restart.type = "button";
+      restart.className = "toolbar-btn primary";
+      restart.textContent = t(lang, "updateRestart");
+      restart.onclick = () => void backend.restartApp();
+      footer.append(later, restart);
+      dialog.append(p, footer);
+    }
+  }
+
   private renderModal(lang: AppSettings["language"]): HTMLElement {
     if (this.modal.kind !== "skill-editor") {
       this.activeSkillEditor = null;
@@ -9974,7 +10237,10 @@ class BradbitApp {
         if (
           this.modal.kind === "skill-editor" ||
           this.modal.kind === "skill-import" ||
-          this.modal.kind === "skill-export"
+          this.modal.kind === "skill-export" ||
+          (this.modal.kind === "update" &&
+            (this.modal.stage === "downloading" ||
+              this.modal.stage === "installing"))
         ) {
           return;
         }
@@ -10153,6 +10419,8 @@ class BradbitApp {
       this.renderImportDocxModal(lang, dialog);
     } else if (this.modal.kind === "import-fdx") {
       this.renderImportFdxModal(lang, dialog);
+    } else if (this.modal.kind === "update") {
+      this.renderUpdateModal(lang, dialog);
     } else if (this.modal.kind === "entry-input") {
       const modalState = this.modal;
       const h3 = document.createElement("h3");

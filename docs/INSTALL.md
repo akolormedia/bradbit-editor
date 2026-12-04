@@ -97,7 +97,7 @@ History is built into the app and does not use system Git. Confirm that the fold
 - Bradbit does not require an account. Projects stay on your Mac.
 - AI provider keys are stored in the **macOS Keychain** and are sent only to the provider you configure.
 - Network access is used for AI requests and, if you choose, GitHub sync.
-- The app does not auto-update yet. Download new versions from the official releases page.
+- The app checks for updates only when you choose **Check for Updates…** from the app menu. Update packages are signed and stay on the app's own channel: stable never installs a beta, and beta never installs stable.
 
 ## Uninstall
 

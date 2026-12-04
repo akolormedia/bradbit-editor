@@ -53,6 +53,8 @@ import {
   SkillInfo,
   SkillValidation,
   TemplateInfo,
+  UpdateInfo,
+  UpdateProgress,
   WelcomeProjectRequest,
   WelcomeTemplate,
   WelcomeWorkspace,
@@ -1614,6 +1616,35 @@ export const backend = {
       root: rootPath,
       state,
     });
+  },
+
+  async checkForUpdates(): Promise<UpdateInfo> {
+    if (!isTauriEnvironment()) {
+      throw new Error("Updates are only available in the desktop app.");
+    }
+    return tauriInvoke<UpdateInfo>("check_for_updates");
+  },
+
+  async installUpdate(): Promise<void> {
+    if (!isTauriEnvironment()) {
+      throw new Error("Updates are only available in the desktop app.");
+    }
+    return tauriInvoke<void>("install_update");
+  },
+
+  async restartApp(): Promise<void> {
+    if (!isTauriEnvironment()) return;
+    return tauriInvoke<void>("restart_app");
+  },
+
+  async listenUpdateProgress(
+    handler: (progress: UpdateProgress) => void,
+  ): Promise<() => void> {
+    if (!isTauriEnvironment()) return () => {};
+    const { listen } = await import("@tauri-apps/api/event");
+    return listen<UpdateProgress>("bradbit-update-progress", (event) =>
+      handler(event.payload),
+    );
   },
 };
 

@@ -97,7 +97,7 @@ El historial está incluido en la app y no usa el Git del sistema. Comprueba que
 - Bradbit no requiere cuenta. Los proyectos se quedan en tu Mac.
 - Las claves de los proveedores de IA se guardan en el **Keychain de macOS** y solo se envían al proveedor que configures.
 - La red se usa para las peticiones de IA y, si lo eliges, para GitHub.
-- La app todavía no se actualiza automáticamente. Descarga las nuevas versiones desde la página oficial de releases.
+- La app busca actualizaciones solo cuando eliges **Buscar actualizaciones…** en el menú. Los paquetes están firmados y cada app se mantiene en su canal: la estable nunca instala una beta y la beta nunca instala la estable.
 
 ## Desinstalar
 

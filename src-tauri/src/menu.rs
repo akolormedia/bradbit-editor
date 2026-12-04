@@ -60,6 +60,7 @@ pub struct MenuContext {
 /// Labels for the native menu. Tauri does not localize custom items automatically.
 struct MenuLabels {
     about: &'static str,
+    check_updates: &'static str,
     settings: &'static str,
     services: &'static str,
     hide: &'static str,
@@ -118,6 +119,7 @@ impl MenuLabels {
                 } else {
                     "About Bradbit Editor"
                 },
+                check_updates: "Check for Updates…",
                 settings: "Settings…",
                 services: "Services",
                 hide: if beta {
@@ -180,6 +182,7 @@ impl MenuLabels {
                 } else {
                     "Acerca de Bradbit Editor"
                 },
+                check_updates: "Buscar actualizaciones…",
                 settings: "Ajustes…",
                 services: "Servicios",
                 hide: if beta {
@@ -251,6 +254,7 @@ pub fn is_known_command(id: &str) -> bool {
     matches!(
         id,
         "app.settings"
+            | "app.checkUpdates"
             | "file.openFolder"
             | "file.newProject"
             | "file.importDocx"
@@ -283,7 +287,7 @@ pub fn is_known_command(id: &str) -> bool {
 /// enabled/disabled state of the corresponding native menu item.
 pub fn command_enabled(state: &MenuUiState, id: &str) -> bool {
     match id {
-        "app.settings" | "file.openFolder" => true,
+        "app.settings" | "app.checkUpdates" | "file.openFolder" => true,
         "file.newProject" | "file.openTemplatesFolder" => true,
         "file.saveAsTemplate" | "file.importDocx" | "file.importFdx" => state.has_folder,
         "file.newFile" | "file.quickOpen" | "edit.findInProject" | "view.toggleSidebar" => {
@@ -358,6 +362,11 @@ pub fn build_menu<R: Runtime>(
                 }),
             )
             .separator()
+            .item(
+                &MenuItemBuilder::new(labels.check_updates)
+                    .id("app.checkUpdates")
+                    .build(app)?,
+            )
             .item(
                 &MenuItemBuilder::new(labels.settings)
                     .id("app.settings")
@@ -689,6 +698,7 @@ mod tests {
 
     #[test]
     fn known_commands_exclude_predefined_items() {
+        assert!(is_known_command("app.checkUpdates"));
         assert!(is_known_command("file.save"));
         assert!(is_known_command("file.exportPdf"));
         assert!(is_known_command("file.exportDocx"));
@@ -715,6 +725,8 @@ mod tests {
         let es = MenuLabels::for_language("es");
         let en = MenuLabels::for_language("en");
 
+        assert_eq!(es.check_updates, "Buscar actualizaciones…");
+        assert_eq!(en.check_updates, "Check for Updates…");
         assert_eq!(es.file, "Archivo");
         assert_eq!(es.edit, "Edición");
         assert_eq!(es.view, "Visualización");
