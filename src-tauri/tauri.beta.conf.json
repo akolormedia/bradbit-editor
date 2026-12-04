@@ -1,6 +1,6 @@
 {
   "productName": "Bradbit Editor Beta",
-  "version": "0.1.0-alpha.5",
+  "version": "0.1.0-beta.1",
   "identifier": "com.bradbit.editor.beta",
   "app": {
     "windows": [

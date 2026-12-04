@@ -14,28 +14,30 @@ Bradbit Editor es una aplicación de escritorio para macOS, distribuida como bui
 
 ## 1. Descargar
 
-1. Abre la página oficial de releases: <https://github.com/akolormedia/bradbit-editor/releases/latest>.
-2. Descarga el último archivo terminado en **`_universal.dmg`**, por ejemplo:
-   `Bradbit Editor_0.1.0-alpha.5_universal.dmg`.
+1. Abre la página oficial de releases: <https://github.com/akolormedia/bradbit-editor/releases>.
+2. Durante la beta de `0.1.0`, elige la **Pre-release** más reciente y descarga el archivo terminado en **`_universal.dmg`**, por ejemplo:
+   `Bradbit Editor Beta_0.1.0-beta.1_universal.dmg`.
 3. Descarga solo desde la página oficial de releases. No uses copias de terceros.
 
-> **Software alpha/beta:** mantén copias de seguridad de tus proyectos. La app incluye historial de versiones, pero todavía es software temprano.
+> **App beta:** el DMG instala **Bradbit Editor Beta** junto a cualquier copia estable. Usa ajustes, Keychain y runtime propios, así que vuelve a conectar tu proveedor de IA en la beta. Estable y beta pueden abrir los mismos proyectos, pero no edites un proyecto en ambas apps a la vez.
+
+> **Software beta:** mantén copias de seguridad de tus proyectos. La app incluye historial de versiones, pero todavía es software temprano.
 
 ## 2. Instalar
 
 1. Haz doble clic en el `.dmg` para abrirlo.
-2. Arrastra **Bradbit Editor** a la carpeta **Aplicaciones**.
+2. Arrastra **Bradbit Editor** (o **Bradbit Editor Beta** durante la beta) a la carpeta **Aplicaciones**.
 3. Expulsa la imagen de disco.
-4. Abre **Bradbit Editor** desde Aplicaciones (o Spotlight).
+4. Abre la app desde Aplicaciones (o Spotlight).
 
 ## 3. Primer arranque: «Abrir de todos modos»
 
-Como la app aún no está notarizada, macOS bloquea el primer arranque con un mensaje parecido a *«Apple no ha podido verificar que Bradbit Editor no contiene software malicioso»*. Es lo esperado.
+Como la app aún no está notarizada, macOS bloquea el primer arranque con un mensaje parecido a *«Apple no ha podido verificar que Bradbit Editor Beta no contiene software malicioso»*. Es lo esperado.
 
 1. Intenta abrir la app una vez y cierra el aviso.
 2. Abre **Ajustes del Sistema → Privacidad y seguridad**.
 3. Baja hasta la sección **Seguridad**.
-4. Pulsa **Abrir de todos modos** junto al mensaje de Bradbit Editor.
+4. Pulsa **Abrir de todos modos** junto al mensaje de Bradbit Editor (o Bradbit Editor Beta).
 5. Escribe la contraseña del Mac si te la pide y pulsa **Abrir**.
 
 Los siguientes arranques funcionarán con normalidad.
@@ -63,7 +65,7 @@ Normalmente significa que la descarga está incompleta o que es un alpha antiguo
 2. Vuelve a descargar el último `_universal.dmg` desde la página oficial.
 3. Arrástralo a Aplicaciones y repite el paso **Abrir de todos modos**.
 
-No uses un DMG alpha antiguo. Si el mensaje continúa con la última versión, abre un issue e incluye tu versión de macOS y la versión de la app.
+No uses un DMG alpha antiguo. Si el mensaje continúa con la última versión, abre un issue e incluye tu versión de macOS y la versión de la app. Si instalaste la beta, usa **Bradbit Editor Beta** en los pasos anteriores.
 
 ### La app se abre pero no aparece ninguna ventana
 
@@ -73,7 +75,7 @@ No uses un DMG alpha antiguo. Si el mensaje continúa con la última versión, a
 
 ### «The Bradbit agent runtime was not found» / «No se encontró el runtime de Bradbit»
 
-El runtime `bradbit` está dentro del bundle de la app. Reinstala desde el DMG y no muevas el ejecutable fuera de `Bradbit Editor.app`. Si compilas desde el código, ejecuta `npm run fetch:bradbit`.
+El runtime `bradbit` está dentro del bundle de la app. Reinstala desde el DMG y no muevas el ejecutable fuera de `Bradbit Editor.app` (o `Bradbit Editor Beta.app`). Si compilas desde el código, ejecuta `npm run fetch:bradbit`.
 
 ### La conexión con el modelo falla
 
@@ -103,8 +105,8 @@ El historial está incluido en la app y no usa el Git del sistema. Comprueba que
 
 1. Cierra Bradbit Editor.
 2. Arrastra **Bradbit Editor** de Aplicaciones a la Papelera.
-3. Opcional: borra los ajustes y las plantillas de `~/Library/Application Support/Bradbit`.
-4. Opcional: borra las claves guardadas desde **Acceso a Llaveros** (busca `bradbit`).
+3. Opcional: borra los ajustes y las plantillas de `~/Library/Application Support/Bradbit` (usa `Bradbit Beta` para la beta).
+4. Opcional: borra las claves guardadas desde **Acceso a Llaveros** (busca `bradbit`; la beta usa `bradbit.beta`).
 
 ## Ayuda
 

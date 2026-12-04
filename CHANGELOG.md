@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0-beta.1] - 2026-12-04
+
+First public beta. It ships as a separate **Bradbit Editor Beta** app with its own data folder, Keychain namespace and bundled runtime, so it can be installed alongside the stable app. The beta covers the complete writing workflow since `0.1.0-alpha.5`: bundled libgit2 without system Git, the Versions workspace, guided Git, narrative context, imports/exports and the three writing kits.
+
+> Beta testers must connect their AI providers again in the beta; API keys are isolated in the `bradbit.beta` Keychain namespace.
+
 ### Changed
 - **Git no longer requires a system installation.** The Git module now uses the bundled **libgit2** engine (`git2`) for status, diffs, history, commits, restore/discard, branches, remotes, fetch, push and fast-forward pull. A clean Mac without Git or Command Line Tools can use Versions and GitHub sync.
 - **HTTPS on macOS** uses the system SecureTransport backend; tokens travel through an in-memory credential callback, never argv, `.git/config` or logs.

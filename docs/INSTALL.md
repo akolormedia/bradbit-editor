@@ -14,28 +14,30 @@ Bradbit Editor is a desktop app for macOS, distributed as a **universal** build 
 
 ## 1. Download
 
-1. Open the official releases page: <https://github.com/akolormedia/bradbit-editor/releases/latest>.
-2. Download the latest file ending in **`_universal.dmg`**, for example:
-   `Bradbit Editor_0.1.0-alpha.5_universal.dmg`.
+1. Open the official releases page: <https://github.com/akolormedia/bradbit-editor/releases>.
+2. During the `0.1.0` beta, choose the newest **Pre-release** and download the file ending in **`_universal.dmg`**, for example:
+   `Bradbit Editor Beta_0.1.0-beta.1_universal.dmg`.
 3. Download only from the official releases page. Do not use third-party mirrors.
 
-> **Alpha/beta software:** keep backups of your projects. The app includes version history, but it is still early software.
+> **Beta app:** the DMG installs **Bradbit Editor Beta** next to any stable copy. It uses its own settings, Keychain and runtime, so connect your AI provider again in the beta. Stable and beta can open the same projects, but do not edit one project in both apps at the same time.
+
+> **Beta software:** keep backups of your projects. The app includes version history, but it is still early software.
 
 ## 2. Install
 
 1. Double-click the `.dmg` to open it.
-2. Drag **Bradbit Editor** into the **Applications** folder.
+2. Drag **Bradbit Editor** (or **Bradbit Editor Beta** during the beta) into the **Applications** folder.
 3. Eject the disk image.
-4. Open **Bradbit Editor** from Applications (or Spotlight).
+4. Open the app from Applications (or Spotlight).
 
 ## 3. First launch: “Open Anyway”
 
-Because the app is not notarized yet, macOS blocks the first launch with a message such as *“Apple could not verify that Bradbit Editor is free of malware.”* This is expected.
+Because the app is not notarized yet, macOS blocks the first launch with a message such as *“Apple could not verify that Bradbit Editor Beta is free of malware.”* This is expected.
 
 1. Try to open the app once and close the warning.
 2. Open **System Settings → Privacy & Security**.
 3. Scroll down to the **Security** section.
-4. Click **Open Anyway** next to the Bradbit Editor message.
+4. Click **Open Anyway** next to the Bradbit Editor (or Bradbit Editor Beta) message.
 5. Enter your Mac password if asked, then click **Open**.
 
 Later launches open normally.
@@ -63,7 +65,7 @@ This usually means the downloaded bundle is incomplete or an old alpha has an in
 2. Download the latest `_universal.dmg` again from the official releases page.
 3. Drag it to Applications and repeat the **Open Anyway** step.
 
-Do not use an old alpha DMG. If the message persists with the latest release, open an issue and include your macOS version and the app version.
+Do not use an old alpha DMG. If the message persists with the latest release, open an issue and include your macOS version and the app version. If you installed the beta, substitute **Bradbit Editor Beta** in the steps above.
 
 ### The app opens but no window appears
 
@@ -73,7 +75,7 @@ Do not use an old alpha DMG. If the message persists with the latest release, op
 
 ### “The Bradbit agent runtime was not found”
 
-The `bradbit` runtime is inside the app bundle. Reinstall the app from the DMG and do not move the executable out of `Bradbit Editor.app`. If you use a source build, run `npm run fetch:bradbit`.
+The `bradbit` runtime is inside the app bundle. Reinstall the app from the DMG and do not move the executable out of `Bradbit Editor.app` (or `Bradbit Editor Beta.app`). If you use a source build, run `npm run fetch:bradbit`.
 
 ### The model connection fails
 
@@ -103,8 +105,8 @@ History is built into the app and does not use system Git. Confirm that the fold
 
 1. Quit Bradbit Editor.
 2. Drag **Bradbit Editor** from Applications to the Trash.
-3. Optional: remove settings and templates from `~/Library/Application Support/Bradbit`.
-4. Optional: remove stored API keys from **Keychain Access** (search for `bradbit`).
+3. Optional: remove settings and templates from `~/Library/Application Support/Bradbit` (use `Bradbit Beta` for the beta).
+4. Optional: remove stored API keys from **Keychain Access** (search for `bradbit`; the beta uses `bradbit.beta`).
 
 ## Help
 

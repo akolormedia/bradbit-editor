@@ -22,7 +22,7 @@
 
 Bradbit Editor is a macOS app for writing **Markdown**, **MDX**, **Fountain** and **plain text**. It keeps your folder as the source of truth, saves versions without Git, and puts an optional AI writing room beside the page.
 
-> **Alpha `0.1.0-alpha.5`** · macOS 13+ · Apple Silicon and Intel · ad-hoc signed, not notarized. See the [installation guide](docs/INSTALL.md) and [`CHANGELOG.md`](CHANGELOG.md).
+> **Beta `0.1.0-beta.1`** · macOS 13+ · Apple Silicon and Intel · ad-hoc signed, not notarized. See the [installation guide](docs/INSTALL.md) and [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Why Bradbit
 
@@ -36,8 +36,8 @@ Bradbit Editor is a macOS app for writing **Markdown**, **MDX**, **Fountain** an
 
 **Requirements:** macOS 13 Ventura or later, Apple Silicon or Intel, about 1 GB free.
 
-1. Download the latest `Bradbit Editor_<version>_universal.dmg` from the [releases page](https://github.com/akolormedia/bradbit-editor/releases/latest).
-2. Drag **Bradbit Editor** into **Applications**.
+1. Download the newest `Bradbit Editor Beta_<version>_universal.dmg` from the [releases page](https://github.com/akolormedia/bradbit-editor/releases) (choose the newest **Pre-release** during the beta).
+2. Drag **Bradbit Editor Beta** into **Applications**.
 3. On first launch, macOS blocks the app because it is ad-hoc signed but not notarized. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
 
 No Git, Node, Rust, Xcode, Command Line Tools or OpenCode installation is required. History, versions and GitHub sync use the bundled libgit2 engine; the agent runtime is bundled as a sidecar.
@@ -151,8 +151,9 @@ npm run tauri:beta:debug  # debug .app for side-by-side checks
 The beta uses `Bradbit Editor Beta`, `com.bradbit.editor.beta`, its own icon,
 `Bradbit Beta` app data and a `bradbit.beta` Keychain namespace. The build sets
 `BRADBIT_CHANNEL=beta`, so the bundled runtime also keeps its state under the
-beta data folder. Stable and beta can open the same projects, but should not
-edit the same project at the same time.
+beta data folder and API keys live in a separate Keychain namespace. Stable and
+beta can open the same projects, but should not edit the same project at the
+same time.
 
 ## Contributing
 
