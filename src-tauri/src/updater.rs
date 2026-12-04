@@ -127,10 +127,7 @@ pub async fn check_for_updates(
 }
 
 #[tauri::command]
-pub async fn install_update(
-    app: AppHandle,
-    state: State<'_, UpdaterState>,
-) -> Result<(), String> {
+pub async fn install_update(app: AppHandle, state: State<'_, UpdaterState>) -> Result<(), String> {
     let update = {
         let mut pending = state
             .pending
@@ -191,10 +188,7 @@ mod tests {
 
     #[test]
     fn channel_comes_from_the_bundle_identifier() {
-        assert_eq!(
-            channel_from_bundle_id("com.bradbit.editor"),
-            Some("stable")
-        );
+        assert_eq!(channel_from_bundle_id("com.bradbit.editor"), Some("stable"));
         assert_eq!(
             channel_from_bundle_id("com.bradbit.editor.beta"),
             Some("beta")
