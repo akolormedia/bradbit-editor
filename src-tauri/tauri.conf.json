@@ -41,5 +41,10 @@
       "signingIdentity": "-",
       "hardenedRuntime": false
     }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEFDOEZBQjg3ODdCNUZBOEIKUldTTCtyV0hoNnVQckdDRS9QWXc4T3VOSmI1b05YMXYvSUlKaGJab0VsbDVZa3pMYVp0UWp2Tm0K"
+    }
   }
 }

@@ -1,8 +1,8 @@
-# Updater channel contract
+# Updater channels
 
 [Back to README](../README.md)
 
-This document defines the update contract shared by the stable and beta apps. It is implemented in `src/updater/contract.ts` and covered by `src/updater/contract.test.ts`. The Tauri updater itself is integrated in `T-3.5.8`; until then, nothing in the app downloads or installs updates automatically.
+Bradbit uses the Tauri updater with one manifest per channel. The Rust integration lives in `src-tauri/src/updater.rs`; the shared TypeScript contract lives in `src/updater/contract.ts`.
 
 ## Why channels are separate
 
@@ -13,67 +13,91 @@ Stable and beta are separate applications with separate identities:
 | App | `Bradbit Editor` | `Bradbit Editor Beta` |
 | Bundle ID | `com.bradbit.editor` | `com.bradbit.editor.beta` |
 | Channel | `stable` | `beta` |
-| Manifest | `<base>/stable/latest.json` | `<base>/beta/latest.json` |
+| Manifest | `updates/stable/latest.json` | `updates/beta/latest.json` |
 | GitHub release | Latest | Pre-release |
 
-The channel is derived from the **bundle identifier**, never from a settings toggle or a URL parameter. A stable install has no code path that can read, offer or install a beta update; the reverse is also true.
+The channel is derived from the **bundle identifier**, never from a settings toggle or a URL parameter. A stable install has no code path that can read, offer or install a beta update; the reverse is also true. Alpha builds use the stable identity and therefore consult the stable manifest.
 
 ## Endpoint
 
-The updater base URL is injected by the integration and must use HTTPS:
+The manifests are served from the `updates` branch of the repository, which the release workflow updates after publishing a release:
 
-```ts
-endpointForChannel("https://updates.example.com", "stable")
-// https://updates.example.com/stable/latest.json
+```text
+https://raw.githubusercontent.com/akolormedia/bradbit-editor/updates/stable/latest.json
+https://raw.githubusercontent.com/akolormedia/bradbit-editor/updates/beta/latest.json
 ```
+
+The base URL can be overridden at build time with `BRADBIT_UPDATER_BASE_URL` for testing. Production URLs must use HTTPS.
 
 Each channel publishes its own manifest and artifacts. A single shared manifest with a `channel` filter is not enough because a bug in the filter would expose the wrong channel.
 
 ## Manifest
 
-The formal schema lives in [`updater-manifest.schema.json`](updater-manifest.schema.json). Stable example:
+The formal schema lives in [`updater-manifest.schema.json`](updater-manifest.schema.json). Beta example:
 
 ```json
 {
-  "channel": "stable",
-  "version": "0.1.1",
-  "notes": "Fixes and small improvements.",
-  "pub_date": "2026-12-04T12:00:00Z",
+  "channel": "beta",
+  "version": "0.2.0-beta.1",
+  "notes": "Fixes and polish.",
+  "pub_date": "2026-12-05T12:00:00Z",
   "platforms": {
     "darwin-aarch64": {
       "signature": "<tauri-signature>",
-      "url": "https://updates.example.com/stable/Bradbit-Editor-0.1.1-aarch64.app.tar.gz"
+      "url": "https://github.com/akolormedia/bradbit-editor/releases/download/v0.2.0-beta.1/Bradbit.Editor.Beta_0.2.0-beta.1_universal.app.tar.gz"
     },
     "darwin-x86_64": {
       "signature": "<tauri-signature>",
-      "url": "https://updates.example.com/stable/Bradbit-Editor-0.1.1-x64.app.tar.gz"
+      "url": "https://github.com/akolormedia/bradbit-editor/releases/download/v0.2.0-beta.1/Bradbit.Editor.Beta_0.2.0-beta.1_universal.app.tar.gz"
     }
   }
 }
 ```
 
-Beta uses `"channel": "beta"`, a beta version such as `0.1.1-beta.2`, and the `/beta/` endpoint.
+The app is universal, so both platform keys point to the same signed archive. Stable uses `"channel": "stable"`, a version such as `0.2.0`, and the `Bradbit.Editor_...` asset.
 
 `version` is strict SemVer without a leading `v`. Build metadata is accepted and ignored when comparing versions. Numeric prerelease identifiers cannot have leading zeros (`alpha.01` is invalid).
 
 ## Decision rules
 
-Before offering an update, the integration calls `decideUpdate` with the current version, the channel derived from the bundle ID, the channel of the endpoint in use, and the parsed manifest:
+When the user chooses **Check for Updates…**, the Rust backend:
 
-1. The endpoint channel must match the manifest channel (`endpoint-mismatch`).
-2. The manifest channel must match the app channel (`channel-mismatch`).
-3. The manifest version must be newer than the installed version (`not-newer`).
-4. The manifest must contain the current platform key (`platform-missing`).
+1. Reads the bundle identifier and resolves `stable` or `beta`; an unknown identifier fails closed.
+2. Builds the channel manifest URL and asks the Tauri updater to check it.
+3. Rejects the manifest if its `channel` field does not match the app channel.
+4. Only returns an update if the Tauri updater accepted the SemVer ordering and the platform entry.
+5. Hands the update to the user; the signed artifact is downloaded and installed only after confirmation.
 
-Only then may the signed artifact be handed to the Tauri updater. A stable version (`0.1.0`) compares as newer than its prerelease (`0.1.0-beta.1`), so the version check alone would allow it; the channel guard is what stops the beta app from consuming the stable manifest.
+The TypeScript `decideUpdate` helper mirrors the same precedence for tests and future clients: endpoint mismatch, channel mismatch, not-newer, platform-missing. A stable version (`0.2.0`) compares as newer than its prerelease (`0.2.0-beta.1`), but the beta app refuses it because the manifest channel is `stable`.
 
-## Integration checklist for T-3.5.8
+## Signing
 
-- [ ] Read the bundle identifier with `getIdentifier()` and resolve the channel with `channelFromBundleId`; fail closed on an unknown ID.
-- [ ] Build the manifest URL with `endpointForChannel` from an HTTPS base configured at build time.
-- [ ] Fetch `latest.json` with a short timeout and a size limit.
-- [ ] Validate it with `parseUpdateManifest` before comparing versions.
-- [ ] Pass the decision through `decideUpdate`; do not bypass it for "manual" update checks.
-- [ ] Verify the Tauri artifact signature before installation.
-- [ ] Keep `window.__TAURI_INTERNALS__` and the raw manifest out of the trust decision: the channel comes from the app identity, not from the response.
-- [ ] Add an end-to-end test that a stable app rejects a beta manifest and a beta app rejects a stable deploy.
+Update artifacts are signed with the Tauri minisign key. The public key is committed in `src-tauri/tauri.conf.json` under `plugins.updater.pubkey`. The private key and password are stored in:
+
+- GitHub Actions secrets: `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+- The maintainer's macOS Keychain: service `bradbit.updater`, accounts `private-key`, `password` and `public-key`.
+
+Losing the private key means already-installed apps cannot verify future updates. Keep the Keychain item backed up.
+
+## Release artifacts
+
+The release workflow builds with `src-tauri/tauri.updater.conf.json`, which enables `createUpdaterArtifacts`. Each release publishes:
+
+- the universal DMG;
+- `Bradbit.Editor[.Beta]_<version>_universal.app.tar.gz`;
+- the matching `.sig`;
+- `SHA256SUMS.txt` covering the DMG and archive;
+- `latest.json` for the release.
+
+After publishing, the workflow copies `latest.json` to `updates/<channel>/latest.json`. Stable releases also become GitHub Latest; beta releases stay Pre-releases.
+
+## Integration checklist
+
+- [x] Resolve the channel from the bundle identifier and fail closed on an unknown ID.
+- [x] Build the manifest URL from the channel-specific base.
+- [x] Validate the manifest `channel` before installing.
+- [x] Use the Tauri updater for SemVer comparison, signature verification and install.
+- [x] Show version, notes and download progress in the app.
+- [x] Keep the trust decision out of the webview: the channel comes from the app identity, not from the response.
+- [x] Publish signed artifacts and channel manifests from the release workflow.
+- [ ] Complete an end-to-end update from a published beta to the next beta or stable, including a project-integrity check and rollback.

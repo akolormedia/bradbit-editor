@@ -107,11 +107,16 @@ jobs:
         if: steps.meta.outputs.channel == 'beta'
         env:
           BRADBIT_CHANNEL: beta
-        run: npm run tauri build -- --target universal-apple-darwin --config src-tauri/tauri.beta.conf.json
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: npm run tauri build -- --target universal-apple-darwin --config src-tauri/tauri.beta.conf.json --config src-tauri/tauri.updater.conf.json
 
       - name: Build the universal stable/alpha app
         if: steps.meta.outputs.channel != 'beta'
-        run: npm run tauri build -- --target universal-apple-darwin --config src-tauri/tauri.sidecar.conf.json
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: npm run tauri build -- --target universal-apple-darwin --config src-tauri/tauri.sidecar.conf.json --config src-tauri/tauri.updater.conf.json
 
       - name: Verify the app identity, architecture and signature
         shell: bash
@@ -127,10 +132,13 @@ jobs:
             BUNDLE_ID="com.bradbit.editor"
           fi
           APP="src-tauri/target/universal-apple-darwin/release/bundle/macos/$APP_NAME.app"
+          ARCHIVE="$APP.tar.gz"
           MAIN="$APP/Contents/MacOS/bradbit-editor"
           SIDECAR="$APP/Contents/MacOS/bradbit"
           test -x "$MAIN"
           test -x "$SIDECAR"
+          test -f "$ARCHIVE"
+          test -s "$ARCHIVE.sig"
           test "$(plutil -extract CFBundleIdentifier raw "$APP/Contents/Info.plist")" = "$BUNDLE_ID"
           test "$(plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info.plist")" = "$VERSION"
           lipo -archs "$MAIN" | tee /dev/stderr | grep -q "x86_64"
@@ -178,15 +186,54 @@ jobs:
           } > release-notes.md
           cat release-notes.md
 
-      - name: Collect DMG and checksums
+      - name: Collect DMG, updater artifacts and checksums
         shell: bash
         run: |
           set -euo pipefail
+          VERSION="${{ steps.meta.outputs.version }}"
+          CHANNEL="${{ steps.meta.outputs.channel }}"
+          if [ "$CHANNEL" = "beta" ]; then
+            APP_NAME="Bradbit Editor Beta"
+          else
+            APP_NAME="Bradbit Editor"
+          fi
+          ARTIFACT="$(node scripts/release-assets.mjs --update-artifact "$APP_NAME" "$VERSION")"
+          BUNDLE="src-tauri/target/universal-apple-darwin/release/bundle"
           mkdir -p dist/release
-          cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg dist/release/
+          for dmg in "$BUNDLE/dmg/"*.dmg; do
+            cp "$dmg" "dist/release/$(node scripts/release-assets.mjs "$dmg")"
+          done
+          ARCHIVE="$BUNDLE/macos/$APP_NAME.app.tar.gz"
+          test -f "$ARCHIVE"
+          test -s "$ARCHIVE.sig"
+          DEST="dist/release/$ARTIFACT"
+          cp "$ARCHIVE" "$DEST"
+          cp "$ARCHIVE.sig" "$DEST.sig"
           cd dist/release
-          shasum -a 256 *.dmg | tee SHA256SUMS.txt
+          shasum -a 256 *.dmg *.app.tar.gz | tee SHA256SUMS.txt
           ls -lh
+
+      - name: Build updater manifest
+        if: steps.meta.outputs.publish == 'true' && steps.meta.outputs.channel != 'alpha'
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.meta.outputs.version }}"
+          CHANNEL="${{ steps.meta.outputs.channel }}"
+          if [ "$CHANNEL" = "beta" ]; then
+            APP_NAME="Bradbit Editor Beta"
+          else
+            APP_NAME="Bradbit Editor"
+          fi
+          ARTIFACT="$(node scripts/release-assets.mjs --update-artifact "$APP_NAME" "$VERSION")"
+          node scripts/update-manifest.mjs \
+            --channel "$CHANNEL" \
+            --version "$VERSION" \
+            --notes-file release-notes.md \
+            --signature-file "dist/release/${ARTIFACT}.sig" \
+            --artifact-name "$ARTIFACT" \
+            --output dist/release/latest.json
+          cat dist/release/latest.json
 
       - name: Upload release artifacts
         uses: actions/upload-artifact@v4
@@ -207,3 +254,25 @@ jobs:
           prerelease: ${{ steps.meta.outputs.channel != 'stable' }}
           make_latest: ${{ steps.meta.outputs.channel == 'stable' }}
           fail_on_unmatched_files: true
+
+      - name: Publish the channel manifest
+        if: steps.meta.outputs.publish == 'true' && steps.meta.outputs.channel != 'alpha'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin updates
+          WORKTREE="$RUNNER_TEMP/bradbit-updates"
+          rm -rf "$WORKTREE"
+          git worktree add --detach "$WORKTREE" FETCH_HEAD
+          mkdir -p "$WORKTREE/${{ steps.meta.outputs.channel }}"
+          cp dist/release/latest.json "$WORKTREE/${{ steps.meta.outputs.channel }}/latest.json"
+          cd "$WORKTREE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          if git diff --cached --quiet; then
+            echo "The ${{ steps.meta.outputs.channel }} manifest is unchanged."
+          else
+            git commit -m "release: update ${{ steps.meta.outputs.channel }} manifest for ${{ steps.meta.outputs.version }}"
+            git push origin HEAD:updates
+          fi
