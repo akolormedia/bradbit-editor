@@ -28,6 +28,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
 const CONFIG_NAMES = new Set([
   ".opencode",
   ".bradbit",
+  ".lukuma",
   ".narra",
   ".gitignore",
   "AGENTS.md",

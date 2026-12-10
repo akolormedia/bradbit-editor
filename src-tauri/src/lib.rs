@@ -16,6 +16,7 @@ pub mod kit;
 pub mod language;
 pub mod line_diff;
 pub mod menu;
+pub mod migration;
 pub mod opencode;
 pub mod pty;
 pub mod search;
@@ -42,6 +43,28 @@ use tauri_plugin_opener::OpenerExt;
 #[tauri::command]
 fn load_settings() -> Result<AppSettings, String> {
     settings::load_settings()
+}
+
+#[tauri::command]
+fn migration_status() -> Result<migration::MigrationStatus, String> {
+    migration::data_migration_status(app_channel::channel())
+}
+
+#[tauri::command]
+fn migrate_legacy_data() -> Result<migration::MigrationReport, String> {
+    if !migration::migration_enabled() {
+        return Err("Data migration is only available in the Lukuma app.".to_string());
+    }
+    migration::migrate_data(app_channel::channel())
+}
+
+#[tauri::command]
+fn migrate_legacy_keychain() -> Result<migration::KeychainMigrationReport, String> {
+    if !migration::migration_enabled() {
+        return Err("Keychain migration is only available in the Lukuma app.".to_string());
+    }
+    let settings = settings::load_settings()?;
+    migration::migrate_keychain(app_channel::channel(), &settings)
 }
 
 #[tauri::command]
@@ -1127,6 +1150,9 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             load_settings,
+            migration_status,
+            migrate_legacy_data,
+            migrate_legacy_keychain,
             save_settings,
             list_recent_projects,
             remove_recent_project,

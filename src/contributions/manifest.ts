@@ -54,7 +54,8 @@ function parseSymbolSource(value: unknown): SymbolSourceContribution | null {
 }
 
 /**
- * Parses the optional `bradbit-kit.json` / extension manifest. Invalid
+ * Parses the optional `lukuma-kit.json` / `bradbit-kit.json` extension
+ * manifest. Invalid
  * contributions are ignored instead of breaking the editor or the project.
  */
 export function parseContributionManifest(

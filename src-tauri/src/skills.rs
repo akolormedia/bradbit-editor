@@ -190,6 +190,7 @@ fn project_sources(project: &Path) -> Vec<SourceSpec> {
         SourceSpec::new("agents", "project", project.join(".agents/skills")),
         SourceSpec::new("opencode", "project", project.join(".opencode/skills")),
         SourceSpec::new("kit", "project", project.join(".bradbit/skills")),
+        SourceSpec::new("kit", "project", project.join(".lukuma/skills")),
     ]
 }
 
@@ -962,6 +963,34 @@ mod tests {
         assert_eq!(sources[0].scope, "project");
         assert_eq!(sources[0].root, project.join("extra-skills"));
         assert!(warnings.iter().any(|warning| warning.contains("Remote")));
+    }
+
+    #[test]
+    fn lukuma_skills_override_bradbit_skills() {
+        let dir = tempdir().unwrap();
+        let project = dir.path().join("project");
+        for (base, description) in [(".bradbit", "Legacy Bradbit"), (".lukuma", "Lukuma")] {
+            let root = project.join(base).join("skills/review");
+            fs::create_dir_all(&root).unwrap();
+            fs::write(
+                root.join("SKILL.md"),
+                format!("---\nname: Review\ndescription: {description}\n---\n\nBody\n"),
+            )
+            .unwrap();
+        }
+
+        let catalog = discover(Some(project.to_str().unwrap())).unwrap();
+        let review = catalog
+            .skills
+            .iter()
+            .find(|skill| skill.id == "review" && skill.effective)
+            .expect("effective review skill");
+        assert_eq!(review.description, "Lukuma");
+        assert!(review.path.contains(".lukuma/skills/review"));
+        assert!(catalog
+            .skills
+            .iter()
+            .any(|skill| skill.path.contains(".bradbit/skills/review") && !skill.effective));
     }
 
     #[test]

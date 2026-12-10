@@ -20,8 +20,11 @@ import {
   GitHubPullRequest,
   GitHubRepository,
   GitHubUser,
+  KeychainMigrationReport,
   KitCatalog,
   LineDiffHunk,
+  MigrationReport,
+  MigrationStatus,
   MenuCommand,
   MenuUiState,
   OpenCodeChatMessage,
@@ -1618,6 +1621,32 @@ export const backend = {
     });
   },
 
+  async migrationStatus(): Promise<MigrationStatus> {
+    if (!isTauriEnvironment()) {
+      return {
+        legacyAvailable: false,
+        targetAvailable: false,
+        migrated: false,
+        markerPath: "",
+      };
+    }
+    return tauriInvoke<MigrationStatus>("migration_status");
+  },
+
+  async migrateLegacyData(): Promise<MigrationReport> {
+    if (!isTauriEnvironment()) {
+      throw new Error("Migration is only available in the desktop app.");
+    }
+    return tauriInvoke<MigrationReport>("migrate_legacy_data");
+  },
+
+  async migrateLegacyKeychain(): Promise<KeychainMigrationReport> {
+    if (!isTauriEnvironment()) {
+      throw new Error("Migration is only available in the desktop app.");
+    }
+    return tauriInvoke<KeychainMigrationReport>("migrate_legacy_keychain");
+  },
+
   async checkForUpdates(): Promise<UpdateInfo> {
     if (!isTauriEnvironment()) {
       throw new Error("Updates are only available in the desktop app.");
@@ -1652,6 +1681,7 @@ function isConfigSearchPath(path: string): boolean {
   return (
     path.startsWith(".opencode/") ||
     path.startsWith(".bradbit/") ||
+    path.startsWith(".lukuma/") ||
     path.startsWith(".narra/") ||
     path === "AGENTS.md" ||
     path === "CLAUDE.md" ||

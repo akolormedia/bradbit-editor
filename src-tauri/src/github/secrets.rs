@@ -78,6 +78,19 @@ impl OsKeychain {
             .unwrap_or_else(|| crate::app_channel::keychain_service().to_string());
         Self { service }
     }
+
+    /// Target an explicit service. Used by the one-time rename migration to
+    /// read the legacy namespace and write the Lukuma namespace without
+    /// changing the active app identity.
+    pub fn with_service(service: impl Into<String>) -> Self {
+        Self {
+            service: service.into(),
+        }
+    }
+
+    pub fn service(&self) -> &str {
+        &self.service
+    }
 }
 
 impl fmt::Debug for OsKeychain {

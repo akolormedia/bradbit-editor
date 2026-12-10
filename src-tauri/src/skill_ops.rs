@@ -1,7 +1,8 @@
 //! Create, edit, duplicate and delete app-managed skills.
 //!
 //! Only two folders are writable: the global Bradbit library
-//! (`config_dir()/skills`) and the current project's `.bradbit/skills`.
+//! (`config_dir()/skills`) and the current project's `.lukuma/skills` or
+//! legacy `.bradbit/skills`.
 //! Compatibility sources (`~/.claude/skills`, `.opencode/skills`, ...) are
 //! inspected and duplicated, never edited in place.
 
@@ -244,7 +245,12 @@ pub(crate) fn owned_root(project_root: Option<&str>, scope: &str) -> Result<Path
         "project" => {
             let project = project_root
                 .ok_or_else(|| "Open a folder before managing project skills".to_string())?;
-            Path::new(project).join(".bradbit/skills")
+            let project = Path::new(project);
+            if project.join(".lukuma/skills").is_dir() {
+                project.join(".lukuma/skills")
+            } else {
+                project.join(".bradbit/skills")
+            }
         }
         other => return Err(format!("Unknown skill scope '{other}'")),
     };
