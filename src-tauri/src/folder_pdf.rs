@@ -261,7 +261,7 @@ fn export_markdown(
         title.trim().to_string()
     };
     let author = if author.trim().is_empty() {
-        "Bradbit Writer"
+        "Lukuma Writer"
     } else {
         author.trim()
     };

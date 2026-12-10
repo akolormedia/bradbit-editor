@@ -115,24 +115,24 @@ impl MenuLabels {
         if language == "en" {
             Self {
                 about: if beta {
-                    "About Bradbit Editor Beta"
+                    "About Lukuma Text Editor Beta"
                 } else {
-                    "About Bradbit Editor"
+                    "About Lukuma Text Editor"
                 },
                 check_updates: "Check for Updates…",
                 settings: "Settings…",
                 services: "Services",
                 hide: if beta {
-                    "Hide Bradbit Editor Beta"
+                    "Hide Lukuma Text Editor Beta"
                 } else {
-                    "Hide Bradbit Editor"
+                    "Hide Lukuma Text Editor"
                 },
                 hide_others: "Hide Others",
                 show_all: "Show All",
                 quit: if beta {
-                    "Quit Bradbit Editor Beta"
+                    "Quit Lukuma Text Editor Beta"
                 } else {
-                    "Quit Bradbit Editor"
+                    "Quit Lukuma Text Editor"
                 },
                 file: "File",
                 open_folder: "Open Folder…",
@@ -178,24 +178,24 @@ impl MenuLabels {
         } else {
             Self {
                 about: if beta {
-                    "Acerca de Bradbit Editor Beta"
+                    "Acerca de Lukuma Text Editor Beta"
                 } else {
-                    "Acerca de Bradbit Editor"
+                    "Acerca de Lukuma Text Editor"
                 },
                 check_updates: "Buscar actualizaciones…",
                 settings: "Ajustes…",
                 services: "Servicios",
                 hide: if beta {
-                    "Ocultar Bradbit Editor Beta"
+                    "Ocultar Lukuma Text Editor Beta"
                 } else {
-                    "Ocultar Bradbit Editor"
+                    "Ocultar Lukuma Text Editor"
                 },
                 hide_others: "Ocultar otros",
                 show_all: "Mostrar todo",
                 quit: if beta {
-                    "Salir de Bradbit Editor Beta"
+                    "Salir de Lukuma Text Editor Beta"
                 } else {
-                    "Salir de Bradbit Editor"
+                    "Salir de Lukuma Text Editor"
                 },
                 file: "Archivo",
                 open_folder: "Abrir carpeta…",
@@ -357,7 +357,7 @@ pub fn build_menu<R: Runtime>(
                 Some(AboutMetadata {
                     name: Some(crate::app_channel::app_name().to_string()),
                     version: Some(env!("CARGO_PKG_VERSION").to_string()),
-                    copyright: Some("© 2026 Bradbit".to_string()),
+                    copyright: Some("© 2026 Lukuma".to_string()),
                     ..Default::default()
                 }),
             )

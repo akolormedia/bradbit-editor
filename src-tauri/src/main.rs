@@ -1,5 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    bradbit_editor_lib::run()
+    lukuma_editor_lib::run()
 }

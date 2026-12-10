@@ -12,11 +12,11 @@ import {
 } from "./brand";
 
 describe("brand source (T-3.22.2)", () => {
-  it("keeps the legacy identity active until the cutover", () => {
-    expect(brandData.active).toBe("legacy");
-    expect(activeBrand).toEqual(legacyBrand);
-    expect(activeBrand.product).toBe("Bradbit Editor");
-    expect(activeBrand.bundleId).toBe("com.bradbit.editor");
+  it("activates the Lukuma identity", () => {
+    expect(brandData.active).toBe("target");
+    expect(activeBrand).toEqual(targetBrand);
+    expect(activeBrand.product).toBe("Lukuma Text Editor");
+    expect(activeBrand.bundleId).toBe("io.lukuma.text");
   });
 
   it("defines the Lukuma target identity", () => {
@@ -27,7 +27,7 @@ describe("brand source (T-3.22.2)", () => {
     expect(targetBrand.dataDir).toBe("Lukuma Text Editor");
     expect(targetBrand.keychain).toBe("io.lukuma.text");
     expect(targetBrand.kitDir).toBe(".lukuma");
-    expect(targetBrand.cli).toBe("lukuma");
+    expect(targetBrand.cli).toBe("bradbit");
   });
 
   it("resolves names by channel for either identity", () => {

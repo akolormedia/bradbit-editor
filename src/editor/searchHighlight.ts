@@ -15,7 +15,7 @@ const selectedMark = Decoration.mark({
 
 /**
  * CodeMirror only paints its built-in search decorations while its own panel
- * is open. Bradbit uses a custom toolbar, so this plugin paints matches from
+ * is open. Lukuma uses a custom toolbar, so this plugin paints matches from
  * the same search state without showing the native panel.
  */
 export const searchHighlightExtension = ViewPlugin.fromClass(

@@ -75,8 +75,10 @@ pub const TARGET: Identity = Identity {
     updater_keychain: "lukuma.updater",
     channel_env: "LUKUMA_CHANNEL",
     updater_base_env: "LUKUMA_UPDATER_BASE_URL",
-    cli: "lukuma",
-    sidecar: "lukuma",
+    // The CLI/sidecar binary is renamed in T-3.22.6. Keep the legacy names
+    // while the app identity switches so the bundled runtime still resolves.
+    cli: "bradbit",
+    sidecar: "bradbit",
     kit_manifest: "lukuma-kit.json",
     kit_dir: ".lukuma",
     package_name: "lukuma-editor",
@@ -84,14 +86,14 @@ pub const TARGET: Identity = Identity {
     cargo_lib: "lukuma_editor_lib",
     binary: "lukuma-editor",
     repository: "akolormedia/lukuma-editor",
-    cli_repository: "akolormedia/lukuma-cli",
+    cli_repository: "akolormedia/bradbit-cli",
     updater_base_url: "https://raw.githubusercontent.com/akolormedia/lukuma-editor/updates",
     author_fallback: "Lukuma Writer <writer@lukuma.local>",
     docs_repository: "akolormedia/lukuma-project",
 };
 
-/// The identity currently written by the app. Flip to `"target"` in T-3.22.4.
-pub const ACTIVE: &str = "legacy";
+/// The identity currently written by the app.
+pub const ACTIVE: &str = "target";
 
 pub fn active() -> &'static Identity {
     if ACTIVE == "target" {
@@ -237,15 +239,15 @@ mod tests {
     }
 
     #[test]
-    fn active_identity_is_still_legacy() {
-        assert_eq!(ACTIVE, "legacy");
-        assert_eq!(active(), &LEGACY);
-        assert_eq!(app_name_for_channel("stable"), "Bradbit Editor");
-        assert_eq!(app_name_for_channel("beta"), "Bradbit Editor Beta");
-        assert_eq!(data_dir_name_for_channel("stable"), "Bradbit");
-        assert_eq!(data_dir_name_for_channel("beta"), "Bradbit Beta");
-        assert_eq!(keychain_service_for_channel("stable"), "bradbit");
-        assert_eq!(keychain_service_for_channel("beta"), "bradbit.beta");
+    fn active_identity_is_lukuma() {
+        assert_eq!(ACTIVE, "target");
+        assert_eq!(active(), &TARGET);
+        assert_eq!(app_name_for_channel("stable"), "Lukuma Text Editor");
+        assert_eq!(app_name_for_channel("beta"), "Lukuma Text Editor Beta");
+        assert_eq!(data_dir_name_for_channel("stable"), "Lukuma Text Editor");
+        assert_eq!(data_dir_name_for_channel("beta"), "Lukuma Text Editor Beta");
+        assert_eq!(keychain_service_for_channel("stable"), "io.lukuma.text");
+        assert_eq!(keychain_service_for_channel("beta"), "io.lukuma.text.beta");
     }
 
     #[test]
@@ -258,7 +260,7 @@ mod tests {
         assert_eq!(TARGET.data_dir, "Lukuma Text Editor");
         assert_eq!(TARGET.keychain, "io.lukuma.text");
         assert_eq!(TARGET.updater_keychain, "lukuma.updater");
-        assert_eq!(TARGET.cli, "lukuma");
+        assert_eq!(TARGET.cli, "bradbit");
         assert_eq!(TARGET.kit_manifest, "lukuma-kit.json");
     }
 
@@ -286,6 +288,6 @@ mod tests {
     #[test]
     fn updater_base_url_uses_the_active_default() {
         // CI does not set the override env vars for these tests.
-        assert_eq!(updater_base_url(), LEGACY.updater_base_url);
+        assert_eq!(updater_base_url(), TARGET.updater_base_url);
     }
 }

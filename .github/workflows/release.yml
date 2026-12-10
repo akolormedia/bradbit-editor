@@ -128,15 +128,15 @@ jobs:
           VERSION="${{ steps.meta.outputs.version }}"
           CHANNEL="${{ steps.meta.outputs.channel }}"
           if [ "$CHANNEL" = "beta" ]; then
-            APP_NAME="Bradbit Editor Beta"
-            BUNDLE_ID="com.bradbit.editor.beta"
+            APP_NAME="Lukuma Text Editor Beta"
+            BUNDLE_ID="io.lukuma.text.beta"
           else
-            APP_NAME="Bradbit Editor"
-            BUNDLE_ID="com.bradbit.editor"
+            APP_NAME="Lukuma Text Editor"
+            BUNDLE_ID="io.lukuma.text"
           fi
           APP="src-tauri/target/universal-apple-darwin/release/bundle/macos/$APP_NAME.app"
           ARCHIVE="$APP.tar.gz"
-          MAIN="$APP/Contents/MacOS/bradbit-editor"
+          MAIN="$APP/Contents/MacOS/lukuma-editor"
           SIDECAR="$APP/Contents/MacOS/bradbit"
           test -x "$MAIN"
           test -x "$SIDECAR"
@@ -177,7 +177,7 @@ jobs:
             ' CHANGELOG.md > changelog-notes.md && [ -s changelog-notes.md ]; then
               cat changelog-notes.md
             else
-              echo "## Bradbit Editor $VERSION"
+              echo "## Lukuma Text Editor $VERSION"
               echo
               PREV="$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)"
               if [ -n "$PREV" ]; then
@@ -196,9 +196,9 @@ jobs:
           VERSION="${{ steps.meta.outputs.version }}"
           CHANNEL="${{ steps.meta.outputs.channel }}"
           if [ "$CHANNEL" = "beta" ]; then
-            APP_NAME="Bradbit Editor Beta"
+            APP_NAME="Lukuma Text Editor Beta"
           else
-            APP_NAME="Bradbit Editor"
+            APP_NAME="Lukuma Text Editor"
           fi
           ARTIFACT="$(node scripts/release-assets.mjs --update-artifact "$APP_NAME" "$VERSION")"
           BUNDLE="src-tauri/target/universal-apple-darwin/release/bundle"
@@ -224,9 +224,9 @@ jobs:
           VERSION="${{ steps.meta.outputs.version }}"
           CHANNEL="${{ steps.meta.outputs.channel }}"
           if [ "$CHANNEL" = "beta" ]; then
-            APP_NAME="Bradbit Editor Beta"
+            APP_NAME="Lukuma Text Editor Beta"
           else
-            APP_NAME="Bradbit Editor"
+            APP_NAME="Lukuma Text Editor"
           fi
           ARTIFACT="$(node scripts/release-assets.mjs --update-artifact "$APP_NAME" "$VERSION")"
           node scripts/update-manifest.mjs \
@@ -241,7 +241,7 @@ jobs:
       - name: Upload release artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: bradbit-editor-${{ steps.meta.outputs.channel }}-${{ steps.meta.outputs.version }}
+          name: lukuma-editor-${{ steps.meta.outputs.channel }}-${{ steps.meta.outputs.version }}
           path: dist/release/*
           retention-days: 30
           if-no-files-found: error
@@ -251,7 +251,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
-          name: Bradbit Editor ${{ steps.meta.outputs.version }}
+          name: Lukuma Text Editor ${{ steps.meta.outputs.version }}
           body_path: release-notes.md
           files: dist/release/*
           prerelease: ${{ steps.meta.outputs.channel != 'stable' }}

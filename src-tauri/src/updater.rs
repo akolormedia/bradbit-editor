@@ -1,6 +1,6 @@
 //! Channel-scoped auto-update checks and installation.
 //!
-//! The Tauri updater validates the signature and SemVer ordering. Bradbit adds
+//! The Tauri updater validates the signature and SemVer ordering. Lukuma adds
 //! one extra guard: the `channel` field in the manifest must match the channel
 //! baked into the app identity, so a stable app can never install a beta build
 //! (or the reverse). See `docs/UPDATER.md` for the contract.

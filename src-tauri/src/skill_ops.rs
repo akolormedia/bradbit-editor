@@ -1,6 +1,6 @@
 //! Create, edit, duplicate and delete app-managed skills.
 //!
-//! Only two folders are writable: the global Bradbit library
+//! Only two folders are writable: the global Lukuma library
 //! (`config_dir()/skills`) and the current project's `.lukuma/skills` or
 //! legacy `.bradbit/skills`.
 //! Compatibility sources (`~/.claude/skills`, `.opencode/skills`, ...) are

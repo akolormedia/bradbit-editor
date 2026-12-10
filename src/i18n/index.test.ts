@@ -20,7 +20,7 @@ describe("agent runtime translations (T-3.1.8)", () => {
         expect(value).toBeTruthy();
         expect(value.toLowerCase()).not.toContain("opencode");
       }
-      expect(translations[language].terminalCommandOpenCode).toBe("Bradbit");
+      expect(translations[language].terminalCommandOpenCode).toBe("Lukuma");
       expect(translations[language].chatErrorConfigureModels).toContain(
         language === "es" ? "Configurar" : "Configure",
       );

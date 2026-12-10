@@ -1,6 +1,6 @@
 //! End-to-end audit log contract for the skill lifecycle.
 
-use bradbit_editor_lib::{skill_ops, skill_transfer};
+use lukuma_editor_lib::{skill_ops, skill_transfer};
 use serde_json::Value;
 use std::fs;
 use tempfile::tempdir;

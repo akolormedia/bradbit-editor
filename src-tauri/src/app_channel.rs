@@ -2,7 +2,7 @@
 //!
 //! The names themselves live in `brand.rs`; this module keeps the channel-aware
 //! API used by the rest of the app. The release build sets the channel env for
-//! the beta bundle. During the rename both the Bradbit and Lukuma env names are
+//! the beta bundle. During the rename both the legacy and Lukuma env names are
 //! accepted.
 
 use std::path::{Path, PathBuf};
@@ -66,32 +66,32 @@ mod tests {
 
     #[test]
     fn stable_and_beta_use_separate_app_data_names() {
-        assert_eq!(app_name_for("stable"), "Bradbit Editor");
-        assert_eq!(app_name_for("beta"), "Bradbit Editor Beta");
-        assert_eq!(data_dir_name_for("stable"), "Bradbit");
-        assert_eq!(data_dir_name_for("beta"), "Bradbit Beta");
+        assert_eq!(app_name_for("stable"), "Lukuma Text Editor");
+        assert_eq!(app_name_for("beta"), "Lukuma Text Editor Beta");
+        assert_eq!(data_dir_name_for("stable"), "Lukuma Text Editor");
+        assert_eq!(data_dir_name_for("beta"), "Lukuma Text Editor Beta");
         assert_ne!(data_dir_name_for("stable"), data_dir_name_for("beta"));
     }
 
     #[test]
     fn beta_has_its_own_keychain_namespace() {
-        assert_eq!(keychain_service_for("stable"), "bradbit");
-        assert_eq!(keychain_service_for("beta"), "bradbit.beta");
+        assert_eq!(keychain_service_for("stable"), "io.lukuma.text");
+        assert_eq!(keychain_service_for("beta"), "io.lukuma.text.beta");
         assert_ne!(keychain_service_for("stable"), keychain_service_for("beta"));
     }
 
     #[test]
     fn runtime_env_is_isolated_under_the_channel_data_dir() {
-        let base = Path::new("/tmp/Bradbit Beta");
+        let base = Path::new("/tmp/Lukuma Text Editor Beta");
         let env = runtime_env(base);
         let values: Vec<_> = env.iter().map(|(_, value)| value.as_str()).collect();
         assert_eq!(values.len(), 4, "one folder per XDG environment variable");
         assert!(values
             .iter()
-            .all(|value| (*value).starts_with("/tmp/Bradbit Beta/runtime/")));
+            .all(|value| (*value).starts_with("/tmp/Lukuma Text Editor Beta/runtime/")));
         assert_eq!(
             runtime_root(base).as_path(),
-            Path::new("/tmp/Bradbit Beta/runtime")
+            Path::new("/tmp/Lukuma Text Editor Beta/runtime")
         );
     }
 }

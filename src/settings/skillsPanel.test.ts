@@ -145,7 +145,7 @@ describe("skills browser (T-3.15.2)", () => {
     const review = card(browser.element, REVIEW.path)!;
     expect(review.textContent).toContain("Review");
     expect(review.textContent).toContain("Review a draft");
-    expect(review.textContent).toContain("Bradbit");
+    expect(review.textContent).toContain("Lukuma");
     expect(review.textContent).toContain("Global");
     expect(review.textContent).toContain("Activa");
     expect(review.querySelector(".skill-id")?.textContent).toBe("review");

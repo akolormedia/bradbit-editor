@@ -33,5 +33,5 @@ export function effectiveGitAuthor(settings: AppSettings): {
   const name = settings.gitAuthorName.trim();
   const email = settings.gitAuthorEmail.trim();
   if (isValidGitAuthor(name, email)) return { name, email };
-  return { name: "Bradbit Writer", email: "writer@bradbit.local" };
+  return { name: "Lukuma Writer", email: "writer@lukuma.local" };
 }

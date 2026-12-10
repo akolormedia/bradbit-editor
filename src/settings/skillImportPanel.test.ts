@@ -145,7 +145,7 @@ describe("skill import panel (T-3.15.4)", () => {
     expect(
       panel.element.querySelector('[data-testid="skill-import-trust"]')
         ?.textContent,
-    ).toContain("fuera de Bradbit");
+    ).toContain("fuera de Lukuma");
     expect(
       panel.element.querySelector('[data-testid="skill-import-trust"]')
         ?.textContent,

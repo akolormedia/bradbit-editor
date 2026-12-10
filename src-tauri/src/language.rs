@@ -27,7 +27,7 @@ pub fn policy_text(language: &str) -> String {
     format!(
         "# Agent guidance\n\n\
          ## Output language\n\
-         - The Bradbit app is configured in {name}.\n\
+         - The Lukuma app is configured in {name}.\n\
          - Always reply in {name}.\n\
          - Write every deliverable in {name}: premises, character sheets, outlines, scenes, dialogue, notes, and summaries.\n\
          - Keep command names, file paths, code, and identifiers exactly as they are.\n\

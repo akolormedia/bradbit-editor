@@ -37,8 +37,8 @@ describe("developer options", () => {
 
   it("uses a valid configured author or falls back to a local identity", () => {
     expect(effectiveGitAuthor(DEFAULT_SETTINGS)).toEqual({
-      name: "Bradbit Writer",
-      email: "writer@bradbit.local",
+      name: "Lukuma Writer",
+      email: "writer@lukuma.local",
     });
     expect(
       effectiveGitAuthor({
@@ -53,6 +53,6 @@ describe("developer options", () => {
         gitAuthorName: "Ada",
         gitAuthorEmail: "not-an-email",
       }),
-    ).toEqual({ name: "Bradbit Writer", email: "writer@bradbit.local" });
+    ).toEqual({ name: "Lukuma Writer", email: "writer@lukuma.local" });
   });
 });

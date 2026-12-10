@@ -372,7 +372,7 @@ describe("chat panel (T-2.1.1)", () => {
     panel.update({
       ...readyState(),
       status: "error",
-      error: "The Bradbit agent runtime has no models available.",
+      error: "The Lukuma agent runtime has no models available.",
       errorAction: "models",
     });
 

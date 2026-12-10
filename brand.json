@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "active": "legacy",
+  "active": "target",
   "target": {
     "brand": "Lukuma",
     "product": "Lukuma Text Editor",
@@ -14,8 +14,8 @@
     "updaterKeychain": "lukuma.updater",
     "channelEnv": "LUKUMA_CHANNEL",
     "updaterBaseEnv": "LUKUMA_UPDATER_BASE_URL",
-    "cli": "lukuma",
-    "sidecar": "lukuma",
+    "cli": "bradbit",
+    "sidecar": "bradbit",
     "kitManifest": "lukuma-kit.json",
     "kitDir": ".lukuma",
     "packageName": "lukuma-editor",
@@ -23,7 +23,7 @@
     "cargoLib": "lukuma_editor_lib",
     "binary": "lukuma-editor",
     "repository": "akolormedia/lukuma-editor",
-    "cliRepository": "akolormedia/lukuma-cli",
+    "cliRepository": "akolormedia/bradbit-cli",
     "updaterBaseUrl": "https://raw.githubusercontent.com/akolormedia/lukuma-editor/updates",
     "authorFallback": "Lukuma Writer <writer@lukuma.local>",
     "docsRepository": "akolormedia/lukuma-project"
@@ -54,5 +54,10 @@
     "updaterBaseUrl": "https://raw.githubusercontent.com/akolormedia/bradbit-editor/updates",
     "authorFallback": "Bradbit Writer <writer@bradbit.local>",
     "docsRepository": "akolormedia/bradbit-project"
-  }
+  },
+  "deferredToCliTicket": [
+    "cli",
+    "sidecar",
+    "cliRepository"
+  ]
 }

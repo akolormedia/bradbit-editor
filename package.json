@@ -1,8 +1,8 @@
 {
-  "name": "bradbit-editor",
+  "name": "lukuma-editor",
   "private": true,
   "version": "0.1.0-alpha.5",
-  "description": "Bradbit Editor — Agnostic creative writing text editor powered by Tauri v2, CodeMirror 6 and Rust",
+  "description": "Bradbit Editor \u2014 Agnostic creative writing text editor powered by Tauri v2, CodeMirror 6 and Rust",
   "license": "MIT",
   "type": "module",
   "scripts": {

@@ -106,8 +106,8 @@ const DEMO_GUIONISTA_KIT: VirtualFs = {
     ".bradbit/commands",
   ]),
   files: {
-    "README.md": `# guionista-kit\n\nBase project template for screenwriting with Bradbit.\n`,
-    "AGENTS.md": `# Project instructions\n\nRead by Bradbit at startup. The bible is the source of truth for the story world.\n`,
+    "README.md": `# guionista-kit\n\nBase project template for screenwriting with Lukuma.\n`,
+    "AGENTS.md": `# Project instructions\n\nRead by Lukuma at startup. The bible is the source of truth for the story world.\n`,
     "bible/premise.md": `# Premise\n\n**Logline:** Una archivista descubre cintas inéditas que contradicen la historia oficial de su ciudad.\n\n**Theme:** La memoria frente al olvido impuesto.\n`,
     "bible/chronology.md": `# Chronology\n\n- **1998:** Desaparición del archivo municipal.\n- **Presente:** Elena encuentra la primera caja en el sótano.\n`,
     "bible/characters/_template.md": `# Character Name\n\n- **Age:** \n- **Conscious want:** \n- **Unconscious need:** \n`,

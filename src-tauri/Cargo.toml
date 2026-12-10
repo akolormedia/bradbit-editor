@@ -1,13 +1,13 @@
 [package]
-name = "bradbit-editor"
+name = "lukuma-editor"
 version = "0.1.0-alpha.5"
-description = "Bradbit Editor — Agnostic creative writing desktop editor"
-authors = ["Bradbit"]
+description = "Lukuma Text Editor — Agnostic creative writing desktop editor"
+authors = ["Lukuma"]
 license = "MIT"
 edition = "2021"
 
 [lib]
-name = "bradbit_editor_lib"
+name = "lukuma_editor_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
