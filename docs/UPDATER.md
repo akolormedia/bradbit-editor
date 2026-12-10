@@ -2,7 +2,7 @@
 
 [Back to README](../README.md)
 
-Bradbit uses the Tauri updater with one manifest per channel. The Rust integration lives in `src-tauri/src/updater.rs`; the shared TypeScript contract lives in `src/updater/contract.ts`.
+Lukuma uses the Tauri updater with one manifest per channel. The Rust integration lives in `src-tauri/src/updater.rs`; the shared TypeScript contract lives in `src/updater/contract.ts`.
 
 ## Why channels are separate
 
@@ -10,8 +10,8 @@ Stable and beta are separate applications with separate identities:
 
 | | Stable | Beta |
 |---|---|---|
-| App | `Bradbit Editor` | `Bradbit Editor Beta` |
-| Bundle ID | `com.bradbit.editor` | `com.bradbit.editor.beta` |
+| App | `Lukuma Text Editor` | `Lukuma Text Editor Beta` |
+| Bundle ID | `io.lukuma.text` | `io.lukuma.text.beta` |
 | Channel | `stable` | `beta` |
 | Manifest | `updates/stable/latest.json` | `updates/beta/latest.json` |
 | GitHub release | Latest | Pre-release |
@@ -23,8 +23,8 @@ The channel is derived from the **bundle identifier**, never from a settings tog
 The manifests are served from the `updates` branch of the repository, which the release workflow updates after publishing a release:
 
 ```text
-https://raw.githubusercontent.com/akolormedia/bradbit-editor/updates/stable/latest.json
-https://raw.githubusercontent.com/akolormedia/bradbit-editor/updates/beta/latest.json
+https://raw.githubusercontent.com/akolormedia/lukuma-editor/updates/stable/latest.json
+https://raw.githubusercontent.com/akolormedia/lukuma-editor/updates/beta/latest.json
 ```
 
 The base URL can be overridden at build time with `BRADBIT_UPDATER_BASE_URL` for testing. Production URLs must use HTTPS.
@@ -44,17 +44,17 @@ The formal schema lives in [`updater-manifest.schema.json`](updater-manifest.sch
   "platforms": {
     "darwin-aarch64": {
       "signature": "<tauri-signature>",
-      "url": "https://github.com/akolormedia/bradbit-editor/releases/download/v0.2.0-beta.1/Bradbit.Editor.Beta_0.2.0-beta.1_universal.app.tar.gz"
+      "url": "https://github.com/akolormedia/lukuma-editor/releases/download/v0.2.0-beta.1/Lukuma.Editor.Beta_0.2.0-beta.1_universal.app.tar.gz"
     },
     "darwin-x86_64": {
       "signature": "<tauri-signature>",
-      "url": "https://github.com/akolormedia/bradbit-editor/releases/download/v0.2.0-beta.1/Bradbit.Editor.Beta_0.2.0-beta.1_universal.app.tar.gz"
+      "url": "https://github.com/akolormedia/lukuma-editor/releases/download/v0.2.0-beta.1/Lukuma.Editor.Beta_0.2.0-beta.1_universal.app.tar.gz"
     }
   }
 }
 ```
 
-The app is universal, so both platform keys point to the same signed archive. Stable uses `"channel": "stable"`, a version such as `0.2.0`, and the `Bradbit.Editor_...` asset.
+The app is universal, so both platform keys point to the same signed archive. Stable uses `"channel": "stable"`, a version such as `0.2.0`, and the `Lukuma.Editor_...` asset.
 
 `version` is strict SemVer without a leading `v`. Build metadata is accepted and ignored when comparing versions. Numeric prerelease identifiers cannot have leading zeros (`alpha.01` is invalid).
 
@@ -75,7 +75,7 @@ The TypeScript `decideUpdate` helper mirrors the same precedence for tests and f
 Update artifacts are signed with the Tauri minisign key. The public key is committed in `src-tauri/tauri.conf.json` under `plugins.updater.pubkey`. The private key and password are stored in:
 
 - GitHub Actions secrets: `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
-- The maintainer's macOS Keychain: service `bradbit.updater`, accounts `private-key`, `password` and `public-key`.
+- The maintainer's macOS Keychain: service `lukuma.updater`, accounts `private-key`, `password` and `public-key`.
 
 Losing the private key means already-installed apps cannot verify future updates. Keep the Keychain item backed up.
 
@@ -84,7 +84,7 @@ Losing the private key means already-installed apps cannot verify future updates
 The release workflow builds with `src-tauri/tauri.updater.conf.json`, which enables `createUpdaterArtifacts`. Each release publishes:
 
 - the universal DMG;
-- `Bradbit.Editor[.Beta]_<version>_universal.app.tar.gz`;
+- `Lukuma.Editor[.Beta]_<version>_universal.app.tar.gz`;
 - the matching `.sig`;
 - `SHA256SUMS.txt` covering the DMG and archive;
 - `latest.json` for the release.

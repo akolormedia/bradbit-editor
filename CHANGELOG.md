@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Bradbit Editor are documented in this file.
+All notable changes to Lukuma Text Editor are documented in this file. Bradbit was the former name of the app.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versioning follows [SemVer](https://semver.org/). `alpha` versions are early tests: behavior may change and there are no compatibility guarantees.
 
@@ -15,7 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **HTTPS on macOS** uses the system SecureTransport backend; tokens travel through an in-memory credential callback, never argv, `.git/config` or logs.
 - New projects start on `main` for deterministic behavior across machines.
 - **Developer options** are hidden by default; the terminal, configuration files and advanced Git author fields appear only after enabling them in Settings.
-- **Saving a version** falls back to `Bradbit Writer <writer@bradbit.local>` when no author is configured.
+- **Saving a version** falls back to `Lukuma Writer <writer@lukuma.local>` when no author is configured.
 - **Compact first-run checklist:** the welcome card no longer repeats the intro, checks sit in two columns and details stay on one line with ellipsis.
 - **Editor and chat polish:** clicking the last line no longer selects or jumps unexpectedly; per-tab editor scroll and file-tree scroll are preserved; the chat restores to the end when opening a project; showing or hiding the chat/editor surfaces animates smoothly.
 - **Chat Markdown:** user messages render as Markdown. Tool results choose their own display: Markdown when the file/result is Markdown, colored Fountain lines when it is Fountain, and compact plain text otherwise; tool input JSON stays hidden.
@@ -51,7 +51,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **Fountain commands:** `⌘1–⌘6` open Scene, Character, Parenthetical, Transition, Section and Note at the cursor. Scene opens `INT./EXT./…` and then the location list; the rest open their own lists instead of rewriting the line. Moments and parentheticals follow the app language, and scene headings receive automatic numbers in the Outline, Preview and exported PDF; in code mode the number appears on hover without widening the gutter.
 - **Declarative symbol sources:** characters and locations come from `contributes.symbolSources` in `bradbit-kit.json` (or an extension manifest). The editor core no longer hardcodes bible folder names; projects without a manifest still index symbols already present in the script.
 - **`.markdown` support** across file detection, icons and the Save dialog.
-- **First-run health card** on the welcome screen: Bradbit engine, bundled libgit2 version, configured AI provider/model and available templates, with **Connect model** and **Create project** shortcuts. It is non-blocking: opening a folder and writing work without an AI provider.
+- **First-run health card** on the welcome screen: Lukuma engine, bundled libgit2 version, configured AI provider/model and available templates, with **Connect model** and **Create project** shortcuts. It is non-blocking: opening a folder and writing work without an AI provider.
 - **Installation guide** in English and Spanish (`docs/INSTALL.md` and `docs/INSTALL.es.md`): requirements, universal DMG, first-run **Open Anyway**, no Git/Command Line Tools, troubleshooting, privacy and uninstall.
 - **Universal macOS installer:** arm64 + x86_64 in one `.dmg`. The main app and the `bradbit` sidecar are both universal; CI verifies both slices, the ad-hoc signature and the sidecar version.
 - **Guided model connection wizard:** presets for DeepSeek, OpenRouter, OpenAI, Anthropic, OpenCode and custom OpenAI-compatible endpoints; links to each provider's key page; a real connection test; and Keychain-only storage. A failed test never saves the key. Also available from *Settings → AI and models*.

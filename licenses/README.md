@@ -2,7 +2,7 @@
 
 This folder contains the license texts referenced by
 [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md). It is bundled inside
-`Bradbit Editor.app/Contents/Resources` so the notices travel with the app.
+`Lukuma Text Editor.app/Contents/Resources` so the notices travel with the app.
 
 | Path | Component |
 |---|---|
@@ -26,9 +26,9 @@ This folder contains the license texts referenced by
 - OpenTUI: <https://github.com/sst/opentui>.
 - FFmpeg: <https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz>. The exact build
   configuration and SHA-256 are in `opentui/FFMPEG-SOURCE.md`.
-- Sidecar `bradbit`: <https://github.com/akolormedia/bradbit-cli>.
+- Sidecar `bradbit`: <https://github.com/akolormedia/lukuma-cli>.
 - Tauri: <https://github.com/tauri-apps/tauri>.
 - CodeMirror: <https://github.com/codemirror/dev>.
 
 If you need a copy of any source used to build this app, open an issue at
-<https://github.com/akolormedia/bradbit-editor/issues> or use the links above.
+<https://github.com/akolormedia/lukuma-editor/issues> or use the links above.

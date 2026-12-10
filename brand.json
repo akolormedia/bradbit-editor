@@ -23,7 +23,7 @@
     "cargoLib": "lukuma_editor_lib",
     "binary": "lukuma-editor",
     "repository": "akolormedia/lukuma-editor",
-    "cliRepository": "akolormedia/bradbit-cli",
+    "cliRepository": "akolormedia/lukuma-cli",
     "updaterBaseUrl": "https://raw.githubusercontent.com/akolormedia/lukuma-editor/updates",
     "authorFallback": "Lukuma Writer <writer@lukuma.local>",
     "docsRepository": "akolormedia/lukuma-project"

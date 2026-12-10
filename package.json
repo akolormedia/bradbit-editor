@@ -2,7 +2,7 @@
   "name": "lukuma-editor",
   "private": true,
   "version": "0.1.0-alpha.5",
-  "description": "Bradbit Editor \u2014 Agnostic creative writing text editor powered by Tauri v2, CodeMirror 6 and Rust",
+  "description": "Lukuma Text Editor \u2014 Agnostic creative writing text editor powered by Tauri v2, CodeMirror 6 and Rust",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -17,8 +17,8 @@
     "brand:check": "node scripts/brand.mjs --check",
     "version:write": "node scripts/version.mjs --write",
     "version:set": "node scripts/version.mjs --set",
-    "tauri:beta": "BRADBIT_CHANNEL=beta tauri build --config src-tauri/tauri.beta.conf.json",
-    "tauri:beta:debug": "BRADBIT_CHANNEL=beta tauri build --debug --bundles app --config src-tauri/tauri.beta.conf.json",
+    "tauri:beta": "LUKUMA_CHANNEL=beta tauri build --config src-tauri/tauri.beta.conf.json",
+    "tauri:beta:debug": "LUKUMA_CHANNEL=beta tauri build --debug --bundles app --config src-tauri/tauri.beta.conf.json",
     "sidecar:universal": "npm run fetch:bradbit -- --all && node scripts/make-universal-sidecar.mjs"
   },
   "dependencies": {

@@ -23,7 +23,7 @@ describe("updater manifest (T-3.5.8)", () => {
     ]);
     expect(manifest.platforms["darwin-aarch64"]).toEqual({
       signature: "trusted-comment\nsignature-base64",
-      url: "https://github.com/akolormedia/bradbit-editor/releases/download/v0.2.0-beta.1/Bradbit.Editor.Beta_0.2.0-beta.1_universal.app.tar.gz",
+      url: "https://github.com/akolormedia/lukuma-editor/releases/download/v0.2.0-beta.1/Bradbit.Editor.Beta_0.2.0-beta.1_universal.app.tar.gz",
     });
     expect(manifest.platforms["darwin-x86_64"]).toEqual(
       manifest.platforms["darwin-aarch64"],

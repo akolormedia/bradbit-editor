@@ -4,7 +4,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { channelFor } from "./release-meta.mjs";
 
-export const REPOSITORY_URL = "https://github.com/akolormedia/bradbit-editor";
+export const REPOSITORY_URL = "https://github.com/akolormedia/lukuma-editor";
 
 export function buildUpdateManifest({
   channel,

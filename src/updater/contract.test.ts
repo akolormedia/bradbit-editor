@@ -23,11 +23,11 @@ function manifest(
     platforms: {
       "darwin-aarch64": {
         signature: "signature-arm64",
-        url: "https://updates.bradbit.io/stable/Bradbit-0.1.1-aarch64.app.tar.gz",
+        url: "https://updates.lukuma.io/stable/Lukuma-0.1.1-aarch64.app.tar.gz",
       },
       "darwin-x86_64": {
         signature: "signature-x64",
-        url: "https://updates.bradbit.io/stable/Bradbit-0.1.1-x64.app.tar.gz",
+        url: "https://updates.lukuma.io/stable/Lukuma-0.1.1-x64.app.tar.gz",
       },
     },
     ...overrides,
@@ -69,11 +69,11 @@ describe("updater contract (T-3.21.6)", () => {
   });
 
   it("builds channel-specific HTTPS endpoints", () => {
-    expect(endpointForChannel("https://updates.bradbit.io", "stable")).toBe(
-      "https://updates.bradbit.io/stable/latest.json",
+    expect(endpointForChannel("https://updates.lukuma.io", "stable")).toBe(
+      "https://updates.lukuma.io/stable/latest.json",
     );
-    expect(endpointForChannel("https://updates.bradbit.io/updates/", "beta")).toBe(
-      "https://updates.bradbit.io/updates/beta/latest.json",
+    expect(endpointForChannel("https://updates.lukuma.io/updates/", "beta")).toBe(
+      "https://updates.lukuma.io/updates/beta/latest.json",
     );
     expect(() => endpointForChannel("http://localhost:1420", "stable")).toThrow(
       /HTTPS/,
@@ -114,7 +114,7 @@ describe("updater contract (T-3.21.6)", () => {
       platforms: {
         "darwin-aarch64": {
           signature: "signature",
-          url: "https://updates.bradbit.io/stable/app.tar.gz",
+          url: "https://updates.lukuma.io/stable/app.tar.gz",
         },
       },
     });
@@ -128,7 +128,7 @@ describe("updater contract (T-3.21.6)", () => {
         platforms: {
           "darwin-aarch64": {
             signature: "signature",
-            url: "https://updates.bradbit.io/beta/app.tar.gz",
+            url: "https://updates.lukuma.io/beta/app.tar.gz",
           },
         },
       }),
@@ -162,7 +162,7 @@ describe("updater contract (T-3.21.6)", () => {
         platforms: {
           "darwin-aarch64": {
             signature: "",
-            url: "https://updates.bradbit.io/app.tar.gz",
+            url: "https://updates.lukuma.io/app.tar.gz",
           },
         },
       }),
@@ -173,7 +173,7 @@ describe("updater contract (T-3.21.6)", () => {
         platforms: {
           "darwin-aarch64": {
             signature: "signature",
-            url: "http://updates.bradbit.io/app.tar.gz",
+            url: "http://updates.lukuma.io/app.tar.gz",
           },
         },
       }),

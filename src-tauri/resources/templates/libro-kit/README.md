@@ -1,9 +1,9 @@
 # libro-kit
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Bradbit writing kit](https://img.shields.io/badge/Bradbit-writing%20kit-1c1917)](https://github.com/akolormedia/bradbit-editor)
+[![Lukuma writing kit](https://img.shields.io/badge/Bradbit-writing%20kit-1c1917)](https://github.com/akolormedia/lukuma-editor)
 
-> Part of the Bradbit writing kits. Use it in **Bradbit Editor** or with `bradbit init`.
+> Part of the Lukuma writing kits. Use it in **Lukuma Text Editor** or with `bradbit init`.
 
 Base project template for writing a novel or book with Bradbit. It keeps
 the story bible, structure, manuscript, research, revision notes and
@@ -122,9 +122,9 @@ you open the kit with OpenCode upstream, rename `.bradbit/` to
 
 ## Documentation
 
-- [Bradbit Editor](https://github.com/akolormedia/bradbit-editor)
-- [Bradbit CLI](https://github.com/akolormedia/bradbit-cli)
-- [Installation guide](https://github.com/akolormedia/bradbit-editor/blob/main/docs/INSTALL.md) · [Español](https://github.com/akolormedia/bradbit-editor/blob/main/docs/INSTALL.es.md)
+- [Lukuma Text Editor](https://github.com/akolormedia/lukuma-editor)
+- [Lukuma CLI](https://github.com/akolormedia/lukuma-cli)
+- [Installation guide](https://github.com/akolormedia/lukuma-editor/blob/main/docs/INSTALL.md) · [Español](https://github.com/akolormedia/lukuma-editor/blob/main/docs/INSTALL.es.md)
 
 ## Contributing
 
@@ -132,4 +132,4 @@ Issues and pull requests are welcome. Keep the kit declarative: agents, commands
 
 ## License
 
-MIT. See [`LICENSE`](LICENSE). The kit is content; **Bradbit Editor** and **Bradbit CLI** are also MIT licensed.
+MIT. See [`LICENSE`](LICENSE). The kit is content; **Lukuma Text Editor** and **Lukuma CLI** are also MIT licensed.
