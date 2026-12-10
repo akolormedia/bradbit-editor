@@ -27,7 +27,7 @@ describe("brand source (T-3.22.2)", () => {
     expect(targetBrand.dataDir).toBe("Lukuma Text Editor");
     expect(targetBrand.keychain).toBe("io.lukuma.text");
     expect(targetBrand.kitDir).toBe(".lukuma");
-    expect(targetBrand.cli).toBe("bradbit");
+    expect(targetBrand.cli).toBe("lukuma");
   });
 
   it("resolves names by channel for either identity", () => {

@@ -1,6 +1,6 @@
 //! Agent runtime session bridge for the native chat panel.
 //!
-//! The bundled `bradbit` sidecar (or a compatible `opencode` fallback) runs one
+//! The bundled `lukuma` sidecar (or a compatible `opencode` fallback) runs one
 //! `serve` process per open project. Commands talk to it through the local HTTP
 //! API; events are forwarded to the frontend through [`server::EVENT_NAME`].
 //! The public `OpenCode*` names are kept for protocol compatibility.

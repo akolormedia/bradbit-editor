@@ -79,9 +79,9 @@ function fixture(overrides = {}) {
   );
   write(
     root,
-    "bradbit-cli.json",
+    "lukuma-cli.json",
     `${JSON.stringify(
-      { repository: "akolormedia/bradbit-cli", version: `v${versions.sidecar}` },
+      { repository: "akolormedia/lukuma-cli", version: `v${versions.sidecar}` },
       null,
       2,
     )}\n`,
@@ -136,9 +136,9 @@ describe("release version sync (T-3.21.3)", () => {
     const root = fixture();
     write(
       root,
-      "bradbit-cli.json",
+      "lukuma-cli.json",
       `${JSON.stringify({
-        repository: "akolormedia/bradbit-cli",
+        repository: "akolormedia/lukuma-cli",
         version: "v0.1.0-alpha.2",
       })}\n`,
     );
@@ -149,7 +149,7 @@ describe("release version sync (T-3.21.3)", () => {
     );
     const result = checkVersions(root);
     expect(result.ok).toBe(false);
-    expect(result.issues.join("\n")).toContain("bradbit-cli.json version");
+    expect(result.issues.join("\n")).toContain("lukuma-cli.json version");
     expect(result.issues.join("\n")).toContain("libro-kit version");
   });
 
@@ -188,7 +188,7 @@ describe("release version sync (T-3.21.3)", () => {
     expect(
       JSON.parse(read(root, "src-tauri/tauri.beta.conf.json")).version,
     ).toBe("0.2.0");
-    expect(read(root, "bradbit-cli.json")).toContain('"version": "v0.2.0-beta.1"');
+    expect(read(root, "lukuma-cli.json")).toContain('"version": "v0.2.0-beta.1"');
     expect(
       read(
         root,
@@ -203,7 +203,7 @@ describe("release version sync (T-3.21.3)", () => {
     expect(result.ok).toBe(true);
     expect(read(root, "versions.json")).toContain('"editor": "0.1.0"');
     expect(read(root, "package.json")).toContain('"version": "0.1.0"');
-    expect(read(root, "bradbit-cli.json")).toContain(
+    expect(read(root, "lukuma-cli.json")).toContain(
       '"version": "v0.1.0-alpha.3"',
     );
   });

@@ -123,7 +123,9 @@ pub struct RecentProject {
 }
 
 pub(crate) fn config_dir() -> Result<PathBuf, String> {
-    if let Ok(custom) = std::env::var("BRADBIT_CONFIG_DIR") {
+    let custom_dir =
+        std::env::var("LUKUMA_CONFIG_DIR").or_else(|_| std::env::var("BRADBIT_CONFIG_DIR"));
+    if let Ok(custom) = custom_dir {
         let p = PathBuf::from(custom);
         fs::create_dir_all(&p).map_err(|e| e.to_string())?;
         return Ok(p);

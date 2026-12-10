@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * Downloads the pinned bradbit-cli release as a Tauri sidecar.
+ * Downloads the pinned Lukuma CLI release as a Tauri sidecar.
  *
- * Tauri expects `src-tauri/binaries/bradbit-<target-triple>` for each target.
+ * Tauri expects `src-tauri/binaries/lukuma-<target-triple>` for each target.
  * The binaries are large, so they are not committed.
  *
  * Usage:
- *   npm run fetch:bradbit            # current macOS architecture
- *   npm run fetch:bradbit -- --all   # both arm64 and x64
- *   npm run fetch:bradbit -- --force # redownload even if the version matches
+ *   npm run fetch:lukuma            # current macOS architecture
+ *   npm run fetch:lukuma -- --all   # both arm64 and x64
+ *   npm run fetch:lukuma -- --force # redownload even if the version matches
  */
 
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
@@ -16,16 +16,16 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
-const config = JSON.parse(readFileSync(path.join(root, "bradbit-cli.json"), "utf8"))
+const config = JSON.parse(readFileSync(path.join(root, "lukuma-cli.json"), "utf8"))
 const binariesDir = path.join(root, "src-tauri", "binaries")
-const stampPath = path.join(binariesDir, ".bradbit-version")
+const stampPath = path.join(binariesDir, ".lukuma-version")
 const args = new Set(process.argv.slice(2))
 const force = args.has("--force")
 const all = args.has("--all")
 
 function hostTriple() {
   if (process.platform !== "darwin") {
-    throw new Error("bradbit sidecars are currently distributed for macOS only")
+    throw new Error("Lukuma sidecars are currently distributed for macOS only")
   }
   if (process.arch === "arm64") return "aarch64-apple-darwin"
   if (process.arch === "x64") return "x86_64-apple-darwin"
@@ -39,16 +39,16 @@ for (const target of targets) {
 
 mkdirSync(binariesDir, { recursive: true })
 const stamp = existsSync(stampPath) ? readFileSync(stampPath, "utf8").trim() : ""
-const upToDate = !force && stamp === config.version && targets.every((target) => existsSync(path.join(binariesDir, `bradbit-${target}`)))
+const upToDate = !force && stamp === config.version && targets.every((target) => existsSync(path.join(binariesDir, `lukuma-${target}`)))
 if (upToDate) {
-  console.log(`bradbit ${config.version} sidecar already present`)
+  console.log(`lukuma ${config.version} sidecar already present`)
   process.exit(0)
 }
 
 for (const target of targets) {
   const asset = config.assets[target]
   const url = `https://github.com/${config.repository}/releases/download/${config.version}/${asset}`
-  const output = path.join(binariesDir, `bradbit-${target}`)
+  const output = path.join(binariesDir, `lukuma-${target}`)
   process.stdout.write(`Downloading ${asset} (${target})... `)
   const response = await fetch(url)
   if (!response.ok) {
@@ -69,4 +69,4 @@ for (const target of targets) {
 }
 
 writeFileSync(stampPath, `${config.version}\n`)
-console.log(`bradbit ${config.version} sidecar ready in src-tauri/binaries`)
+console.log(`lukuma ${config.version} sidecar ready in src-tauri/binaries`)

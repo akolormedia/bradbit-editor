@@ -43,7 +43,7 @@ pub fn keychain_service() -> &'static str {
     keychain_service_for(channel())
 }
 
-/// XDG folders for the bundled `bradbit` runtime. They live under the app's
+/// XDG folders for the bundled `lukuma` runtime. They live under the app's
 /// channel-specific data folder, next to settings and workspace state.
 pub fn runtime_env(base: &Path) -> Vec<(String, String)> {
     let root = base.join("runtime");

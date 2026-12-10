@@ -1587,7 +1587,7 @@ export const backend = {
       return () => {};
     }
     const { listen } = await import("@tauri-apps/api/event");
-    return listen<OpenCodeEvent>("bradbit-opencode-event", (event) =>
+    return listen<OpenCodeEvent>("lukuma-opencode-event", (event) =>
       handler(event.payload),
     );
   },

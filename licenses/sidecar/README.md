@@ -12,5 +12,5 @@ The `bradbit` sidecar is a separate program built from
   FFmpeg build. The OpenTUI/FFmpeg notices are in [`../opentui/`](../opentui/).
 
 The sidecar source and build instructions are in the `lukuma-cli` repository.
-The version shipped by the editor is pinned in `bradbit-cli.json` at the
+The version shipped by the editor is pinned in `lukuma-cli.json` at the
 repository root.

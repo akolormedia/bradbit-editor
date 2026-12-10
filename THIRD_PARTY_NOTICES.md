@@ -33,14 +33,14 @@ The following components are licensed under the **Mozilla Public License 2.0** (
 
 ## Sidecar `bradbit` — OpenCode fork (MIT)
 
-The editor bundles a separate `bradbit` executable built from [`lukuma-cli`](https://github.com/akolormedia/lukuma-cli), a fork of [OpenCode](https://github.com/anomalyco/opencode).
+The editor bundles a separate `lukuma` executable built from [`lukuma-cli`](https://github.com/akolormedia/lukuma-cli), a fork of [OpenCode](https://github.com/anomalyco/opencode).
 
 - **Upstream copyright:** 2025 opencode and contributors.
 - **Lukuma changes:** copyright 2026 Akolormedia / Rafael Olivares.
 - **License:** MIT. Full text: [`licenses/sidecar/OPENCODE-LICENSE`](licenses/sidecar/OPENCODE-LICENSE).
 - **Attribution:** [`licenses/sidecar/OPENCODE-NOTICE`](licenses/sidecar/OPENCODE-NOTICE).
 - **Source:** <https://github.com/akolormedia/lukuma-cli>.
-- **Pinned version:** `v0.1.0-alpha.3` in [`bradbit-cli.json`](bradbit-cli.json).
+- **Pinned version:** `v0.1.0-alpha.3` in [`lukuma-cli.json`](lukuma-cli.json).
 
 The sidecar is a separate program. Its licenses do not change the MIT license of the editor.
 

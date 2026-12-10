@@ -36,7 +36,7 @@ describe("Lukuma brand source (T-3.22.2)", () => {
     expect(brand.target.dataDir).toBe("Lukuma Text Editor");
     expect(brand.target.keychain).toBe("io.lukuma.text");
     expect(brand.target.updaterKeychain).toBe("lukuma.updater");
-    expect(brand.target.cli).toBe("bradbit");
+    expect(brand.target.cli).toBe("lukuma");
     expect(brand.target.kitManifest).toBe("lukuma-kit.json");
   });
 

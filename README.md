@@ -97,7 +97,7 @@ Kit instructions are in English; the agent replies and writes in the language co
 - **Tauri v2 + Rust** for the native macOS shell, menus, file system, Keychain, PDF export and process management.
 - **CodeMirror 6** for the editor, Markdown/MDX and Fountain syntax, search and the writing workspace.
 - **libgit2** for local versions, diffs, branches and GitHub sync. No system Git or Command Line Tools.
-- **`bradbit` sidecar** (renamed to `lukuma` in the CLI ticket) for the agent runtime, built from [`lukuma-cli`](https://github.com/akolormedia/lukuma-cli), a fork of OpenCode.
+- **`lukuma` sidecar** for the agent runtime, built from [`lukuma-cli`](https://github.com/akolormedia/lukuma-cli), a fork of OpenCode.
 - **Project kits** in `.lukuma/` for agents, commands and skills; `.bradbit/` and `.opencode/` remain legacy-compatible.
 
 The editor is intentionally agnostic: scene, character and outline behavior belongs to the kit, not to the editor engine.
@@ -106,7 +106,7 @@ The editor is intentionally agnostic: scene, character and outline behavior belo
 
 ```bash
 npm install
-npm run fetch:bradbit      # download the sidecar for the current architecture
+npm run fetch:lukuma       # download the sidecar for the current architecture
 npm run tauri dev          # native app with hot reload
 ```
 
@@ -139,7 +139,7 @@ npm run tauri build -- --target universal-apple-darwin --config src-tauri/tauri.
 # DMG: src-tauri/target/universal-apple-darwin/release/bundle/dmg/
 ```
 
-The sidecar version and asset names are pinned in [`bradbit-cli.json`](bradbit-cli.json) until the CLI rename. Downloaded binaries live in `src-tauri/binaries/` and are not committed.
+The sidecar version and asset names are pinned in [`lukuma-cli.json`](lukuma-cli.json). Downloaded binaries live in `src-tauri/binaries/` and are not committed.
 
 ### Beta app
 
@@ -166,6 +166,6 @@ The app bundles third-party components under their own licenses, including:
 
 - **libgit2** — GPLv2 with linking exception (statically linked).
 - **Tauri CSS stack and DOMPurify** — MPL-2.0 (DOMPurify is distributed under its Apache-2.0 option).
-- **`bradbit` sidecar** — MIT, with OpenTUI/FFmpeg under LGPL-2.1-or-later.
+- **`lukuma` sidecar** — MIT, with OpenTUI/FFmpeg under LGPL-2.1-or-later.
 
 The complete notices, source links and full license texts are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and [`licenses/`](licenses/), and are bundled inside the app. Lukuma and the Lukuma mark are trademarks of Akolormedia.

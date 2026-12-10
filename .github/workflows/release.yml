@@ -103,7 +103,7 @@ jobs:
           test -n "$BIN"
           env -i PATH=/nonexistent HOME="$HOME" TMPDIR="$TMPDIR" "$BIN" git::
 
-      - name: Fetch universal Bradbit sidecar
+      - name: Fetch universal Lukuma sidecar
         run: npm run sidecar:universal
 
       - name: Build the universal beta app
@@ -137,7 +137,7 @@ jobs:
           APP="src-tauri/target/universal-apple-darwin/release/bundle/macos/$APP_NAME.app"
           ARCHIVE="$APP.tar.gz"
           MAIN="$APP/Contents/MacOS/lukuma-editor"
-          SIDECAR="$APP/Contents/MacOS/bradbit"
+          SIDECAR="$APP/Contents/MacOS/lukuma"
           test -x "$MAIN"
           test -x "$SIDECAR"
           test -f "$ARCHIVE"
@@ -264,7 +264,7 @@ jobs:
         run: |
           set -euo pipefail
           git fetch origin updates
-          WORKTREE="$RUNNER_TEMP/bradbit-updates"
+          WORKTREE="$RUNNER_TEMP/lukuma-updates"
           rm -rf "$WORKTREE"
           git worktree add --detach "$WORKTREE" FETCH_HEAD
           mkdir -p "$WORKTREE/${{ steps.meta.outputs.channel }}"
