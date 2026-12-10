@@ -56,7 +56,7 @@ pub const LEGACY: Identity = Identity {
     cargo_lib: "bradbit_editor_lib",
     binary: "bradbit-editor",
     repository: "akolormedia/bradbit-editor",
-    cli_repository: "akolormedia/lukuma-cli",
+    cli_repository: "akolormedia/bradbit-cli",
     updater_base_url: "https://raw.githubusercontent.com/akolormedia/bradbit-editor/updates",
     author_fallback: "Bradbit Writer <writer@bradbit.local>",
     docs_repository: "akolormedia/bradbit-project",
