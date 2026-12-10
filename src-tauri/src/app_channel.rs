@@ -1,12 +1,14 @@
 //! Stable/beta identity for data folders, Keychain items and the runtime.
 //!
-//! The release build sets `BRADBIT_CHANNEL=beta` for the beta bundle. Stable
-//! builds keep the historical names so existing installations do not move.
+//! The names themselves live in `brand.rs`; this module keeps the channel-aware
+//! API used by the rest of the app. The release build sets the channel env for
+//! the beta bundle. During the rename both the Bradbit and Lukuma env names are
+//! accepted.
 
 use std::path::{Path, PathBuf};
 
 pub fn channel() -> &'static str {
-    option_env!("BRADBIT_CHANNEL").unwrap_or("stable")
+    crate::brand::channel()
 }
 
 pub fn is_beta() -> bool {
@@ -15,11 +17,7 @@ pub fn is_beta() -> bool {
 
 /// User-facing app name for the channel.
 pub fn app_name_for(channel: &str) -> &'static str {
-    if channel == "beta" {
-        "Bradbit Editor Beta"
-    } else {
-        "Bradbit Editor"
-    }
+    crate::brand::app_name_for_channel(channel)
 }
 
 pub fn app_name() -> &'static str {
@@ -28,25 +26,17 @@ pub fn app_name() -> &'static str {
 
 /// Application Support folder name for the channel.
 pub fn data_dir_name_for(channel: &str) -> &'static str {
-    if channel == "beta" {
-        "Bradbit Beta"
-    } else {
-        "Bradbit"
-    }
+    crate::brand::data_dir_name_for_channel(channel)
 }
 
 pub fn data_dir_name() -> &'static str {
     data_dir_name_for(channel())
 }
 
-/// Keychain service for the channel. Stable keeps `bradbit`; beta gets its
-/// own namespace so the two apps cannot read or overwrite each other's keys.
+/// Keychain service for the channel. Stable and beta always have separate
+/// namespaces so the two apps cannot read or overwrite each other's keys.
 pub fn keychain_service_for(channel: &str) -> &'static str {
-    if channel == "beta" {
-        "bradbit.beta"
-    } else {
-        "bradbit"
-    }
+    crate::brand::keychain_service_for_channel(channel)
 }
 
 pub fn keychain_service() -> &'static str {
