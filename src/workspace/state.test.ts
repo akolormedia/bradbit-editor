@@ -86,11 +86,12 @@ describe("workspace tab state (Story 1.1)", () => {
     expect(state.tabs[1].name).toBe("b-nuevo.md");
   });
 
-  it("hides .git and .DS_Store always, and toggles .opencode / AGENTS.md visibility", () => {
+  it("hides .git and .DS_Store always, and toggles config folders visibility", () => {
     const sampleTree: FileTreeNode[] = [
       { name: ".git", path: ".git", isDir: true, isConfig: true, children: [] },
       { name: ".DS_Store", path: ".DS_Store", isDir: false, isConfig: true },
       { name: ".opencode", path: ".opencode", isDir: true, isConfig: true, children: [] },
+      { name: ".lukuma", path: ".lukuma", isDir: true, isConfig: true, children: [] },
       { name: "AGENTS.md", path: "AGENTS.md", isDir: false, isConfig: true },
       { name: "biblia", path: "biblia", isDir: true, isConfig: false, children: [] },
     ];
@@ -99,7 +100,12 @@ describe("workspace tab state (Story 1.1)", () => {
     expect(hiddenConfig.map((n) => n.name)).toEqual(["biblia"]);
 
     const visibleConfig = filterTreeNodes(sampleTree, true);
-    expect(visibleConfig.map((n) => n.name)).toEqual([".opencode", "AGENTS.md", "biblia"]);
+    expect(visibleConfig.map((n) => n.name)).toEqual([
+      ".opencode",
+      ".lukuma",
+      "AGENTS.md",
+      "biblia",
+    ]);
   });
 
   it("counts words and characters accurately with Unicode", () => {

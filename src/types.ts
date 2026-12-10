@@ -153,6 +153,26 @@ export interface UpdateProgress {
   total?: number | null;
 }
 
+export interface MigrationStatus {
+  legacyAvailable: boolean;
+  targetAvailable: boolean;
+  migrated: boolean;
+  markerPath: string;
+}
+
+export interface MigrationReport {
+  source: string;
+  target: string;
+  copied: number;
+  skipped: number;
+  alreadyMigrated: boolean;
+}
+
+export interface KeychainMigrationReport {
+  copied: number;
+  skipped: number;
+}
+
 export interface SearchContextLine {
   line: number;
   text: string;

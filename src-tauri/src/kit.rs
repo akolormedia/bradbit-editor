@@ -1,9 +1,10 @@
 //! Project kit discovery.
 //!
-//! Bradbit projects can ship agents, slash commands and skills in
-//! `.opencode/` (the OpenCode convention) or `.bradbit/`. This module reads
+//! Projects can ship agents, slash commands and skills in `.opencode/`
+//! (the OpenCode convention), `.bradbit/` or `.lukuma/`. This module reads
 //! their YAML frontmatter and exposes a small, stable catalog to the composer.
-//! `.bradbit` entries override `.opencode` entries with the same id.
+//! `.lukuma` entries override `.bradbit`, and `.bradbit` overrides `.opencode`,
+//! for the same id.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -82,7 +83,7 @@ pub fn discover(root: &str) -> Result<KitCatalog, String> {
     let mut commands = BTreeMap::new();
     let mut skills = BTreeMap::new();
 
-    for base in [".opencode", ".bradbit"] {
+    for base in [".opencode", ".bradbit", ".lukuma"] {
         let base_path = root.join(base);
         if !base_path.is_dir() {
             continue;
@@ -341,6 +342,26 @@ mod tests {
         assert_eq!(catalog.skills.len(), 1);
         assert_eq!(catalog.skills[0].id, "draft");
         assert_eq!(catalog.agents[0].path, ".bradbit/agents/guionista.md");
+    }
+
+    #[test]
+    fn discovers_lukuma_and_lets_it_override_legacy_kit_folders() {
+        let dir = tempdir().unwrap();
+        let root = dir.path();
+
+        for base in [".opencode", ".bradbit", ".lukuma"] {
+            fs::create_dir_all(root.join(base).join("agents")).unwrap();
+            fs::write(
+                root.join(base).join("agents/writer.md"),
+                format!("---\nname: writer\ndescription: Version {base}\n---\n"),
+            )
+            .unwrap();
+        }
+
+        let catalog = discover(root.to_str().unwrap()).unwrap();
+        assert_eq!(catalog.agents.len(), 1);
+        assert_eq!(catalog.agents[0].description, "Version .lukuma");
+        assert_eq!(catalog.agents[0].path, ".lukuma/agents/writer.md");
     }
 
     #[test]

@@ -32,7 +32,7 @@ pub fn is_always_hidden(name: &str) -> bool {
 pub fn is_config_entry(name: &str) -> bool {
     matches!(
         name,
-        ".opencode" | ".bradbit" | ".narra" | ".gitignore" | "AGENTS.md" | "CLAUDE.md"
+        ".opencode" | ".bradbit" | ".lukuma" | ".narra" | ".gitignore" | "AGENTS.md" | "CLAUDE.md"
     ) || (name.starts_with('.') && !is_always_hidden(name))
 }
 

@@ -820,14 +820,19 @@ class BradbitApp {
     this.primaryPaths = [];
     if (!this.folder || !isTauriEnvironment()) return;
     const root = this.folder.rootPath;
-    try {
-      const raw = await backend.readTextFile(root, "bradbit-kit.json");
+    let raw: string | null = null;
+    for (const name of ["lukuma-kit.json", "bradbit-kit.json"]) {
+      try {
+        raw = await backend.readTextFile(root, name);
+        break;
+      } catch {
+        raw = null;
+      }
+    }
+    if (raw !== null) {
       const manifest = parseContributionManifest(raw);
       this.symbolSources = symbolSourcesForLanguage(manifest, "fountain");
       this.primaryPaths = manifest?.contributes?.primaryPaths ?? [];
-    } catch {
-      this.symbolSources = [];
-      this.primaryPaths = [];
     }
     if (this.folder?.rootPath !== root) return;
     await this.refreshProjectSymbols();
@@ -6287,7 +6292,11 @@ class BradbitApp {
       void this.loadExpandedVersionDiffs();
     }
 
-    if (event.paths.includes("bradbit-kit.json")) {
+    if (
+      event.paths.some(
+        (path) => path === "lukuma-kit.json" || path === "bradbit-kit.json",
+      )
+    ) {
       void this.refreshProjectContributions();
     } else if (
       event.paths.some((path) => matchesAnySource(path, this.symbolSources))
@@ -6297,7 +6306,10 @@ class BradbitApp {
 
     if (
       event.paths.some(
-        (path) => path.startsWith(".opencode/") || path.startsWith(".bradbit/"),
+        (path) =>
+          path.startsWith(".opencode/") ||
+          path.startsWith(".bradbit/") ||
+          path.startsWith(".lukuma/"),
       )
     ) {
       await this.refreshKitCatalog();
