@@ -8,7 +8,7 @@ export interface UpdatePlatform {
 }
 
 /**
- * Bradbit's updater manifest. The standard Tauri fields are `version`, `notes`,
+ * Lukuma's updater manifest. The standard Tauri fields are `version`, `notes`,
  * `pub_date` and `platforms`; `channel` is the explicit guard that prevents a
  * stable app from installing a beta build (or the reverse).
  */

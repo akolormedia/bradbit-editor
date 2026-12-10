@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://updates.bradbit.io/schemas/updater-manifest.schema.json",
-  "title": "Bradbit updater manifest",
-  "description": "Channel-specific manifest consumed by the Bradbit updater contract. Every stable and beta release publishes its own latest.json.",
+  "$id": "https://updates.lukuma.io/schemas/updater-manifest.schema.json",
+  "title": "Lukuma updater manifest",
+  "description": "Channel-specific manifest consumed by the Lukuma updater contract. Every stable and beta release publishes its own latest.json.",
   "type": "object",
   "additionalProperties": false,
   "required": ["channel", "version", "platforms"],

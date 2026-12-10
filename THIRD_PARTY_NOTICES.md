@@ -1,6 +1,6 @@
 # Third-party notices
 
-**Bradbit Editor** is distributed under the **MIT license** (see [`LICENSE`](LICENSE)). This file lists the third-party components included in the app, the sidecar and the installer, and the licenses that apply to them.
+**Lukuma Text Editor** is distributed under the **MIT license** (see [`LICENSE`](LICENSE)). This file lists the third-party components included in the app, the sidecar and the installer, and the licenses that apply to them.
 
 The full license texts referenced here are in [`licenses/`](licenses/). They are copied into the macOS app bundle (`Contents/Resources`) so the notices travel with the binary.
 
@@ -12,7 +12,7 @@ The full license texts referenced here are in [`licenses/`](licenses/). They are
 - **Source:** <https://github.com/libgit2/libgit2>
 - **Full license text:** [`licenses/libgit2-COPYING`](licenses/libgit2-COPYING).
 
-Bradbit does **not** modify libgit2. If Bradbit ever ships a modified libgit2, those modifications will be published under the same terms. The source is available at the URL above for the lifetime of the distributed binary.
+Lukuma does **not** modify libgit2. If Lukuma ever ships a modified libgit2, those modifications will be published under the same terms. The source is available at the URL above for the lifetime of the distributed binary.
 
 ## Mozilla Public License 2.0 components
 
@@ -27,19 +27,19 @@ The following components are licensed under the **Mozilla Public License 2.0** (
 | `selectors` | 0.38.0 | CSS selector matching in the Tauri/webview stack. |
 
 - Full license text: [`licenses/MPL-2.0.txt`](licenses/MPL-2.0.txt).
-- These crates are used **unmodified**. If Bradbit modifies any MPL-2.0 file, the modified source will be published under MPL-2.0.
+- These crates are used **unmodified**. If Lukuma modifies any MPL-2.0 file, the modified source will be published under MPL-2.0.
 
-**DOMPurify** (3.4.17) is dual-licensed under **MPL-2.0 OR Apache-2.0**. Bradbit distributes it under the **Apache-2.0** option. Its license text is in [`licenses/DOMPurify-LICENSE`](licenses/DOMPurify-LICENSE).
+**DOMPurify** (3.4.17) is dual-licensed under **MPL-2.0 OR Apache-2.0**. Lukuma distributes it under the **Apache-2.0** option. Its license text is in [`licenses/DOMPurify-LICENSE`](licenses/DOMPurify-LICENSE).
 
 ## Sidecar `bradbit` — OpenCode fork (MIT)
 
-The editor bundles a separate `bradbit` executable built from [`bradbit-cli`](https://github.com/akolormedia/bradbit-cli), a fork of [OpenCode](https://github.com/anomalyco/opencode).
+The editor bundles a separate `bradbit` executable built from [`lukuma-cli`](https://github.com/akolormedia/lukuma-cli), a fork of [OpenCode](https://github.com/anomalyco/opencode).
 
 - **Upstream copyright:** 2025 opencode and contributors.
-- **Bradbit changes:** copyright 2026 Akolormedia / Rafael Olivares.
+- **Lukuma changes:** copyright 2026 Akolormedia / Rafael Olivares.
 - **License:** MIT. Full text: [`licenses/sidecar/OPENCODE-LICENSE`](licenses/sidecar/OPENCODE-LICENSE).
 - **Attribution:** [`licenses/sidecar/OPENCODE-NOTICE`](licenses/sidecar/OPENCODE-NOTICE).
-- **Source:** <https://github.com/akolormedia/bradbit-cli>.
+- **Source:** <https://github.com/akolormedia/lukuma-cli>.
 - **Pinned version:** `v0.1.0-alpha.3` in [`bradbit-cli.json`](bradbit-cli.json).
 
 The sidecar is a separate program. Its licenses do not change the MIT license of the editor.
@@ -79,7 +79,7 @@ The OpenTUI distribution also includes the following components; their notices a
 - **pulldown-cmark** 0.13: MIT. Markdown parser used by the A4 book PDF export; license text in [`licenses/pulldown-cmark-LICENSE`](licenses/pulldown-cmark-LICENSE).
 - **OpenSSL / `openssl-sys`:** Apache-2.0. Used only to satisfy the `git2` HTTPS build; on macOS the final app uses **SecureTransport** and does not link OpenSSL.
 - The remaining crates are MIT, Apache-2.0, BSD, ISC, Zlib, Unicode-3.0 or compatible dual licenses. The full resolved set is in [`src-tauri/Cargo.lock`](src-tauri/Cargo.lock); there are **no GPL, AGPL or SSPL components** other than libgit2.
-- `r-efi` declares `MIT OR Apache-2.0 OR LGPL-2.1-or-later`; Bradbit uses the MIT/Apache option.
+- `r-efi` declares `MIT OR Apache-2.0 OR LGPL-2.1-or-later`; Lukuma uses the MIT/Apache option.
 
 ### JavaScript / npm
 
@@ -93,10 +93,10 @@ The OpenTUI distribution also includes the following components; their notices a
 
 ## Source code and relinking
 
-The app is distributed as an ad-hoc signed, non-notarized macOS bundle. The source code for Bradbit Editor is available at <https://github.com/akolormedia/bradbit-editor>. The source for the sidecar is available at <https://github.com/akolormedia/bradbit-cli>.
+The app is distributed as an ad-hoc signed, non-notarized macOS bundle. The source code for Lukuma Text Editor is available at <https://github.com/akolormedia/lukuma-editor>. The source for the sidecar is available at <https://github.com/akolormedia/lukuma-cli>.
 
-For libgit2, OpenTUI and FFmpeg, use the source links above. If you need help obtaining the exact source corresponding to a released binary, open an issue at <https://github.com/akolormedia/bradbit-editor/issues>.
+For libgit2, OpenTUI and FFmpeg, use the source links above. If you need help obtaining the exact source corresponding to a released binary, open an issue at <https://github.com/akolormedia/lukuma-editor/issues>.
 
 ## No warranty
 
-The third-party components are provided under their respective licenses, without warranty. Bradbit's MIT license applies only to Bradbit's original code; it does not override the terms of the third-party licenses listed here.
+The third-party components are provided under their respective licenses, without warranty. Lukuma's MIT license applies only to Lukuma's original code; it does not override the terms of the third-party licenses listed here.

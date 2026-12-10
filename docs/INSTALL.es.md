@@ -1,8 +1,8 @@
-# Instalar Bradbit Editor en macOS
+# Instalar Lukuma Text Editor en macOS
 
 [English](INSTALL.md) · [Volver al README](../README.md)
 
-Bradbit Editor es una aplicación de escritorio para macOS, distribuida como build **universal** para **Apple Silicon e Intel**. Está firmada de forma ad-hoc pero **no está notarizada**, así que el primer arranque necesita una confirmación adicional de macOS.
+Lukuma Text Editor es una aplicación de escritorio para macOS, distribuida como build **universal** para **Apple Silicon e Intel**. Está firmada de forma ad-hoc pero **no está notarizada**, así que el primer arranque necesita una confirmación adicional de macOS.
 
 ## Requisitos
 
@@ -14,9 +14,9 @@ Bradbit Editor es una aplicación de escritorio para macOS, distribuida como bui
 
 ## 1. Descargar
 
-1. Abre la página oficial de releases: <https://github.com/akolormedia/bradbit-editor/releases/latest>.
-2. Descarga el último archivo terminado en **`_universal.dmg`**, por ejemplo:
-   `Bradbit Editor_0.1.0-alpha.5_universal.dmg`.
+1. Abre la página oficial de releases: <https://github.com/akolormedia/lukuma-editor/releases>.
+2. Durante la beta de `0.1.0`, elige la **Pre-release** más reciente y descarga el archivo terminado en **`_universal.dmg`**, por ejemplo:
+   `Lukuma.Text.Editor_0.1.0-alpha.5_universal.dmg`.
 3. Descarga solo desde la página oficial de releases. No uses copias de terceros.
 
 > **Software alpha/beta:** mantén copias de seguridad de tus proyectos. La app incluye historial de versiones, pero todavía es software temprano.
@@ -24,18 +24,18 @@ Bradbit Editor es una aplicación de escritorio para macOS, distribuida como bui
 ## 2. Instalar
 
 1. Haz doble clic en el `.dmg` para abrirlo.
-2. Arrastra **Bradbit Editor** a la carpeta **Aplicaciones**.
+2. Arrastra **Lukuma Text Editor** a la carpeta **Aplicaciones**.
 3. Expulsa la imagen de disco.
-4. Abre **Bradbit Editor** desde Aplicaciones (o Spotlight).
+4. Abre **Lukuma Text Editor** desde Aplicaciones (o Spotlight).
 
 ## 3. Primer arranque: «Abrir de todos modos»
 
-Como la app aún no está notarizada, macOS bloquea el primer arranque con un mensaje parecido a *«Apple no ha podido verificar que Bradbit Editor no contiene software malicioso»*. Es lo esperado.
+Como la app aún no está notarizada, macOS bloquea el primer arranque con un mensaje parecido a *«Apple no ha podido verificar que Lukuma Text Editor no contiene software malicioso»*. Es lo esperado.
 
 1. Intenta abrir la app una vez y cierra el aviso.
 2. Abre **Ajustes del Sistema → Privacidad y seguridad**.
 3. Baja hasta la sección **Seguridad**.
-4. Pulsa **Abrir de todos modos** junto al mensaje de Bradbit Editor.
+4. Pulsa **Abrir de todos modos** junto al mensaje de Lukuma Text Editor.
 5. Escribe la contraseña del Mac si te la pide y pulsa **Abrir**.
 
 Los siguientes arranques funcionarán con normalidad.
@@ -45,7 +45,7 @@ En versiones anteriores de macOS también puedes hacer **clic derecho en la app 
 ## 4. Primeros pasos
 
 1. Abre una carpeta o crea un proyecto desde la pantalla de bienvenida.
-2. Revisa la tarjeta **Primeros pasos**: motor Bradbit, historial, modelo de IA y plantillas.
+2. Revisa la tarjeta **Primeros pasos**: motor Lukuma, historial, modelo de IA y plantillas.
 3. Para usar el chat, pulsa **Conectar modelo** y sigue el asistente. Las claves se guardan en el **Keychain** de macOS, nunca en el proyecto.
 4. Usa **Versiones** para guardar una versión, revisar cambios, restaurar un archivo o crear borradores paralelos. No hace falta instalar Git.
 
@@ -55,7 +55,7 @@ En versiones anteriores de macOS también puedes hacer **clic derecho en la app 
 
 Usa **Ajustes del Sistema → Privacidad y seguridad → Abrir de todos modos**. Si el botón no aparece, intenta abrir la app otra vez y vuelve a esa pantalla. En sistemas anteriores, haz clic derecho en la app y elige **Abrir**.
 
-### «Bradbit Editor está dañado y no se puede abrir»
+### «Lukuma Text Editor está dañado y no se puede abrir»
 
 Normalmente significa que la descarga está incompleta o que es un alpha antiguo con una firma inválida.
 
@@ -67,13 +67,13 @@ No uses un DMG alpha antiguo. Si el mensaje continúa con la última versión, a
 
 ### La app se abre pero no aparece ninguna ventana
 
-1. Cierra Bradbit Editor por completo (`⌘Q`) y vuelve a abrirlo.
+1. Cierra Lukuma Text Editor por completo (`⌘Q`) y vuelve a abrirlo.
 2. Confirma que tienes macOS 13 o posterior.
 3. Si sigue fallando, abre un issue con tu versión de macOS, modelo de Mac y versión de la app.
 
-### «The Bradbit agent runtime was not found» / «No se encontró el runtime de Bradbit»
+### «The Lukuma agent runtime was not found» / «No se encontró el runtime de Lukuma»
 
-El runtime `bradbit` está dentro del bundle de la app. Reinstala desde el DMG y no muevas el ejecutable fuera de `Bradbit Editor.app`. Si compilas desde el código, ejecuta `npm run fetch:bradbit`.
+El runtime `bradbit` incluido (se renombrará a `lukuma` más adelante) está dentro del bundle de la app. Reinstala desde el DMG y no muevas el ejecutable fuera de `Lukuma Text Editor.app`. Si compilas desde el código, ejecuta `npm run fetch:bradbit`.
 
 ### La conexión con el modelo falla
 
@@ -94,22 +94,22 @@ El historial está incluido en la app y no usa el Git del sistema. Comprueba que
 ## Seguridad y privacidad
 
 - La app está **firmada de forma ad-hoc pero no notarizada** porque todavía no hay Apple Developer Program. Por eso hay que usar **Abrir de todos modos** una vez.
-- Bradbit no requiere cuenta. Los proyectos se quedan en tu Mac.
+- Lukuma no requiere cuenta. Los proyectos se quedan en tu Mac.
 - Las claves de los proveedores de IA se guardan en el **Keychain de macOS** y solo se envían al proveedor que configures.
 - La red se usa para las peticiones de IA y, si lo eliges, para GitHub.
 - La app busca actualizaciones solo cuando eliges **Buscar actualizaciones…** en el menú. Los paquetes están firmados y cada app se mantiene en su canal: la estable nunca instala una beta y la beta nunca instala la estable.
 
 ## Desinstalar
 
-1. Cierra Bradbit Editor.
-2. Arrastra **Bradbit Editor** de Aplicaciones a la Papelera.
-3. Opcional: borra los ajustes y las plantillas de `~/Library/Application Support/Bradbit`.
-4. Opcional: borra las claves guardadas desde **Acceso a Llaveros** (busca `bradbit`).
+1. Cierra Lukuma Text Editor.
+2. Arrastra **Lukuma Text Editor** de Aplicaciones a la Papelera.
+3. Opcional: borra los ajustes y las plantillas de `~/Library/Application Support/Lukuma Text Editor`.
+4. Opcional: borra las claves guardadas desde **Acceso a Llaveros** (busca `io.lukuma.text`).
 
 ## Ayuda
 
-- Issues: <https://github.com/akolormedia/bradbit-editor/issues>
+- Issues: <https://github.com/akolormedia/lukuma-editor/issues>
 - Changelog: [`CHANGELOG.md`](../CHANGELOG.md)
 - Compilar desde el código: consulta el [README](../README.md#installation-alpha).
 
-Al reportar un problema, incluye tu versión de macOS, modelo de Mac (Apple Silicon o Intel), versión de Bradbit y el mensaje exacto.
+Al reportar un problema, incluye tu versión de macOS, modelo de Mac (Apple Silicon o Intel), versión de Lukuma y el mensaje exacto.

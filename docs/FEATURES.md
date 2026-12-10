@@ -2,10 +2,10 @@
 
 [Back to the README](../README.md)
 
-Bradbit Editor is a desktop writing room. This page keeps the detailed,
+Lukuma Text Editor is a desktop writing room. This page keeps the detailed,
 task-by-task feature inventory; the README gives the short version.
 
-- **Integrated chat with the Bradbit agent runtime (`T-2.1.1`):**
+- **Integrated chat with the Lukuma agent runtime (`T-2.1.1`):**
   - Layout in the style of `opencode-desktop`: **writing session on the left** and the `EditorWorkspace` on the right, with a resizable divider.
   - The **Chat** and **Editor** icons in the top bar show or hide each panel without losing the CodeMirror state. When one is hidden, the other uses the full window width, with messages and composer centered.
   - **Multiple session tabs** with `+`, switching and closing. Each tab keeps its history, generation state and composer draft.
@@ -14,29 +14,29 @@ task-by-task feature inventory; the README gives the short version.
   - Composer with **Enter to send**, **Shift+Enter** for a new line, and a **Stop** button during generation.
   - **Live tools with permissions (`T-2.1.3`):** compact cards for `read`, `edit`, `write`, `shell`, searches and skills, with running, completed and error status and expandable input and result details. Clicking a file that was read or edited opens it in the editor; if the tool changed it, the button opens its **Diff** directly. When the runtime asks for permission, a card offers **Allow once**, **Always allow** or **Reject**.
   - **Interactive questions (`T-2.1.4`):** when the agent uses the `question` tool, a card appears with options, free text and multiple fields. After answering, the card shows **Answered** or **Cancelled**, stays in the chat history and no longer occupies a fixed area above the composer.
-  - **Project kit (`T-2.2.1`/`T-2.2.2`):** discovers agents, commands and skills from `.bradbit/` (and legacy `.opencode/`), and updates automatically when the kit changes. The composer offers command autocomplete with **`/`**, attachments with **`@`** (skills, narrative entities and files) or the **＋** button, and the editor's **↗** button sends the current selection to the active chat.
+  - **Project kit (`T-2.2.1`/`T-2.2.2`):** discovers agents, commands and skills from `.lukuma/` (and legacy `.opencode/`), and updates automatically when the kit changes. The composer offers command autocomplete with **`/`**, attachments with **`@`** (skills, narrative entities and files) or the **＋** button, and the editor's **↗** button sends the current selection to the active chat.
   - **Narrative context mentions (`T-3.19.2`/`T-3.19.3`):** the **`@`** menu groups skills, characters/locations from the kit's symbol sources and project files. Names, aliases and accents resolve to a canonical slug (or `kind/slug` when a skill or two entities would collide), the picker shows whether a sheet exists, and resolved entities stay as chips in the user message. Each message attaches at most three entities (2,000 characters each, 8,000 total) with the sheet path, frontmatter and excerpt—or the lines where the entity appears in the active document; the raw block never appears in the chat.
   - **Composer in the style of `opencode-desktop` (`T-2.2.3`):** a single panel with a helpful placeholder, a **model** picker with search, recents and provider grouping, a separate **effort/variant** picker, the **↑** send button, and a **＋** menu with a context file, command, kit agent and **Manage models**. In *Settings → Manage models* you can search and enable or disable which models appear. Visibility and recents are saved in the settings.
   - **Integrated terminal (`T-2.3.1`):** the **`>_`** button in the bottom bar switches between **Chat / Terminal** in the left column, without losing the editor or the buffer. Native PTY in Rust with a **Shell / opencode / claude / custom command** picker, automatic resize, restart and clear. The session closes when the folder closes.
   - **Minimal top bar and application menu (`T-2.4.2`):** the project title and the **Chat/Editor** toggles live at the top. File, edit, view and settings actions are grouped in a dropdown menu with shortcuts. The left panel and terminal toggles are in the bottom bar, next to the branch.
   - **Chat and editor surfaces (`T-2.4.3`):** Chat/Terminal and the `EditorWorkspace` are two independent panels with a border, radius and spacing over the app background, in the style of `opencode-desktop`. The tree and the document share the editor surface, and the dividers keep the drag-relative resize.
   - Shows connection status, actionable errors and context/token usage, and keeps the session history while you switch files.
-  - Uses the project's `.bradbit/` kit, agents and models through the bundled `bradbit` sidecar. Bradbit does not store model keys in the project.
+  - Uses the project's `.lukuma/` kit, agents and models through the bundled `bradbit` sidecar. Lukuma does not store model keys in the project.
   - **BYOK:** *Settings → AI and models* connects DeepSeek, OpenRouter, OpenAI, Anthropic, OpenCode or a custom OpenAI-compatible endpoint. The guided **Connect a model** wizard links to each provider's key page, tests the key with a real request and only then saves it to the macOS Keychain. Keys are injected into the sidecar at launch and never written to the project.
 
-- **Native macOS menu (`Story 1.1.1`):** the system menu bar includes **Bradbit Editor, File, Edit, View and Window**:
+- **Native macOS menu (`Story 1.1.1`):** the system menu bar includes **Lukuma Text Editor, File, Edit, View and Window**:
   - *File:* Open folder (`⌘O`), Open recent, New project (`⇧⌘N`), Save as template, Open templates folder, Quick open (`⌘P`), New file (`⌘N`), Save (`⌘S`), Export PDF (`⌘E`) and Close tab (`⌘W`).
   - *Edit:* Undo and Redo connected to each tab's history, Bold (`⌘B`) and Italic (`⌘I`) in Markdown/MDX, Cut, Copy, Paste and Select all, Find (`⌘F`), Find and replace (`⌥⌘F`) and Find in project (`⌘⇧F`).
   - *View:* Show or hide the explorer (`⌘⇧E`), Preview (`⌘⌥P`), Word wrap, Line numbers and Full screen.
   - *Window:* Minimize, Zoom and Bring all to front.
   - Items are enabled, disabled and checked according to the real state, and labels change with the language.
 - **Any folder is a project:** open any folder on disk without proprietary configuration files (`project.yaml`).
-- **Welcome screen and recent projects:** open folders from disk or reopen any recent project in one click. A non-blocking **Getting started** card checks the Bradbit engine, the bundled libgit2 version, the configured AI provider/model and the available templates, with a guided **Connect a model** flow and a shortcut to new projects. Writing never waits for an AI provider.
+- **Welcome screen and recent projects:** open folders from disk or reopen any recent project in one click. A non-blocking **Getting started** card checks the Lukuma engine, the bundled libgit2 version, the configured AI provider/model and the available templates, with a guided **Connect a model** flow and a shortcut to new projects. Writing never waits for an AI provider.
 - **Writing kits and language (`T-3.4.x`):** three kits bundled: **Screenwriting**, **Novel** and **Advertising campaigns**. Instructions are in English; the agent replies and writes in the language configured in the app, with Spanish command aliases (`/escena`, `/capitulo`, `/cliente`, ...). The general Git assistant provides `/save-version`, `/history`, `/git-guide` and `/branch` in every project, with explicit approval before commits, branches, merges or pushes.
 - **New project and templates (`T-1.3.2`):**
   - **New project (`⇧⌘N`)** from the welcome screen, the top bar or the *File* menu: choose a template, a name and a destination folder.
-  - Built-in templates: **Screenwriting (`guionista-kit`)**, with bible, structure, script, research, agents, commands and skills; **Novel (`libro-kit`)**; **Advertising campaigns (`campaign-kit`)**; and **Blank project**. Each kit carries a `bradbit-kit.json` manifest.
-  - **User templates:** any folder in `~/Library/Application Support/Bradbit/templates/` appears automatically in the template picker.
+  - Built-in templates: **Screenwriting (`guionista-kit`)**, with bible, structure, script, research, agents, commands and skills; **Novel (`libro-kit`)**; **Advertising campaigns (`campaign-kit`)**; and **Blank project**. Each kit carries a `lukuma-kit.json` manifest.
+  - **User templates:** any folder in `~/Library/Application Support/Lukuma/templates/` appears automatically in the template picker.
   - When the project is created, **history (Git)** is initialized automatically with the bundled engine, and the app opens the resulting folder.
   - **Save current project as template…** and **Open templates folder**, from the modal and the *File* menu.
 - **Resizable and collapsible side explorer (`⌘⇧E`):**
@@ -73,7 +73,7 @@ task-by-task feature inventory; the README gives the short version.
   - Also works with unsaved changes: the Diff shows the live text of the tab, and discarding removes both the draft and the changes on disk.
 - **Versions panel (`T-1.4.4`):**
   - **Versions** section of the side selector, also available with **`⌘⌥G`**.
-  - **Save version:** summarizes pending changes, lets you write the summary, and signs the commit with the configured version author; if none is set, it uses `Bradbit Writer <writer@bradbit.local>`.
+  - **Save version:** summarizes pending changes, lets you write the summary, and signs the commit with the configured version author; if none is set, it uses `Lukuma Writer <writer@lukuma.local>`.
   - **Current changes:** a readable list of *Edited*, *New*, *Deleted*, *Renamed* or *Conflict* files. Each row opens its Diff and offers discard or restore.
   - **Version history and branches:** a timeline of commits with date and author plus a lane graph showing parallel drafts, merges and branch labels. Expanding a version lets you inspect its files and restore any of them without leaving the editor.
   - **Parallel drafts:** a list of Git branches, creation of a new draft from the current version, and switching drafts with a safe reload of open tabs.
@@ -109,4 +109,4 @@ task-by-task feature inventory; the README gives the short version.
   - The header above the editor shows the active file's name and path, with **Copy**, **Preview / Edit** (Markdown and Fountain) and **PDF** (Fountain) actions.
   - Rendered and sanitized Markdown/MDX preview (`⌘⌥P`), with headings, lists, quotes, code, tables and links. The reading view is monochrome so the document reads like a manuscript; links keep an underline and only use the accent color on hover.
   - External links open in the browser. Relative project links open directly in the editor.
-- **Application settings (`⌘,`, `T-2.4.4`):** a window with a search field and categories on the left (General, Appearance, Editor, Files & search, Terminal, Git, GitHub, AI & models). Includes language, light/dark/system mode, color themes (Bradbit, Nord, Solarized, Gruvbox) with light and dark variants, font size (`12`–`24` px), word wrap, line numbers, configuration files, the default terminal command, the Git author, the GitHub account and model management.
+- **Application settings (`⌘,`, `T-2.4.4`):** a window with a search field and categories on the left (General, Appearance, Editor, Files & search, Terminal, Git, GitHub, AI & models). Includes language, light/dark/system mode, color themes (Lukuma, Nord, Solarized, Gruvbox) with light and dark variants, font size (`12`–`24` px), word wrap, line numbers, configuration files, the default terminal command, the Git author, the GitHub account and model management.

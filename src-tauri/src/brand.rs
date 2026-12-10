@@ -86,7 +86,7 @@ pub const TARGET: Identity = Identity {
     cargo_lib: "lukuma_editor_lib",
     binary: "lukuma-editor",
     repository: "akolormedia/lukuma-editor",
-    cli_repository: "akolormedia/bradbit-cli",
+    cli_repository: "akolormedia/lukuma-cli",
     updater_base_url: "https://raw.githubusercontent.com/akolormedia/lukuma-editor/updates",
     author_fallback: "Lukuma Writer <writer@lukuma.local>",
     docs_repository: "akolormedia/lukuma-project",

@@ -53,7 +53,7 @@ describe("licenses and third-party notices (T-3.6.3)", () => {
     expect(notices).toContain("OpenTUI 0.8.1");
     expect(notices).toContain("FFmpeg 9.0.2");
     expect(notices).toContain("LGPL-2.1-or-later");
-    expect(notices).toContain("https://github.com/akolormedia/bradbit-cli");
+    expect(notices).toContain("https://github.com/akolormedia/lukuma-cli");
     expect(notices).toContain("https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz");
   });
 
