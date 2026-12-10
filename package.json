@@ -14,6 +14,7 @@
     "tauri": "tauri",
     "fetch:bradbit": "node scripts/fetch-bradbit.mjs",
     "version:check": "node scripts/version.mjs --check",
+    "brand:check": "node scripts/brand.mjs --check",
     "version:write": "node scripts/version.mjs --write",
     "version:set": "node scripts/version.mjs --set",
     "tauri:beta": "BRADBIT_CHANNEL=beta tauri build --config src-tauri/tauri.beta.conf.json",

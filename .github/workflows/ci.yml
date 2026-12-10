@@ -43,6 +43,9 @@ jobs:
       - name: Check release versions
         run: npm run version:check
 
+      - name: Check brand names
+        run: npm run brand:check
+
       - name: Unit tests
         run: npm test
 

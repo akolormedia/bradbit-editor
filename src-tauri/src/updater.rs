@@ -11,22 +11,11 @@ use tauri::{AppHandle, Emitter, State};
 use tauri_plugin_updater::{Update, UpdaterExt};
 use url::Url;
 
-/// Moving manifests live on the `updates` branch so the URL stays stable
-/// across releases. The branch is written by the release workflow.
-const DEFAULT_UPDATER_BASE_URL: &str =
-    "https://raw.githubusercontent.com/akolormedia/bradbit-editor/updates";
-
-fn base_url() -> &'static str {
-    option_env!("BRADBIT_UPDATER_BASE_URL").unwrap_or(DEFAULT_UPDATER_BASE_URL)
-}
-
-/// The channel is derived from the app identity, never from user input.
+/// The moving manifests live on the `updates` branch so the URL stays stable
+/// across releases. The branch is written by the release workflow; the base
+/// URL and bundle IDs come from `brand.rs` during the rename.
 pub fn channel_from_bundle_id(bundle_id: &str) -> Option<&'static str> {
-    match bundle_id {
-        "com.bradbit.editor" => Some("stable"),
-        "com.bradbit.editor.beta" => Some("beta"),
-        _ => None,
-    }
+    crate::brand::channel_from_bundle_id(bundle_id).map(|(_, channel)| channel)
 }
 
 pub fn channel(app: &AppHandle) -> Result<&'static str, String> {
@@ -82,7 +71,7 @@ pub async fn check_for_updates(
 ) -> Result<UpdateInfo, String> {
     let channel = channel(&app)?;
     let current_version = app.package_info().version.to_string();
-    let endpoint = manifest_url(base_url(), channel);
+    let endpoint = manifest_url(crate::brand::updater_base_url(), channel);
     let url = Url::parse(&endpoint).map_err(|error| format!("Invalid updater URL: {error}"))?;
 
     let update = app
@@ -193,6 +182,8 @@ mod tests {
             channel_from_bundle_id("com.bradbit.editor.beta"),
             Some("beta")
         );
+        assert_eq!(channel_from_bundle_id("io.lukuma.text"), Some("stable"));
+        assert_eq!(channel_from_bundle_id("io.lukuma.text.beta"), Some("beta"));
         assert_eq!(channel_from_bundle_id("com.example.other"), None);
     }
 }

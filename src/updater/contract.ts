@@ -1,3 +1,5 @@
+import { identityForBundleId } from "../brand";
+
 export type UpdateChannel = "stable" | "beta";
 
 export interface UpdatePlatform {
@@ -41,14 +43,13 @@ export interface SemVer {
 const SEMVER =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/;
 
-const STABLE_BUNDLE_ID = "com.bradbit.editor";
-const BETA_BUNDLE_ID = "com.bradbit.editor.beta";
-
-/** The channel is derived from the app identity, never from user input. */
+/**
+ * The channel is derived from the app identity, never from user input.
+ * Both the legacy Bradbit and target Lukuma bundle IDs are recognized during
+ * the rename; an unknown identifier fails closed.
+ */
 export function channelFromBundleId(bundleId: string): UpdateChannel | null {
-  if (bundleId === STABLE_BUNDLE_ID) return "stable";
-  if (bundleId === BETA_BUNDLE_ID) return "beta";
-  return null;
+  return identityForBundleId(bundleId)?.channel ?? null;
 }
 
 /** Builds the channel-specific manifest URL from a configurable HTTPS base. */

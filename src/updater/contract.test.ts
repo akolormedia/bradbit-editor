@@ -38,6 +38,8 @@ describe("updater contract (T-3.21.6)", () => {
   it("derives the channel from the bundle identifier", () => {
     expect(channelFromBundleId("com.bradbit.editor")).toBe("stable");
     expect(channelFromBundleId("com.bradbit.editor.beta")).toBe("beta");
+    expect(channelFromBundleId("io.lukuma.text")).toBe("stable");
+    expect(channelFromBundleId("io.lukuma.text.beta")).toBe("beta");
     expect(channelFromBundleId("com.example.other")).toBeNull();
   });
 

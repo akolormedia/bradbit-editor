@@ -1,5 +1,6 @@
 pub mod app_channel;
 pub mod book_pdf;
+pub mod brand;
 pub mod byok;
 pub mod cancel;
 pub mod docx_export;
