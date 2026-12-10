@@ -99,7 +99,7 @@ jobs:
 
       - name: Verify Git tests run without system Git
         run: |
-          BIN=$(find src-tauri/target/debug/deps -maxdepth 1 -type f -perm -111 -name 'bradbit_editor_lib-*' -print0 | xargs -0 stat -f '%m %N' | sort -nr | head -1 | cut -d' ' -f2-)
+          BIN=$(find src-tauri/target/debug/deps -maxdepth 1 -type f -perm -111 -name 'lukuma_editor_lib-*' -print0 | xargs -0 stat -f '%m %N' | sort -nr | head -1 | cut -d' ' -f2-)
           test -n "$BIN"
           env -i PATH=/nonexistent HOME="$HOME" TMPDIR="$TMPDIR" "$BIN" git::
 
