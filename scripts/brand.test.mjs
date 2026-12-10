@@ -13,18 +13,18 @@ import {
 } from "./brand.mjs";
 
 describe("Lukuma brand source (T-3.22.2)", () => {
-  it("loads the current legacy identity without changing behavior", () => {
+  it("activates the Lukuma identity", () => {
     const brand = readBrand();
     const active = activeIdentity(brand);
-    expect(brand.active).toBe("legacy");
-    expect(active.product).toBe("Bradbit Editor");
-    expect(active.bundleId).toBe("com.bradbit.editor");
-    expect(appNameFor(active, "beta")).toBe("Bradbit Editor Beta");
-    expect(dataDirFor(active, "stable")).toBe("Bradbit");
-    expect(dataDirFor(active, "beta")).toBe("Bradbit Beta");
-    expect(keychainFor(active, "stable")).toBe("bradbit");
-    expect(keychainFor(active, "beta")).toBe("bradbit.beta");
-    expect(bundleIdFor(active, "beta")).toBe("com.bradbit.editor.beta");
+    expect(brand.active).toBe("target");
+    expect(active.product).toBe("Lukuma Text Editor");
+    expect(active.bundleId).toBe("io.lukuma.text");
+    expect(appNameFor(active, "beta")).toBe("Lukuma Text Editor Beta");
+    expect(dataDirFor(active, "stable")).toBe("Lukuma Text Editor");
+    expect(dataDirFor(active, "beta")).toBe("Lukuma Text Editor Beta");
+    expect(keychainFor(active, "stable")).toBe("io.lukuma.text");
+    expect(keychainFor(active, "beta")).toBe("io.lukuma.text.beta");
+    expect(bundleIdFor(active, "beta")).toBe("io.lukuma.text.beta");
   });
 
   it("defines the approved Lukuma target values", () => {
@@ -36,7 +36,7 @@ describe("Lukuma brand source (T-3.22.2)", () => {
     expect(brand.target.dataDir).toBe("Lukuma Text Editor");
     expect(brand.target.keychain).toBe("io.lukuma.text");
     expect(brand.target.updaterKeychain).toBe("lukuma.updater");
-    expect(brand.target.cli).toBe("lukuma");
+    expect(brand.target.cli).toBe("bradbit");
     expect(brand.target.kitManifest).toBe("lukuma-kit.json");
   });
 
@@ -62,13 +62,13 @@ describe("Lukuma brand source (T-3.22.2)", () => {
   it("checks the repository config against the active identity", () => {
     const result = checkProject();
     expect(result.ok, result.issues.join("\n")).toBe(true);
-    expect(result.identity?.product).toBe("Bradbit Editor");
+    expect(result.identity?.product).toBe("Lukuma Text Editor");
   });
 
   it("parses the Cargo package and library names", () => {
-    const cargo = `[package]\nname = "bradbit-editor"\nversion = "0.1.0"\n\n[lib]\nname = "bradbit_editor_lib"\n`;
-    expect(cargoPackageName(cargo)).toBe("bradbit-editor");
-    expect(cargoLibName(cargo)).toBe("bradbit_editor_lib");
+    const cargo = `[package]\nname = "lukuma-editor"\nversion = "0.1.0"\n\n[lib]\nname = "lukuma_editor_lib"\n`;
+    expect(cargoPackageName(cargo)).toBe("lukuma-editor");
+    expect(cargoLibName(cargo)).toBe("lukuma_editor_lib");
     expect(cargoPackageName("[dependencies]\n")).toBeNull();
   });
 });

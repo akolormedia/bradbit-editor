@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Bradbit Editor",
+  "productName": "Lukuma Text Editor",
   "version": "0.1.0-alpha.5",
-  "identifier": "com.bradbit.editor",
+  "identifier": "io.lukuma.text",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Bradbit Editor",
+        "title": "Lukuma Text Editor",
         "width": 1240,
         "height": 800,
         "minWidth": 720,

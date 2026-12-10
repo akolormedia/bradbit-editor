@@ -6507,7 +6507,7 @@ class BradbitApp {
     }
 
     const title = active.name.replace(/\.(md|mdx|markdown)$/i, "");
-    const author = effectiveGitAuthor(this.settings).name || "Bradbit Writer";
+    const author = effectiveGitAuthor(this.settings).name || "Lukuma Writer";
 
     try {
       const output = await backend.exportMarkdownDocx(
@@ -6537,7 +6537,7 @@ class BradbitApp {
     }
 
     const title = active.name.replace(/\.(md|mdx|markdown)$/i, "");
-    const author = effectiveGitAuthor(this.settings).name || "Bradbit Writer";
+    const author = effectiveGitAuthor(this.settings).name || "Lukuma Writer";
 
     try {
       const output = await backend.exportMarkdownEpub(
@@ -6561,7 +6561,7 @@ class BradbitApp {
       return;
     }
     const lang = this.settings.language;
-    const author = effectiveGitAuthor(this.settings).name || "Bradbit Writer";
+    const author = effectiveGitAuthor(this.settings).name || "Lukuma Writer";
 
     try {
       const result = await backend.exportFolderPdf(

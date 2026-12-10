@@ -1127,6 +1127,11 @@ pub fn run() {
         .manage(opencode::OpenCodeState::default())
         .manage(pty::PtyState::default())
         .setup(|app| {
+            if migration::migration_enabled() {
+                if let Err(error) = migration::migrate_data(app_channel::channel()) {
+                    eprintln!("Lukuma data migration failed: {error}");
+                }
+            }
             let settings = settings::load_settings().unwrap_or_default();
             let state = MenuUiState {
                 language: settings.language,
@@ -1267,7 +1272,7 @@ pub fn run() {
             delete_entry,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running bradbit-editor");
+        .expect("error while running lukuma-editor");
 }
 
 #[cfg(test)]

@@ -237,7 +237,7 @@ export function findColorTheme(id: string): ColorThemeDefinition | undefined {
 }
 
 /**
- * Applies a color family to the document root. The Bradbit family clears the
+ * Applies a color family to the document root. The Lukuma family clears the
  * inline overrides so the base stylesheet keeps providing the default palette.
  */
 export function applyColorTheme(id: string, mode: ColorMode): void {

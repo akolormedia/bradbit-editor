@@ -1,7 +1,7 @@
 //! Temporary onboarding workspace for creating a project through chat.
 //!
 //! OpenCode needs a real folder before the project exists. We prepare a
-//! disposable workspace under the Bradbit config directory with instructions
+//! disposable workspace under the Lukuma config directory with instructions
 //! for the welcome agent, then read the structured request it leaves behind.
 
 use serde::{Deserialize, Serialize};
@@ -66,7 +66,7 @@ fn default_destination() -> PathBuf {
     dirs::document_dir()
         .or_else(dirs::home_dir)
         .unwrap_or_else(|| PathBuf::from("."))
-        .join("Bradbit")
+        .join("Lukuma")
 }
 
 pub fn prepare_workspace_in(
@@ -164,7 +164,7 @@ fn welcome_instructions(templates: &[WelcomeTemplate]) -> String {
     };
 
     format!(
-        r#"# Asistente de bienvenida de Bradbit Editor
+        r#"# Asistente de bienvenida de Lukuma Text Editor
 
 Eres el asistente que ayuda a un autor a preparar el brief de un proyecto nuevo.
 
@@ -217,7 +217,7 @@ mod tests {
     fn prepares_a_clean_workspace_with_agent_instructions() {
         let dir = tempdir().unwrap();
         let root = dir.path().join(WORKSPACE_DIR);
-        let destination = dir.path().join("Documents/Bradbit");
+        let destination = dir.path().join("Documents/Lukuma");
 
         let workspace =
             prepare_workspace_in(&root, &[template()], &destination).expect("workspace");

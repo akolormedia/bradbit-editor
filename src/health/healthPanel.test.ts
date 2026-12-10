@@ -158,6 +158,6 @@ describe("first-run health panel (T-3.5.4)", () => {
     expect(element.querySelector(".health-checks")).not.toBeNull();
     expect(
       element.querySelector('[data-testid="health-check-runtime"]')?.textContent,
-    ).toContain("Motor Bradbit");
+    ).toContain("Motor Lukuma");
   });
 });

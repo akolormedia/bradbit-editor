@@ -54,7 +54,7 @@ function cargoPackageVersion(text) {
 }
 
 function cargoLockVersion(text) {
-  return /\[\[package\]\]\s*\nname = "bradbit-editor"\s*\nversion = "([^"]+)"/.exec(
+  return /\[\[package\]\]\s*\nname = "lukuma-editor"\s*\nversion = "([^"]+)"/.exec(
     text,
   )?.[1] ?? null;
 }
@@ -155,11 +155,11 @@ function replaceCargoVersion(root, version) {
 function replaceCargoLockVersion(root, version) {
   const text = readText(root, CARGO_LOCK_FILE);
   const next = text.replace(
-    /(\[\[package\]\]\s*\nname = "bradbit-editor"\s*\nversion = ")[^"]+(")/,
+    /(\[\[package\]\]\s*\nname = "lukuma-editor"\s*\nversion = ")[^"]+(")/,
     `$1${version}$2`,
   );
   if (next === text && cargoLockVersion(text) !== version) {
-    throw new Error("Could not update the bradbit-editor package in Cargo.lock");
+    throw new Error("Could not update the lukuma-editor package in Cargo.lock");
   }
   writeText(root, CARGO_LOCK_FILE, next);
 }

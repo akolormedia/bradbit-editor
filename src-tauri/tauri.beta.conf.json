@@ -1,11 +1,11 @@
 {
-  "productName": "Bradbit Editor Beta",
+  "productName": "Lukuma Text Editor Beta",
   "version": "0.1.0-alpha.5",
-  "identifier": "com.bradbit.editor.beta",
+  "identifier": "io.lukuma.text.beta",
   "app": {
     "windows": [
       {
-        "title": "Bradbit Editor Beta",
+        "title": "Lukuma Text Editor Beta",
         "width": 1240,
         "height": 800,
         "minWidth": 720,

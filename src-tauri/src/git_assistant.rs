@@ -1,4 +1,4 @@
-//! General Git assistant for every Bradbit project.
+//! General Git assistant for every Lukuma project.
 //!
 //! Git is not part of any kit: the editor installs a general `git-versioning`
 //! skill and runtime commands (`save-version`, `history`, `git-guide` and

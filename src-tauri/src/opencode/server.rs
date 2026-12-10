@@ -1,4 +1,4 @@
-//! Process lifecycle for the Bradbit agent runtime (`bradbit serve`).
+//! Process lifecycle for the Lukuma agent runtime (`bradbit serve`).
 //!
 //! The editor bundles `bradbit` as a Tauri sidecar and falls back to `bradbit`
 //! or `opencode` on `PATH` during development. One server runs per project
@@ -84,16 +84,16 @@ impl RunningServer {
         }
         let mut child = command
             .spawn()
-            .map_err(|error| format!("Could not start the Bradbit agent runtime: {error}"))?;
+            .map_err(|error| format!("Could not start the Lukuma agent runtime: {error}"))?;
 
         let stdout = child
             .stdout
             .take()
-            .ok_or_else(|| "The Bradbit agent runtime did not open stdout".to_string())?;
+            .ok_or_else(|| "The Lukuma agent runtime did not open stdout".to_string())?;
         let stderr = child
             .stderr
             .take()
-            .ok_or_else(|| "The Bradbit agent runtime did not open stderr".to_string())?;
+            .ok_or_else(|| "The Lukuma agent runtime did not open stderr".to_string())?;
         let logs = Arc::new(Mutex::new(VecDeque::new()));
         let (tx, rx) = mpsc::channel();
         spawn_log_reader(stdout, tx.clone(), Arc::clone(&logs));
@@ -105,7 +105,7 @@ impl RunningServer {
                 let _ = child.kill();
                 let _ = child.wait();
                 return Err(start_error(
-                    "The Bradbit agent runtime did not announce its session password",
+                    "The Lukuma agent runtime did not announce its session password",
                     &logs,
                 ));
             }
@@ -125,7 +125,7 @@ impl RunningServer {
                 let _ = child.kill();
                 let _ = child.wait();
                 return Err(start_error(
-                    "The Bradbit agent runtime has no models available. Connect a provider in Settings → AI and models.",
+                    "The Lukuma agent runtime has no models available. Connect a provider in Settings → AI and models.",
                     &logs,
                 ));
             }
@@ -236,7 +236,7 @@ fn wait_until_ready(
             Ok(_) => return Ok(()),
             Err(error) if Instant::now() >= deadline => {
                 return Err(start_error(
-                    &format!("The Bradbit agent runtime did not respond: {error}"),
+                    &format!("The Lukuma agent runtime did not respond: {error}"),
                     logs,
                 ));
             }
@@ -292,13 +292,13 @@ where
             return Ok(path);
         }
         return Err(format!(
-            "BRADBIT_OPENCODE_BIN does not point to an executable Bradbit runtime: {}",
+            "BRADBIT_OPENCODE_BIN does not point to an executable Lukuma runtime: {}",
             path.display()
         ));
     }
 
     Err(
-        "The Bradbit agent runtime was not found. Reinstall Bradbit or set BRADBIT_OPENCODE_BIN to a bradbit/opencode executable."
+        "The Lukuma agent runtime was not found. Reinstall Lukuma or set BRADBIT_OPENCODE_BIN to a bradbit/opencode executable."
             .to_string(),
     )
 }
@@ -472,7 +472,7 @@ mod tests {
     #[test]
     fn missing_runtime_returns_an_actionable_error() {
         let error = resolve_binary(candidates(&[], &[], &[], None), available(&[])).unwrap_err();
-        assert!(error.contains("Reinstall Bradbit"));
+        assert!(error.contains("Reinstall Lukuma"));
         assert!(error.contains("BRADBIT_OPENCODE_BIN"));
     }
 
@@ -510,13 +510,12 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires the real Bradbit/OpenCode binary and a configured model"]
+    #[ignore = "requires the real Lukuma/OpenCode binary and a configured model"]
     fn real_server_starts_creates_a_session_and_stops() {
         let dir = tempfile::tempdir().unwrap();
         std::fs::write(dir.path().join("notas.md"), "# Notas\n").unwrap();
         let root = dir.path().to_str().unwrap();
-        let server =
-            RunningServer::spawn(root, &[], None).expect("start the Bradbit agent runtime");
+        let server = RunningServer::spawn(root, &[], None).expect("start the Lukuma agent runtime");
         let session = server
             .client()
             .create_session("Test")

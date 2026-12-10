@@ -53,7 +53,7 @@ function fixture(overrides = {}) {
     root,
     "package.json",
     `${JSON.stringify(
-      { name: "bradbit-editor", version: versions.editor },
+      { name: "lukuma-editor", version: versions.editor },
       null,
       2,
     )}\n`,
@@ -61,12 +61,12 @@ function fixture(overrides = {}) {
   write(
     root,
     "src-tauri/Cargo.toml",
-    `[package]\nname = "bradbit-editor"\nversion = "${versions.editor}"\n\n[dependencies]\n`,
+    `[package]\nname = "lukuma-editor"\nversion = "${versions.editor}"\n\n[dependencies]\n`,
   );
   write(
     root,
     "src-tauri/Cargo.lock",
-    `version = 4\n\n[[package]]\nname = "bradbit-editor"\nversion = "${versions.editor}"\ndependencies = []\n`,
+    `version = 4\n\n[[package]]\nname = "lukuma-editor"\nversion = "${versions.editor}"\ndependencies = []\n`,
   );
   write(
     root,
@@ -119,12 +119,12 @@ describe("release version sync (T-3.21.3)", () => {
     write(
       root,
       "package.json",
-      `${JSON.stringify({ name: "bradbit-editor", version: "0.1.0-alpha.4" })}\n`,
+      `${JSON.stringify({ name: "lukuma-editor", version: "0.1.0-alpha.4" })}\n`,
     );
     write(
       root,
       "src-tauri/Cargo.lock",
-      `version = 4\n\n[[package]]\nname = "bradbit-editor"\nversion = "0.1.0-alpha.3"\n`,
+      `version = 4\n\n[[package]]\nname = "lukuma-editor"\nversion = "0.1.0-alpha.3"\n`,
     );
     const result = checkVersions(root);
     expect(result.ok).toBe(false);

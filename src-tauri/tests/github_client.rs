@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use bradbit_editor_lib::github::{
+use lukuma_editor_lib::github::{
     GitHubClient, GitHubConfig, GitHubError, NewPullRequest, NewRepository, PullRequestState,
 };
 use serde_json::json;

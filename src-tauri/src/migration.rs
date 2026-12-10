@@ -415,7 +415,7 @@ mod tests {
     }
 
     #[test]
-    fn migration_is_disabled_until_the_lukuma_identity_is_active() {
-        assert!(!migration_enabled());
+    fn migration_is_enabled_for_the_lukuma_identity() {
+        assert!(migration_enabled());
     }
 }

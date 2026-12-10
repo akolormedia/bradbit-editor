@@ -176,7 +176,7 @@ pub fn import(
         "replace" => {
             if conflict.is_some() && existing.is_none() {
                 return Err(
-                    "The existing skill was not created by Bradbit. Choose rename or delete it outside the app"
+                    "The existing skill was not created by Lukuma. Choose rename or delete it outside the app"
                         .to_string(),
                 );
             }
@@ -1480,7 +1480,7 @@ mod tests {
             ),
         )
         .unwrap_err();
-        assert!(error.contains("not created by Bradbit"));
+        assert!(error.contains("not created by Lukuma"));
         assert!(compatibility.join("SKILL.md").exists());
     }
 

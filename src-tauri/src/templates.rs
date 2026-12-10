@@ -58,7 +58,7 @@ struct TemplateMeta {
 }
 
 /// Built-in writing kits plus user templates found under
-/// `~/Library/Application Support/Bradbit/templates/`.
+/// `~/Library/Application Support/Lukuma Text Editor/templates/`.
 pub fn list_templates() -> Result<Vec<TemplateInfo>, String> {
     let user_dir = user_templates_dir()?;
     list_templates_in(&user_dir)

@@ -1,7 +1,7 @@
 import { KitCommand } from "../types";
 
 /**
- * Commands provided by Bradbit itself, available in every project with or
+ * Commands provided by Lukuma itself, available in every project with or
  * without a kit. Their runtime definitions are injected through
  * `OPENCODE_CONFIG_CONTENT.commands`; the Git behavior lives in the general
  * `git-versioning` skill.

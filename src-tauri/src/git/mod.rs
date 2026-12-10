@@ -2,7 +2,7 @@
 //!
 //! The editor no longer shells out to a system `git` executable: opening,
 //! status, diffs, history, versions, branches, remotes and network operations
-//! all run through the bundled libgit2. This keeps Bradbit usable on a clean
+//! all run through the bundled libgit2. This keeps Lukuma usable on a clean
 //! Mac without Git or Command Line Tools.
 //!
 //! Security and robustness rules:
@@ -1042,7 +1042,7 @@ impl Repository {
             .map_err(|error| git_error("merge", error))?;
         let signature = repo
             .signature()
-            .or_else(|_| Signature::now("Bradbit Writer", "writer@bradbit.local"))
+            .or_else(|_| Signature::now("Lukuma Writer", "writer@lukuma.local"))
             .map_err(|error| git_error("merge", error))?;
         let message = format!("Merge branch '{name}'");
         let their_commit = repo
@@ -1348,7 +1348,7 @@ fn remote_callbacks<'a>(options: &OpOptions, token: Option<&'a str>) -> RemoteCa
                 Cred::username("x-access-token")
             } else {
                 Err(git2::Error::from_str(
-                    "authentication method not supported by Bradbit",
+                    "authentication method not supported by Lukuma",
                 ))
             }
         });

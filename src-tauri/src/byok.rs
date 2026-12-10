@@ -1,4 +1,4 @@
-//! Bring-your-own-key providers for the Bradbit agent runtime.
+//! Bring-your-own-key providers for the Lukuma agent runtime.
 //!
 //! Provider metadata lives in `settings.json`; API keys live in the macOS
 //! Keychain. The editor injects keys into `bradbit serve` through environment

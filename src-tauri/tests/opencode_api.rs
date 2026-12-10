@@ -6,8 +6,8 @@ use std::net::{TcpListener, TcpStream};
 use std::sync::{Arc, Mutex};
 use std::thread;
 
-use bradbit_editor_lib::opencode::client::OpenCodeClient;
-use bradbit_editor_lib::opencode::{PromptMention, PromptSkill};
+use lukuma_editor_lib::opencode::client::OpenCodeClient;
+use lukuma_editor_lib::opencode::{PromptMention, PromptSkill};
 
 #[derive(Debug, Clone)]
 struct Recorded {
@@ -214,7 +214,7 @@ fn client_covers_info_models_sessions_prompts_interrupts_and_events() {
     assert_eq!(messages[1].tokens.as_ref().unwrap().cache_read, 7);
     assert_eq!(messages[1].parts.len(), 2);
     match &messages[1].parts[1] {
-        bradbit_editor_lib::opencode::chat::OpenCodeMessagePart::Tool { tool } => {
+        lukuma_editor_lib::opencode::chat::OpenCodeMessagePart::Tool { tool } => {
             assert_eq!(tool.files, vec!["notas.md"]);
             assert_eq!(tool.output, "Hola");
         }
