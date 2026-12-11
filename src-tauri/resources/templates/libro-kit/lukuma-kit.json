@@ -3,12 +3,12 @@
   "name": "Novel",
   "version": "1.0.0",
   "description": "Novel and book writing kit with a story bible, structure, manuscript, research, revision and pitch.",
-  "author": "Bradbit",
+  "author": "Lukuma",
   "license": "MIT",
-  "minimumBradbit": "0.1.0-alpha.2",
+  "minimumLukuma": "0.1.0-alpha.4",
   "contents": [
     "AGENTS.md",
-    ".bradbit/",
+    ".lukuma/",
     "bible/",
     "structure/",
     "manuscript/",
@@ -17,11 +17,5 @@
     "pitch/",
     "README.md",
     "LICENSE"
-  ],
-  "contributes": {
-    "primaryPaths": [
-      "manuscript",
-      "manuscript/**"
-    ]
-  }
+  ]
 }

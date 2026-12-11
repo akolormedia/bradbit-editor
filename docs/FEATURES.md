@@ -21,7 +21,7 @@ task-by-task feature inventory; the README gives the short version.
   - **Minimal top bar and application menu (`T-2.4.2`):** the project title and the **Chat/Editor** toggles live at the top. File, edit, view and settings actions are grouped in a dropdown menu with shortcuts. The left panel and terminal toggles are in the bottom bar, next to the branch.
   - **Chat and editor surfaces (`T-2.4.3`):** Chat/Terminal and the `EditorWorkspace` are two independent panels with a border, radius and spacing over the app background, in the style of `opencode-desktop`. The tree and the document share the editor surface, and the dividers keep the drag-relative resize.
   - Shows connection status, actionable errors and context/token usage, and keeps the session history while you switch files.
-  - Uses the project's `.lukuma/` kit, agents and models through the bundled `bradbit` sidecar. Lukuma does not store model keys in the project.
+  - Uses the project's `.lukuma/` kit, agents and models through the bundled `lukuma` sidecar. Lukuma does not store model keys in the project.
   - **BYOK:** *Settings → AI and models* connects DeepSeek, OpenRouter, OpenAI, Anthropic, OpenCode or a custom OpenAI-compatible endpoint. The guided **Connect a model** wizard links to each provider's key page, tests the key with a real request and only then saves it to the macOS Keychain. Keys are injected into the sidecar at launch and never written to the project.
 
 - **Native macOS menu (`Story 1.1.1`):** the system menu bar includes **Lukuma Text Editor, File, Edit, View and Window**:

@@ -34,7 +34,7 @@ function normalizeVersion(value, label) {
 }
 
 function kitPath(name) {
-  return `src-tauri/resources/templates/${name}/bradbit-kit.json`;
+  return `src-tauri/resources/templates/${name}/lukuma-kit.json`;
 }
 
 export function readVersions(root = process.cwd()) {

@@ -448,20 +448,18 @@ mod tests {
                 "{id} has no AGENTS.md"
             );
             assert!(
-                template
-                    .get_file(format!("{id}/bradbit-kit.json"))
-                    .is_some(),
-                "{id} has no bradbit-kit.json"
+                template.get_file(format!("{id}/lukuma-kit.json")).is_some(),
+                "{id} has no lukuma-kit.json"
             );
         }
         assert!(BUILTIN_TEMPLATES
-            .get_file("guionista-kit/.bradbit/agents/screenwriter.md")
+            .get_file("guionista-kit/.lukuma/agents/screenwriter.md")
             .is_some());
         assert!(BUILTIN_TEMPLATES
-            .get_file("campaign-kit/.bradbit/agents/strategist.md")
+            .get_file("campaign-kit/.lukuma/agents/strategist.md")
             .is_some());
         assert!(BUILTIN_TEMPLATES
-            .get_file("libro-kit/.bradbit/agents/novelist.md")
+            .get_file("libro-kit/.lukuma/agents/novelist.md")
             .is_some());
     }
 
@@ -518,9 +516,9 @@ mod tests {
         let project = Path::new(&created.path);
         assert!(project.join("AGENTS.md").is_file());
         assert!(project.join("bible/premise.md").is_file());
-        assert!(project.join(".bradbit/agents/screenwriter.md").is_file());
+        assert!(project.join(".lukuma/agents/screenwriter.md").is_file());
         assert!(project
-            .join(".bradbit/skills/write-scene/SKILL.md")
+            .join(".lukuma/skills/write-scene/SKILL.md")
             .is_file());
         assert!(!project.join("exports").exists());
     }
@@ -539,7 +537,7 @@ mod tests {
         .unwrap();
         let project = Path::new(&created.path);
         assert!(project.join("AGENTS.md").is_file());
-        assert!(project.join(".bradbit/agents/strategist.md").is_file());
+        assert!(project.join(".lukuma/agents/strategist.md").is_file());
         assert!(project.join("clients/_template/client.md").is_file());
         assert!(project.join("campaigns/_template/brief.md").is_file());
         assert!(project.join("library/channel-specs/social.md").is_file());
@@ -560,7 +558,7 @@ mod tests {
         .unwrap();
         let project = Path::new(&created.path);
         assert!(project.join("AGENTS.md").is_file());
-        assert!(project.join(".bradbit/agents/novelist.md").is_file());
+        assert!(project.join(".lukuma/agents/novelist.md").is_file());
         assert!(project.join("bible/premise.md").is_file());
         assert!(project.join("structure/outline.md").is_file());
         assert!(project.join("manuscript/title-page.md").is_file());

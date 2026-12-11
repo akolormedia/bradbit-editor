@@ -1,12 +1,12 @@
 # Project instructions
 
-This file is read by Bradbit when the project opens. It is the general
+This file is read by Lukuma when the project opens. It is the general
 contract for every skill and agent working in this repository.
 
 ## Language
 - Instructions in this kit are written in English.
 - Always follow the app language policy: reply and write creative content
-  in the language configured in Bradbit.
+  in the language configured in Lukuma.
 - Check `bible/premise.md` for the project's tone and voice.
 
 ## Consistency rules
@@ -39,7 +39,7 @@ requires.
 - At meaningful milestones (premise approved, structure approved, a scene
   or act complete, a revision pass), suggest **Save version**.
 - Use the general `git-versioning` skill and the `/save-version` command
-  provided by Bradbit (not by this kit).
+  provided by Lukuma (not by this kit).
 - Never run `git commit` without explicit approval. Never commit secrets
   or generated `exports/` files.
 
@@ -51,5 +51,5 @@ research/            research notes and sources
 structure/           chosen method, outline, treatment
 script/              .fountain script files
 notes/               development notes and script-editor notes
-.bradbit/            skills, agents and commands for this kit
+.lukuma/             skills, agents and commands for this kit
 ```

@@ -3,22 +3,16 @@
   "name": "Advertising campaigns",
   "version": "1.0.0",
   "description": "Advertising campaign workspace with client folders, briefs, strategy, creative, deliverables and approvals.",
-  "author": "Bradbit",
+  "author": "Lukuma",
   "license": "MIT",
-  "minimumBradbit": "0.1.0-alpha.2",
+  "minimumLukuma": "0.1.0-alpha.4",
   "contents": [
     "AGENTS.md",
-    ".bradbit/",
+    ".lukuma/",
     "clients/",
     "campaigns/",
     "library/",
     "README.md",
     "LICENSE"
-  ],
-  "contributes": {
-    "primaryPaths": [
-      "campaigns",
-      "campaigns/**"
-    ]
-  }
+  ]
 }

@@ -1,12 +1,12 @@
 # Project instructions
 
-This file is read by Bradbit when the project opens. It is the general
+This file is read by Lukuma when the project opens. It is the general
 contract for every agent and skill working in this client workspace.
 
 ## Language
 - Instructions in this kit are written in English.
 - Always follow the app language policy: reply and write deliverables in
-  the language configured in Bradbit.
+  the language configured in Lukuma.
 - Client documents may be in Spanish, English or both. Preserve the
   language of the source document unless the user asks otherwise.
 
@@ -46,7 +46,7 @@ contract for every agent and skill working in this client workspace.
 - At meaningful milestones (brief approved, strategy approved, concept
   approved, copy approved, final deliverables), suggest **Save version**.
 - Use the general `git-versioning` skill and `/save-version` provided by
-  Bradbit (not by this kit).
+  Lukuma (not by this kit).
 - Never commit without explicit approval. Never commit secrets, client
   credentials or large generated exports.
 

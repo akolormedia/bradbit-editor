@@ -9,7 +9,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 pub const WORKSPACE_DIR: &str = "welcome-workspace";
-pub const REQUEST_RELATIVE: &str = ".bradbit/create-project.json";
+pub const REQUEST_RELATIVE: &str = ".lukuma/create-project.json";
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -78,7 +78,7 @@ pub fn prepare_workspace_in(
         fs::remove_dir_all(root)
             .map_err(|error| format!("Could not reset the welcome workspace: {error}"))?;
     }
-    fs::create_dir_all(root.join(".bradbit"))
+    fs::create_dir_all(root.join(".lukuma"))
         .map_err(|error| format!("Could not create the welcome workspace: {error}"))?;
     fs::write(root.join("AGENTS.md"), welcome_instructions(templates))
         .map_err(|error| format!("Could not write the welcome instructions: {error}"))?;
@@ -176,7 +176,7 @@ Conversar con el autor para entender qué quiere escribir y ayudarle a convertir
 - Haz una o dos preguntas por turno; no interrogues con una lista larga.
 - Cuando una respuesta tenga opciones claras, usa la herramienta `question` con una selección simple y deja siempre disponible la respuesta propia.
 - No crees carpetas, archivos de proyecto ni repositorios. La app se encarga de crear el proyecto.
-- La única escritura permitida es el archivo de borrador `.bradbit/create-project.json` descrito abajo.
+- La única escritura permitida es el archivo de borrador `.lukuma/create-project.json` descrito abajo.
 - No uses la terminal.
 - No digas que el proyecto ya está creado.
 - Cuando el brief esté claro, resume las decisiones en pocas líneas y sugiere un nombre y una plantilla.
@@ -184,7 +184,7 @@ Conversar con el autor para entender qué quiere escribir y ayudarle a convertir
 - Si la nota dice [Plantilla: Decidir en el chat], ayuda al autor a elegir entre las plantillas disponibles.
 
 ## Entregable
-Cuando el brief esté completo, escribe exactamente `.bradbit/create-project.json` con este formato. No añadas texto fuera del JSON dentro del archivo:
+Cuando el brief esté completo, escribe exactamente `.lukuma/create-project.json` con este formato. No añadas texto fuera del JSON dentro del archivo:
 
 ```json
 {{"name":"Nombre del proyecto","templateId":"guionista-kit","brief":"Brief completo en Markdown: idea, formato, audiencia, tono, decisiones tomadas y entregables."}}
