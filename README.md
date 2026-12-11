@@ -22,7 +22,7 @@
 
 Lukuma Text Editor is a macOS app for writing **Markdown**, **MDX**, **Fountain** and **plain text**. It keeps your folder as the source of truth, saves versions without Git, and puts an optional AI writing room beside the page.
 
-> **Beta `0.1.0-beta.1`** · macOS 13+ · Apple Silicon and Intel · ad-hoc signed, not notarized. See the [installation guide](docs/INSTALL.md) and [`CHANGELOG.md`](CHANGELOG.md).
+> **Beta `0.1.0-beta.2`** · macOS 13+ · Apple Silicon and Intel · ad-hoc signed, not notarized. See the [installation guide](docs/INSTALL.md) and [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Why Lukuma
 
