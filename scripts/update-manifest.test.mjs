@@ -6,7 +6,7 @@ const base = {
   version: "0.2.0-beta.1",
   notes: "Fixes and polish.",
   publishedAt: "2026-12-05T12:00:00Z",
-  artifactName: "Bradbit.Editor.Beta_0.2.0-beta.1_universal.app.tar.gz",
+  artifactName: "Lukuma.Text.Editor.Beta_0.2.0-beta.1_universal.app.tar.gz",
   signature: "trusted-comment\nsignature-base64\n",
 };
 
@@ -23,7 +23,7 @@ describe("updater manifest (T-3.5.8)", () => {
     ]);
     expect(manifest.platforms["darwin-aarch64"]).toEqual({
       signature: "trusted-comment\nsignature-base64",
-      url: "https://github.com/akolormedia/lukuma-editor/releases/download/v0.2.0-beta.1/Bradbit.Editor.Beta_0.2.0-beta.1_universal.app.tar.gz",
+      url: "https://github.com/akolormedia/lukuma-editor/releases/download/lukuma-v0.2.0-beta.1/Lukuma.Text.Editor.Beta_0.2.0-beta.1_universal.app.tar.gz",
     });
     expect(manifest.platforms["darwin-x86_64"]).toEqual(
       manifest.platforms["darwin-aarch64"],
@@ -35,11 +35,18 @@ describe("updater manifest (T-3.5.8)", () => {
       ...base,
       channel: "stable",
       version: "0.2.0",
-      artifactName: "Bradbit.Editor_0.2.0_universal.app.tar.gz",
+      artifactName: "Lukuma.Text.Editor_0.2.0_universal.app.tar.gz",
     });
     expect(manifest.channel).toBe("stable");
     expect(manifest.platforms["darwin-aarch64"].url).toContain(
-      "/download/v0.2.0/",
+      "/download/lukuma-v0.2.0/",
+    );
+  });
+
+  it("allows an explicit legacy tag", () => {
+    const manifest = buildUpdateManifest({ ...base, tag: "v0.2.0-beta.1" });
+    expect(manifest.platforms["darwin-aarch64"].url).toContain(
+      "/download/v0.2.0-beta.1/",
     );
   });
 
@@ -48,7 +55,7 @@ describe("updater manifest (T-3.5.8)", () => {
       buildUpdateManifest({ ...base, channel: "stable" }),
     ).toThrow(/does not belong/);
     expect(() =>
-      buildUpdateManifest({ ...base, artifactName: "Bradbit Editor.app.tar.gz" }),
+      buildUpdateManifest({ ...base, artifactName: "Lukuma Text Editor.app.tar.gz" }),
     ).toThrow(/spaces/);
     expect(() => buildUpdateManifest({ ...base, signature: " " })).toThrow(
       /signature/,

@@ -1,7 +1,7 @@
 {
   "name": "lukuma-editor",
   "private": true,
-  "version": "0.1.0-alpha.5",
+  "version": "0.1.0-beta.1",
   "description": "Lukuma Text Editor \u2014 Agnostic creative writing text editor powered by Tauri v2, CodeMirror 6 and Rust",
   "license": "MIT",
   "type": "module",

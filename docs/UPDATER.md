@@ -44,11 +44,11 @@ The formal schema lives in [`updater-manifest.schema.json`](updater-manifest.sch
   "platforms": {
     "darwin-aarch64": {
       "signature": "<tauri-signature>",
-      "url": "https://github.com/akolormedia/lukuma-editor/releases/download/v0.2.0-beta.1/Lukuma.Editor.Beta_0.2.0-beta.1_universal.app.tar.gz"
+      "url": "https://github.com/akolormedia/lukuma-editor/releases/download/lukuma-v0.2.0-beta.1/Lukuma.Editor.Beta_0.2.0-beta.1_universal.app.tar.gz"
     },
     "darwin-x86_64": {
       "signature": "<tauri-signature>",
-      "url": "https://github.com/akolormedia/lukuma-editor/releases/download/v0.2.0-beta.1/Lukuma.Editor.Beta_0.2.0-beta.1_universal.app.tar.gz"
+      "url": "https://github.com/akolormedia/lukuma-editor/releases/download/lukuma-v0.2.0-beta.1/Lukuma.Editor.Beta_0.2.0-beta.1_universal.app.tar.gz"
     }
   }
 }

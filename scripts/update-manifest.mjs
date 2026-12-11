@@ -13,6 +13,7 @@ export function buildUpdateManifest({
   publishedAt,
   artifactName,
   signature,
+  tag,
   repositoryUrl = REPOSITORY_URL,
 }) {
   if (channel !== "stable" && channel !== "beta") {
@@ -36,8 +37,11 @@ export function buildUpdateManifest({
     throw new Error(`Invalid publication date: ${publishedAt}`);
   }
 
-  const tag = `v${version}`;
-  const url = `${repositoryUrl.replace(/\/+$/, "")}/releases/download/${tag}/${artifactName}`;
+  const releaseTag = tag?.trim() || `lukuma-v${version}`;
+  if (!/^(lukuma-)?v\d/.test(releaseTag)) {
+    throw new Error(`Update tag must start with v or lukuma-v: ${releaseTag}`);
+  }
+  const url = `${repositoryUrl.replace(/\/+$/, "")}/releases/download/${releaseTag}/${artifactName}`;
   const platform = {
     signature: signature.trim(),
     url,
@@ -76,6 +80,7 @@ export function main(argv = process.argv.slice(2)) {
       publishedAt: argument(argv, "--published-at") ?? new Date().toISOString(),
       artifactName: argument(argv, "--artifact-name"),
       signature,
+      tag: argument(argv, "--tag"),
     });
     writeFileSync(output, `${JSON.stringify(manifest, null, 2)}\n`);
     console.log(
