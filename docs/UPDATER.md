@@ -27,7 +27,7 @@ https://raw.githubusercontent.com/akolormedia/lukuma-editor/updates/stable/lates
 https://raw.githubusercontent.com/akolormedia/lukuma-editor/updates/beta/latest.json
 ```
 
-The base URL can be overridden at build time with `BRADBIT_UPDATER_BASE_URL` for testing. Production URLs must use HTTPS.
+The base URL can be overridden at build time with `LUKUMA_UPDATER_BASE_URL` for testing; `BRADBIT_UPDATER_BASE_URL` remains a legacy alias. Production URLs must use HTTPS.
 
 Each channel publishes its own manifest and artifacts. A single shared manifest with a `channel` filter is not enough because a bug in the filter would expose the wrong channel.
 
@@ -75,7 +75,7 @@ The TypeScript `decideUpdate` helper mirrors the same precedence for tests and f
 Update artifacts are signed with the Tauri minisign key. The public key is committed in `src-tauri/tauri.conf.json` under `plugins.updater.pubkey`. The private key and password are stored in:
 
 - GitHub Actions secrets: `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
-- The maintainer's macOS Keychain: service `lukuma.updater`, accounts `private-key`, `password` and `public-key`.
+- The maintainer's macOS Keychain: service `lukuma.updater`, accounts `private-key`, `password` and `public-key`. The old `bradbit.updater` items are kept as a backup after the rename.
 
 Losing the private key means already-installed apps cannot verify future updates. Keep the Keychain item backed up.
 

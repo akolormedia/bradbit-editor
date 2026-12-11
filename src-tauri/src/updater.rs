@@ -11,6 +11,8 @@ use tauri::{AppHandle, Emitter, State};
 use tauri_plugin_updater::{Update, UpdaterExt};
 use url::Url;
 
+pub const UPDATE_PROGRESS_EVENT: &str = "lukuma-update-progress";
+
 /// The moving manifests live on the `updates` branch so the URL stays stable
 /// across releases. The branch is written by the release workflow; the base
 /// URL and bundle IDs come from `brand.rs` during the rename.
@@ -133,10 +135,8 @@ pub async fn install_update(app: AppHandle, state: State<'_, UpdaterState>) -> R
         .download_and_install(
             move |chunk, total| {
                 downloaded += chunk as u64;
-                let _ = progress_app.emit(
-                    "bradbit-update-progress",
-                    UpdateProgress { downloaded, total },
-                );
+                let _ =
+                    progress_app.emit(UPDATE_PROGRESS_EVENT, UpdateProgress { downloaded, total });
             },
             || {},
         )
@@ -173,6 +173,11 @@ mod tests {
         assert!(validate_manifest_channel(&beta, "stable").is_err());
         assert!(validate_manifest_channel(&json!({ "version": "0.2.0" }), "stable").is_err());
         assert!(validate_manifest_channel(&json!({ "channel": "alpha" }), "stable").is_err());
+    }
+
+    #[test]
+    fn progress_event_uses_the_lukuma_namespace() {
+        assert_eq!(UPDATE_PROGRESS_EVENT, "lukuma-update-progress");
     }
 
     #[test]

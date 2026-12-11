@@ -1671,7 +1671,7 @@ export const backend = {
   ): Promise<() => void> {
     if (!isTauriEnvironment()) return () => {};
     const { listen } = await import("@tauri-apps/api/event");
-    return listen<UpdateProgress>("bradbit-update-progress", (event) =>
+    return listen<UpdateProgress>("lukuma-update-progress", (event) =>
       handler(event.payload),
     );
   },
