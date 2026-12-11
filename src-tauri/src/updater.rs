@@ -145,7 +145,10 @@ pub async fn install_update(app: AppHandle, state: State<'_, UpdaterState>) -> R
 }
 
 #[tauri::command]
-pub fn restart_app(app: AppHandle) {
+pub fn restart_app(app: AppHandle, opencode: State<'_, crate::opencode::OpenCodeState>) {
+    // Stop the bundled runtime before Tauri replaces the process, otherwise the
+    // sidecar survives the restart with its old project and database handles.
+    opencode.stop();
     app.restart();
 }
 
