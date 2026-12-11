@@ -1,6 +1,6 @@
 {
   "productName": "Lukuma Text Editor Beta",
-  "version": "0.1.0-beta.3",
+  "version": "0.1.0-beta.4",
   "identifier": "io.lukuma.text.beta",
   "app": {
     "windows": [

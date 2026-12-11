@@ -118,7 +118,11 @@ pub async fn check_for_updates(
 }
 
 #[tauri::command]
-pub async fn install_update(app: AppHandle, state: State<'_, UpdaterState>) -> Result<(), String> {
+pub async fn install_update(
+    app: AppHandle,
+    state: State<'_, UpdaterState>,
+    opencode: State<'_, crate::opencode::OpenCodeState>,
+) -> Result<(), String> {
     let update = {
         let mut pending = state
             .pending
@@ -131,8 +135,8 @@ pub async fn install_update(app: AppHandle, state: State<'_, UpdaterState>) -> R
 
     let progress_app = app.clone();
     let mut downloaded: u64 = 0;
-    update
-        .download_and_install(
+    let bytes = update
+        .download(
             move |chunk, total| {
                 downloaded += chunk as u64;
                 let _ =
@@ -141,6 +145,13 @@ pub async fn install_update(app: AppHandle, state: State<'_, UpdaterState>) -> R
             || {},
         )
         .await
+        .map_err(|error| format!("Could not download the update: {error}"))?;
+
+    // The installer can replace the app bundle and relaunch it without going
+    // through `restart_app`, so the runtime must stop before the install.
+    opencode.stop();
+    update
+        .install(bytes)
         .map_err(|error| format!("Could not install the update: {error}"))
 }
 
