@@ -4,6 +4,10 @@ All notable changes to Lukuma Text Editor are documented in this file. Bradbit w
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versioning follows [SemVer](https://semver.org/). `alpha` versions are early tests: behavior may change and there are no compatibility guarantees.
 
+## [0.1.0-beta.2] - 2026-12-11
+
+Validation build for the updater end-to-end test. It contains the same app, runtime and kits as `0.1.0-beta.1`; the only change is the version so the beta app can verify a real update.
+
 ## [0.1.0-beta.1] - 2026-12-11
 
 The first beta published as **Lukuma Text Editor**. Existing Bradbit settings, recents, workspace state, templates and skills are copied on first launch; the old app and data stay in place for rollback.
