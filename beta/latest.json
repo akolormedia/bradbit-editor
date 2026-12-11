@@ -1,16 +1,16 @@
 {
   "channel": "beta",
-  "version": "0.1.0-beta.3",
-  "notes": "> Channel: **beta**\n\n\n### Fixed\n\n- **Updater restart:** the bundled agent runtime stops before the app restarts after installing an update, so the old sidecar no longer survives with stale project and database handles.",
-  "pub_date": "2026-12-11T21:06:43.635Z",
+  "version": "0.1.0-beta.4",
+  "notes": "> Channel: **beta**\n\n\n### Fixed\n\n- **Updater runtime cleanup:** the bundle is downloaded first and the bundled agent runtime stops before the installer replaces the app, so a relaunch cannot leave the old sidecar running with stale project and database handles.",
+  "pub_date": "2026-12-11T21:44:01.698Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTTCtyV0hoNnVQck95eEtlSnJEUUlGVWdhZm4rNjROdU15WU9nZ1UrTmYxSGJSdVZTY0psRUt1ME5UcHl0SHhaMkZzWHFVNENuVks3dlg3Sm42RTBwRmFpUlRMTzNjSFFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDIzMTYyCWZpbGU6THVrdW1hIFRleHQgRWRpdG9yIEJldGEuYXBwLnRhci5negl2ZXJzaW9uOjAuMS4wLWJldGEuMwpWVTJpc0xNVUZvTkRuZDVrVGY2aUEzVGRDSUNlSkJjUHFCMVNNTkZkTTMvczVURWx4SGwzR0tCMjFEbUlRbVRlWWtKWWZWMDR6MmhjRmJTaXp5MERCQT09Cg==",
-      "url": "https://github.com/akolormedia/lukuma-editor/releases/download/lukuma-v0.1.0-beta.3/Lukuma.Text.Editor.Beta_0.1.0-beta.3_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTTCtyV0hoNnVQckQ5T2xuVGxhcWxaRSsvdmtkUUxERDdHREUzTGJqOERSV2dMa1VQek9TSVZFRXdoVnFnQTR5L0s4QzFRbUdJaWU1Y3lrc2hueGdsRnVRWHRIdHRMVUFJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDI1Mzc5CWZpbGU6THVrdW1hIFRleHQgRWRpdG9yIEJldGEuYXBwLnRhci5negl2ZXJzaW9uOjAuMS4wLWJldGEuNAowNDdGd0JDRzVwZjFBUE9mRTlJUzVRRDdkRzB3OEtiY0Y2eTNaRG4yMFBjbXEzdFhQRkpvMEtJSzhtVEZXR0xERWllRkU1QWcxQ0s2Umx4OG52OG9BZz09Cg==",
+      "url": "https://github.com/akolormedia/lukuma-editor/releases/download/lukuma-v0.1.0-beta.4/Lukuma.Text.Editor.Beta_0.1.0-beta.4_universal.app.tar.gz"
     },
     "darwin-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTTCtyV0hoNnVQck95eEtlSnJEUUlGVWdhZm4rNjROdU15WU9nZ1UrTmYxSGJSdVZTY0psRUt1ME5UcHl0SHhaMkZzWHFVNENuVks3dlg3Sm42RTBwRmFpUlRMTzNjSFFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDIzMTYyCWZpbGU6THVrdW1hIFRleHQgRWRpdG9yIEJldGEuYXBwLnRhci5negl2ZXJzaW9uOjAuMS4wLWJldGEuMwpWVTJpc0xNVUZvTkRuZDVrVGY2aUEzVGRDSUNlSkJjUHFCMVNNTkZkTTMvczVURWx4SGwzR0tCMjFEbUlRbVRlWWtKWWZWMDR6MmhjRmJTaXp5MERCQT09Cg==",
-      "url": "https://github.com/akolormedia/lukuma-editor/releases/download/lukuma-v0.1.0-beta.3/Lukuma.Text.Editor.Beta_0.1.0-beta.3_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTTCtyV0hoNnVQckQ5T2xuVGxhcWxaRSsvdmtkUUxERDdHREUzTGJqOERSV2dMa1VQek9TSVZFRXdoVnFnQTR5L0s4QzFRbUdJaWU1Y3lrc2hueGdsRnVRWHRIdHRMVUFJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDI1Mzc5CWZpbGU6THVrdW1hIFRleHQgRWRpdG9yIEJldGEuYXBwLnRhci5negl2ZXJzaW9uOjAuMS4wLWJldGEuNAowNDdGd0JDRzVwZjFBUE9mRTlJUzVRRDdkRzB3OEtiY0Y2eTNaRG4yMFBjbXEzdFhQRkpvMEtJSzhtVEZXR0xERWllRkU1QWcxQ0s2Umx4OG52OG9BZz09Cg==",
+      "url": "https://github.com/akolormedia/lukuma-editor/releases/download/lukuma-v0.1.0-beta.4/Lukuma.Text.Editor.Beta_0.1.0-beta.4_universal.app.tar.gz"
     }
   }
 }
