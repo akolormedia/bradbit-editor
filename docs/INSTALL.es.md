@@ -16,7 +16,7 @@ Lukuma Text Editor es una aplicación de escritorio para macOS, distribuida como
 
 1. Abre la página oficial de releases: <https://github.com/akolormedia/lukuma-editor/releases>.
 2. Durante la beta de `0.1.0`, elige la **Pre-release** más reciente y descarga el archivo terminado en **`_universal.dmg`**, por ejemplo:
-   `Lukuma.Text.Editor_0.1.0-beta.2_universal.dmg`.
+   `Lukuma.Text.Editor_0.1.0-beta.3_universal.dmg`.
 3. Descarga solo desde la página oficial de releases. No uses copias de terceros.
 
 > **Software alpha/beta:** mantén copias de seguridad de tus proyectos. La app incluye historial de versiones, pero todavía es software temprano.
