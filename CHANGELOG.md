@@ -4,6 +4,12 @@ All notable changes to Lukuma Text Editor are documented in this file. Bradbit w
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versioning follows [SemVer](https://semver.org/). `alpha` versions are early tests: behavior may change and there are no compatibility guarantees.
 
+## [0.1.0-beta.4] - 2026-12-11
+
+### Fixed
+
+- **Updater runtime cleanup:** the bundle is downloaded first and the bundled agent runtime stops before the installer replaces the app, so a relaunch cannot leave the old sidecar running with stale project and database handles.
+
 ## [0.1.0-beta.3] - 2026-12-11
 
 ### Fixed
