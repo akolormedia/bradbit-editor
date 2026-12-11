@@ -1,0 +1,16 @@
+{
+  "channel": "beta",
+  "version": "0.1.0-beta.1",
+  "notes": "> Channel: **beta**\n\n\nThe first beta published as **Lukuma Text Editor**. Existing Bradbit settings, recents, workspace state, templates and skills are copied on first launch; the old app and data stay in place for rollback.\n\n### Highlights\n\n- **Lukuma identity:** app, bundle, menus, About, data and Keychain use the Lukuma names (`io.lukuma.text`, `io.lukuma.text.beta`).\n- **Lukuma CLI `v0.1.0-alpha.4`:** the bundled agent runtime and the new `.lukuma/` + `lukuma-kit.json` project format; `.bradbit/`, `.opencode/` and `bradbit-kit.json` remain readable.\n- **Signed beta updates:** channel-scoped manifests for the stable and beta apps, signed universal artifacts and in-app download progress.\n- **Writing workspace:** Markdown, MDX, Fountain and plain-text editing, preview, PDF export, versions, diffs and GitHub sync without a system Git installation.\n- **AI writing room:** sessions, tools, permissions, questions, project agents, commands and skills beside the editor.\n\n### Migration\n\n- Bradbit data is copied, not moved. Keychain import is optional and never exposes secrets.\n- Projects created with `.bradbit/` or `.opencode/` keep working; new projects use `.lukuma/`.\n\n### Known limitations\n\n- The app is ad-hoc signed but not notarized; the first launch needs **Open Anyway**.\n- The beta is macOS-only and the soak continues before the stable `0.1.0`.",
+  "pub_date": "2026-12-11T11:58:23.471Z",
+  "platforms": {
+    "darwin-aarch64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTTCtyV0hoNnVQckI3VTh6QTBuOHpTT0NBcUNYeWxycWRwamhrZ0hwbUg5c005S2tyNm1DTklFa01ibVcyRnZtK0poc1ZNYnpQUXhraHY4cnlwbXZSQzdDMk92VWh3SkFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTkwMjM2CWZpbGU6THVrdW1hIFRleHQgRWRpdG9yIEJldGEuYXBwLnRhci5negl2ZXJzaW9uOjAuMS4wLWJldGEuMQo4SWZFZjRaSUVVR2FtT1FMZzRIaTJhNkVvdElud3drSHE1THlaSmpTQnk5cmFkN1BGcWEvNVErVUI4Tzd6T1NVN0wxVDMwVXBXYkFQeWZaVnpWNXdCdz09Cg==",
+      "url": "https://github.com/akolormedia/lukuma-editor/releases/download/lukuma-v0.1.0-beta.1/Lukuma.Text.Editor.Beta_0.1.0-beta.1_universal.app.tar.gz"
+    },
+    "darwin-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTTCtyV0hoNnVQckI3VTh6QTBuOHpTT0NBcUNYeWxycWRwamhrZ0hwbUg5c005S2tyNm1DTklFa01ibVcyRnZtK0poc1ZNYnpQUXhraHY4cnlwbXZSQzdDMk92VWh3SkFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTkwMjM2CWZpbGU6THVrdW1hIFRleHQgRWRpdG9yIEJldGEuYXBwLnRhci5negl2ZXJzaW9uOjAuMS4wLWJldGEuMQo4SWZFZjRaSUVVR2FtT1FMZzRIaTJhNkVvdElud3drSHE1THlaSmpTQnk5cmFkN1BGcWEvNVErVUI4Tzd6T1NVN0wxVDMwVXBXYkFQeWZaVnpWNXdCdz09Cg==",
+      "url": "https://github.com/akolormedia/lukuma-editor/releases/download/lukuma-v0.1.0-beta.1/Lukuma.Text.Editor.Beta_0.1.0-beta.1_universal.app.tar.gz"
+    }
+  }
+}
