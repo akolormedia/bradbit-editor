@@ -75,10 +75,8 @@ pub const TARGET: Identity = Identity {
     updater_keychain: "lukuma.updater",
     channel_env: "LUKUMA_CHANNEL",
     updater_base_env: "LUKUMA_UPDATER_BASE_URL",
-    // The CLI/sidecar binary is renamed in T-3.22.6. Keep the legacy names
-    // while the app identity switches so the bundled runtime still resolves.
-    cli: "bradbit",
-    sidecar: "bradbit",
+    cli: "lukuma",
+    sidecar: "lukuma",
     kit_manifest: "lukuma-kit.json",
     kit_dir: ".lukuma",
     package_name: "lukuma-editor",
@@ -260,7 +258,7 @@ mod tests {
         assert_eq!(TARGET.data_dir, "Lukuma Text Editor");
         assert_eq!(TARGET.keychain, "io.lukuma.text");
         assert_eq!(TARGET.updater_keychain, "lukuma.updater");
-        assert_eq!(TARGET.cli, "bradbit");
+        assert_eq!(TARGET.cli, "lukuma");
         assert_eq!(TARGET.kit_manifest, "lukuma-kit.json");
     }
 

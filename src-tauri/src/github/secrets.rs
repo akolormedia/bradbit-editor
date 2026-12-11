@@ -15,6 +15,7 @@ use std::sync::Mutex;
 /// `BRADBIT_KEYRING_SERVICE` to use an isolated item.
 pub const BRADBIT_SERVICE: &str = "bradbit";
 pub const BRADBIT_SERVICE_ENV: &str = "BRADBIT_KEYRING_SERVICE";
+pub const LUKUMA_SERVICE_ENV: &str = "LUKUMA_KEYRING_SERVICE";
 pub const GITHUB_TOKEN_ACCOUNT: &str = "github";
 pub const GITHUB_TOKEN_ENV: &str = "GITHUB_TOKEN";
 
@@ -72,7 +73,8 @@ impl OsKeychain {
     /// Channel service (`bradbit` or `bradbit.beta`), or
     /// `BRADBIT_KEYRING_SERVICE` when set.
     pub fn new() -> Self {
-        let service = std::env::var(BRADBIT_SERVICE_ENV)
+        let service = std::env::var(LUKUMA_SERVICE_ENV)
+            .or_else(|_| std::env::var(BRADBIT_SERVICE_ENV))
             .ok()
             .filter(|value| !value.trim().is_empty())
             .unwrap_or_else(|| crate::app_channel::keychain_service().to_string());

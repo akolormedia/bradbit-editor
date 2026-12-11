@@ -19,7 +19,7 @@
       "icons/beta-icon.png"
     ],
     "externalBin": [
-      "binaries/bradbit"
+      "binaries/lukuma"
     ],
     "macOS": {
       "signingIdentity": "-",

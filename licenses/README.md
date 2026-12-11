@@ -26,7 +26,7 @@ This folder contains the license texts referenced by
 - OpenTUI: <https://github.com/sst/opentui>.
 - FFmpeg: <https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz>. The exact build
   configuration and SHA-256 are in `opentui/FFMPEG-SOURCE.md`.
-- Sidecar `bradbit`: <https://github.com/akolormedia/lukuma-cli>.
+- Sidecar `lukuma`: <https://github.com/akolormedia/lukuma-cli>.
 - Tauri: <https://github.com/tauri-apps/tauri>.
 - CodeMirror: <https://github.com/codemirror/dev>.
 

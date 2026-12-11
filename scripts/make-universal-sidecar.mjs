@@ -3,7 +3,7 @@
  * Builds the universal macOS sidecar expected by
  * `tauri build --target universal-apple-darwin`.
  *
- * Tauri looks for `binaries/bradbit-universal-apple-darwin` when bundling the
+ * Tauri looks for `binaries/lukuma-universal-apple-darwin` when bundling the
  * universal app. The CLI release publishes separate arm64 and x64 binaries, so
  * we combine them with Apple's `lipo`.
  *
@@ -23,9 +23,9 @@ if (process.platform !== "darwin") {
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const binariesDir = path.join(root, "src-tauri", "binaries")
-const arm64 = path.join(binariesDir, "bradbit-aarch64-apple-darwin")
-const x64 = path.join(binariesDir, "bradbit-x86_64-apple-darwin")
-const universal = path.join(binariesDir, "bradbit-universal-apple-darwin")
+const arm64 = path.join(binariesDir, "lukuma-aarch64-apple-darwin")
+const x64 = path.join(binariesDir, "lukuma-x86_64-apple-darwin")
+const universal = path.join(binariesDir, "lukuma-universal-apple-darwin")
 
 for (const [label, file] of [
   ["arm64", arm64],
@@ -33,7 +33,7 @@ for (const [label, file] of [
 ]) {
   if (!existsSync(file)) {
     console.error(
-      `Missing ${label} sidecar at ${file}.\nRun: npm run fetch:bradbit -- --all`,
+      `Missing ${label} sidecar at ${file}.\nRun: npm run fetch:lukuma -- --all`,
     )
     process.exit(1)
   }

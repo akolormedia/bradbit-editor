@@ -1,6 +1,6 @@
-//! Process lifecycle for the Lukuma agent runtime (`bradbit serve`).
+//! Process lifecycle for the Lukuma agent runtime (`lukuma serve`).
 //!
-//! The editor bundles `bradbit` as a Tauri sidecar and falls back to `bradbit`
+//! The editor bundles `lukuma` as a Tauri sidecar and falls back to `lukuma`
 //! or `opencode` on `PATH` during development. One server runs per project
 //! folder on a free localhost port. The server prints a random Basic-auth
 //! password on startup; it is captured in memory, never logged or returned to
@@ -23,8 +23,8 @@ use tauri::{AppHandle, Emitter};
 use super::client::OpenCodeClient;
 use crate::git::redact_secrets;
 
-pub const EVENT_NAME: &str = "bradbit-opencode-event";
-pub const RUNTIME_NAME: &str = "bradbit";
+pub const EVENT_NAME: &str = "lukuma-opencode-event";
+pub const RUNTIME_NAME: &str = "lukuma";
 const START_TIMEOUT: Duration = Duration::from_secs(15);
 const MODEL_TIMEOUT: Duration = Duration::from_secs(8);
 const LOG_LIMIT: usize = 40;
@@ -42,9 +42,9 @@ const TARGET_TRIPLE: &str = "";
 /// Name Tauri expects for the sidecar in `src-tauri/binaries`.
 fn sidecar_filename() -> String {
     if TARGET_TRIPLE.is_empty() {
-        "bradbit".to_string()
+        "lukuma".to_string()
     } else {
-        format!("bradbit-{TARGET_TRIPLE}")
+        format!("lukuma-{TARGET_TRIPLE}")
     }
 }
 
@@ -267,7 +267,7 @@ fn free_port() -> Result<u16, String> {
 #[derive(Debug, Default)]
 struct BinaryCandidates {
     bundled: Vec<PathBuf>,
-    bradbit: Vec<PathBuf>,
+    runtime: Vec<PathBuf>,
     opencode: Vec<PathBuf>,
     override_path: Option<PathBuf>,
 }
@@ -279,7 +279,7 @@ where
     for candidate in candidates
         .bundled
         .into_iter()
-        .chain(candidates.bradbit)
+        .chain(candidates.runtime)
         .chain(candidates.opencode)
     {
         if works(&candidate) {
@@ -292,13 +292,13 @@ where
             return Ok(path);
         }
         return Err(format!(
-            "BRADBIT_OPENCODE_BIN does not point to an executable Lukuma runtime: {}",
+            "LUKUMA_OPENCODE_BIN does not point to an executable Lukuma runtime: {}",
             path.display()
         ));
     }
 
     Err(
-        "The Lukuma agent runtime was not found. Reinstall Lukuma or set BRADBIT_OPENCODE_BIN to a bradbit/opencode executable."
+        "The Lukuma agent runtime was not found. Reinstall Lukuma or set LUKUMA_OPENCODE_BIN to a lukuma/opencode executable."
             .to_string(),
     )
 }
@@ -321,36 +321,39 @@ fn bundled_candidates() -> Vec<PathBuf> {
 }
 
 fn path_candidates() -> (Vec<PathBuf>, Vec<PathBuf>) {
-    let mut bradbit = vec![PathBuf::from(RUNTIME_NAME)];
+    let mut runtime = vec![PathBuf::from(RUNTIME_NAME)];
     let mut opencode = vec![PathBuf::from("opencode")];
     if let Some(paths) = std::env::var_os("PATH") {
         for directory in std::env::split_paths(&paths) {
-            bradbit.push(directory.join(RUNTIME_NAME));
+            runtime.push(directory.join(RUNTIME_NAME));
             opencode.push(directory.join("opencode"));
         }
     }
     if let Some(home) = std::env::var_os("HOME") {
         let home = PathBuf::from(home);
-        bradbit.push(home.join(".bradbit/bin").join(RUNTIME_NAME));
-        bradbit.push(home.join(".local/bin").join(RUNTIME_NAME));
+        runtime.push(home.join(".lukuma/bin").join(RUNTIME_NAME));
+        runtime.push(home.join(".bradbit/bin").join(RUNTIME_NAME));
+        runtime.push(home.join(".local/bin").join(RUNTIME_NAME));
         opencode.push(home.join(".opencode/bin/opencode"));
         opencode.push(home.join(".local/bin/opencode"));
     }
-    bradbit.push(PathBuf::from("/opt/homebrew/bin").join(RUNTIME_NAME));
-    bradbit.push(PathBuf::from("/usr/local/bin").join(RUNTIME_NAME));
+    runtime.push(PathBuf::from("/opt/homebrew/bin").join(RUNTIME_NAME));
+    runtime.push(PathBuf::from("/usr/local/bin").join(RUNTIME_NAME));
     opencode.push(PathBuf::from("/opt/homebrew/bin/opencode"));
     opencode.push(PathBuf::from("/usr/local/bin/opencode"));
-    (bradbit, opencode)
+    (runtime, opencode)
 }
 
 pub fn find_binary() -> Result<PathBuf, String> {
-    let (bradbit, opencode) = path_candidates();
+    let (runtime, opencode) = path_candidates();
     resolve_binary(
         BinaryCandidates {
             bundled: bundled_candidates(),
-            bradbit,
+            runtime,
             opencode,
-            override_path: std::env::var_os("BRADBIT_OPENCODE_BIN").map(PathBuf::from),
+            override_path: std::env::var_os("LUKUMA_OPENCODE_BIN")
+                .or_else(|| std::env::var_os("BRADBIT_OPENCODE_BIN"))
+                .map(PathBuf::from),
         },
         version_works,
     )
@@ -382,13 +385,13 @@ mod tests {
 
     fn candidates(
         bundled: &[&str],
-        bradbit: &[&str],
+        runtime: &[&str],
         opencode: &[&str],
         override_path: Option<&str>,
     ) -> BinaryCandidates {
         BinaryCandidates {
             bundled: bundled.iter().map(PathBuf::from).collect(),
-            bradbit: bradbit.iter().map(PathBuf::from).collect(),
+            runtime: runtime.iter().map(PathBuf::from).collect(),
             opencode: opencode.iter().map(PathBuf::from).collect(),
             override_path: override_path.map(PathBuf::from),
         }
@@ -398,39 +401,39 @@ mod tests {
     fn bundled_sidecar_wins_over_paths_and_override() {
         let resolved = resolve_binary(
             candidates(
-                &["/app/bradbit"],
-                &["/usr/local/bin/bradbit"],
+                &["/app/lukuma"],
+                &["/usr/local/bin/lukuma"],
                 &["/usr/local/bin/opencode"],
-                Some("/opt/bradbit"),
+                Some("/opt/lukuma"),
             ),
             available(&[
-                "/app/bradbit",
-                "/usr/local/bin/bradbit",
+                "/app/lukuma",
+                "/usr/local/bin/lukuma",
                 "/usr/local/bin/opencode",
-                "/opt/bradbit",
+                "/opt/lukuma",
             ]),
         )
         .unwrap();
-        assert_eq!(resolved, path("/app/bradbit"));
+        assert_eq!(resolved, path("/app/lukuma"));
     }
 
     #[test]
-    fn bradbit_path_wins_over_opencode_and_override() {
+    fn lukuma_path_wins_over_opencode_and_override() {
         let resolved = resolve_binary(
             candidates(
                 &[],
-                &["/usr/local/bin/bradbit"],
+                &["/usr/local/bin/lukuma"],
                 &["/usr/local/bin/opencode"],
-                Some("/opt/bradbit"),
+                Some("/opt/lukuma"),
             ),
             available(&[
-                "/usr/local/bin/bradbit",
+                "/usr/local/bin/lukuma",
                 "/usr/local/bin/opencode",
-                "/opt/bradbit",
+                "/opt/lukuma",
             ]),
         )
         .unwrap();
-        assert_eq!(resolved, path("/usr/local/bin/bradbit"));
+        assert_eq!(resolved, path("/usr/local/bin/lukuma"));
     }
 
     #[test]
@@ -438,11 +441,11 @@ mod tests {
         let resolved = resolve_binary(
             candidates(
                 &[],
-                &["/usr/local/bin/bradbit"],
+                &["/usr/local/bin/lukuma"],
                 &["/usr/local/bin/opencode"],
-                Some("/opt/bradbit"),
+                Some("/opt/lukuma"),
             ),
-            available(&["/usr/local/bin/opencode", "/opt/bradbit"]),
+            available(&["/usr/local/bin/opencode", "/opt/lukuma"]),
         )
         .unwrap();
         assert_eq!(resolved, path("/usr/local/bin/opencode"));
@@ -451,29 +454,29 @@ mod tests {
     #[test]
     fn override_is_used_when_no_default_is_available() {
         let resolved = resolve_binary(
-            candidates(&[], &[], &[], Some("/opt/bradbit")),
-            available(&["/opt/bradbit"]),
+            candidates(&[], &[], &[], Some("/opt/lukuma")),
+            available(&["/opt/lukuma"]),
         )
         .unwrap();
-        assert_eq!(resolved, path("/opt/bradbit"));
+        assert_eq!(resolved, path("/opt/lukuma"));
     }
 
     #[test]
     fn invalid_override_reports_its_path() {
         let error = resolve_binary(
-            candidates(&[], &[], &[], Some("/missing/bradbit")),
+            candidates(&[], &[], &[], Some("/missing/lukuma")),
             available(&[]),
         )
         .unwrap_err();
-        assert!(error.contains("BRADBIT_OPENCODE_BIN"));
-        assert!(error.contains("/missing/bradbit"));
+        assert!(error.contains("LUKUMA_OPENCODE_BIN"));
+        assert!(error.contains("/missing/lukuma"));
     }
 
     #[test]
     fn missing_runtime_returns_an_actionable_error() {
         let error = resolve_binary(candidates(&[], &[], &[], None), available(&[])).unwrap_err();
         assert!(error.contains("Reinstall Lukuma"));
-        assert!(error.contains("BRADBIT_OPENCODE_BIN"));
+        assert!(error.contains("LUKUMA_OPENCODE_BIN"));
     }
 
     #[test]
@@ -503,9 +506,9 @@ mod tests {
     #[test]
     fn sidecar_filename_matches_the_target_triple() {
         if TARGET_TRIPLE.is_empty() {
-            assert_eq!(sidecar_filename(), "bradbit");
+            assert_eq!(sidecar_filename(), "lukuma");
         } else {
-            assert_eq!(sidecar_filename(), format!("bradbit-{TARGET_TRIPLE}"));
+            assert_eq!(sidecar_filename(), format!("lukuma-{TARGET_TRIPLE}"));
         }
     }
 

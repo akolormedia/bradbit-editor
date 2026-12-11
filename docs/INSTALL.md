@@ -73,7 +73,7 @@ Do not use an old alpha DMG. If the message persists with the latest release, op
 
 ### “The Lukuma agent runtime was not found”
 
-The bundled `bradbit` runtime (renamed to `lukuma` later) is inside the app bundle. Reinstall the app from the DMG and do not move the executable out of `Lukuma Text Editor.app`. If you use a source build, run `npm run fetch:bradbit`.
+The bundled `lukuma` runtime (renamed to `lukuma` later) is inside the app bundle. Reinstall the app from the DMG and do not move the executable out of `Lukuma Text Editor.app`. If you use a source build, run `npm run fetch:lukuma`.
 
 ### The model connection fails
 

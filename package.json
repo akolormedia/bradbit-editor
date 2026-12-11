@@ -12,14 +12,14 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "tauri": "tauri",
-    "fetch:bradbit": "node scripts/fetch-bradbit.mjs",
     "version:check": "node scripts/version.mjs --check",
     "brand:check": "node scripts/brand.mjs --check",
     "version:write": "node scripts/version.mjs --write",
     "version:set": "node scripts/version.mjs --set",
     "tauri:beta": "LUKUMA_CHANNEL=beta tauri build --config src-tauri/tauri.beta.conf.json",
     "tauri:beta:debug": "LUKUMA_CHANNEL=beta tauri build --debug --bundles app --config src-tauri/tauri.beta.conf.json",
-    "sidecar:universal": "npm run fetch:bradbit -- --all && node scripts/make-universal-sidecar.mjs"
+    "sidecar:universal": "npm run fetch:lukuma -- --all && node scripts/make-universal-sidecar.mjs",
+    "fetch:lukuma": "node scripts/fetch-lukuma.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

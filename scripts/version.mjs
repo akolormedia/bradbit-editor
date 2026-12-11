@@ -9,7 +9,7 @@ const CARGO_FILE = "src-tauri/Cargo.toml";
 const CARGO_LOCK_FILE = "src-tauri/Cargo.lock";
 const TAURI_FILE = "src-tauri/tauri.conf.json";
 const BETA_TAURI_FILE = "src-tauri/tauri.beta.conf.json";
-const SIDECAR_FILE = "bradbit-cli.json";
+const SIDECAR_FILE = "lukuma-cli.json";
 const KIT_NAMES = ["guionista-kit", "libro-kit", "campaign-kit"];
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
@@ -114,7 +114,7 @@ export function checkVersions(root = process.cwd()) {
   const sidecar = read(SIDECAR_FILE, () => readJson(root, SIDECAR_FILE));
   if (sidecar) {
     expect(
-      "bradbit-cli.json version",
+      "lukuma-cli.json version",
       String(sidecar.version ?? "").replace(/^v/, ""),
       versions.sidecar,
     );
