@@ -259,7 +259,7 @@ export const translations = {
     settingsFollowActiveFileHint:
       "Abre automáticamente el archivo actual mientras la IA trabaja. Desactívalo para que el editor no cambie de pestaña.",
     settingsShowConfigFilesHint:
-      "Muestra .opencode, .bradbit, AGENTS.md y otros archivos de configuración.",
+      "Muestra .opencode, .bradbit, .lukuma, AGENTS.md y otros archivos de configuración.",
     settingsTerminalCommand: "Comando por defecto",
     settingsTerminalCommandHint:
       "Shell, Lukuma, Claude Code o un comando personalizado.",
@@ -296,7 +296,7 @@ export const translations = {
     settingsSkillsLoading: "Cargando skills…",
     settingsSkillsEmpty: "No se encontraron skills.",
     settingsSkillsEmptyHint:
-      "Añade una carpeta con SKILL.md dentro de .bradbit/skills del proyecto o de la biblioteca global.",
+      "Añade una carpeta con SKILL.md dentro de .lukuma/skills del proyecto o de la biblioteca global.",
     settingsSkillsNoResults:
       "Ninguna skill coincide con la búsqueda o los filtros.",
     settingsSkillsRetry: "Reintentar",
@@ -391,7 +391,7 @@ export const translations = {
     settingsSkillEditorScopeGlobal: "Global",
     settingsSkillEditorScopeProject: "Proyecto",
     settingsSkillEditorScopeHint:
-      "La biblioteca global está disponible en todos los proyectos; la del proyecto vive en .bradbit/skills.",
+      "La biblioteca global está disponible en todos los proyectos; la del proyecto vive en .lukuma/skills.",
     settingsSkillEditorScopeLocked:
       "El ámbito no se puede cambiar al editar una skill existente.",
     settingsSkillEditorScopeUnavailable:
@@ -1414,7 +1414,7 @@ export const translations = {
     settingsFollowActiveFileHint:
       "Automatically opens the active file while the AI works. Turn it off to keep the editor on your current tab.",
     settingsShowConfigFilesHint:
-      "Show .opencode, .bradbit, AGENTS.md and other configuration files.",
+      "Show .opencode, .bradbit, .lukuma, AGENTS.md and other configuration files.",
     settingsTerminalCommand: "Default command",
     settingsTerminalCommandHint:
       "Shell, Lukuma, Claude Code or a custom command.",
@@ -1451,7 +1451,7 @@ export const translations = {
     settingsSkillsLoading: "Loading skills…",
     settingsSkillsEmpty: "No skills found.",
     settingsSkillsEmptyHint:
-      "Add a folder with SKILL.md under the project's .bradbit/skills or the global library.",
+      "Add a folder with SKILL.md under the project's .lukuma/skills or the global library.",
     settingsSkillsNoResults: "No skill matches the search or filters.",
     settingsSkillsRetry: "Retry",
     settingsSkillsRefresh: "Refresh",
@@ -1545,7 +1545,7 @@ export const translations = {
     settingsSkillEditorScopeGlobal: "Global",
     settingsSkillEditorScopeProject: "Project",
     settingsSkillEditorScopeHint:
-      "Global lives in the Lukuma library; project skills live in .bradbit/skills.",
+      "Global lives in the Lukuma library; project skills live in .lukuma/skills.",
     settingsSkillEditorScopeLocked:
       "The scope cannot be changed when editing an existing skill.",
     settingsSkillEditorScopeUnavailable:

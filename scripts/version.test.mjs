@@ -32,7 +32,7 @@ function fixture(overrides = {}) {
   roots.push(root);
   const versions = {
     editor: "0.1.0-alpha.5",
-    sidecar: "0.1.0-alpha.3",
+    sidecar: "0.1.0-alpha.4",
     kits: {
       "guionista-kit": "1.0.0",
       "libro-kit": "1.0.0",
@@ -89,7 +89,7 @@ function fixture(overrides = {}) {
   for (const [name, version] of Object.entries(versions.kits)) {
     write(
       root,
-      `src-tauri/resources/templates/${name}/bradbit-kit.json`,
+      `src-tauri/resources/templates/${name}/lukuma-kit.json`,
       `${JSON.stringify({ id: name, version }, null, 2)}\n`,
     );
   }
@@ -109,7 +109,7 @@ describe("release version sync (T-3.21.3)", () => {
     expect(result.ok).toBe(true);
     expect(result.versions).toMatchObject({
       editor: "0.1.0-alpha.5",
-      sidecar: "0.1.0-alpha.3",
+      sidecar: "0.1.0-alpha.4",
     });
     expect(readVersions(root).kits["guionista-kit"]).toBe("1.0.0");
   });
@@ -144,7 +144,7 @@ describe("release version sync (T-3.21.3)", () => {
     );
     write(
       root,
-      "src-tauri/resources/templates/libro-kit/bradbit-kit.json",
+      "src-tauri/resources/templates/libro-kit/lukuma-kit.json",
       `${JSON.stringify({ id: "libro-kit", version: "0.9.0" })}\n`,
     );
     const result = checkVersions(root);
@@ -192,7 +192,7 @@ describe("release version sync (T-3.21.3)", () => {
     expect(
       read(
         root,
-        "src-tauri/resources/templates/guionista-kit/bradbit-kit.json",
+        "src-tauri/resources/templates/guionista-kit/lukuma-kit.json",
       ),
     ).toContain('"version": "1.1.0"');
   });
@@ -204,7 +204,7 @@ describe("release version sync (T-3.21.3)", () => {
     expect(read(root, "versions.json")).toContain('"editor": "0.1.0"');
     expect(read(root, "package.json")).toContain('"version": "0.1.0"');
     expect(read(root, "lukuma-cli.json")).toContain(
-      '"version": "v0.1.0-alpha.3"',
+      '"version": "v0.1.0-alpha.4"',
     );
   });
 

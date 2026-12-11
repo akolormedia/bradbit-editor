@@ -1,11 +1,11 @@
 # libro-kit
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Lukuma writing kit](https://img.shields.io/badge/Bradbit-writing%20kit-1c1917)](https://github.com/akolormedia/lukuma-editor)
+[![Lukuma writing kit](https://img.shields.io/badge/Lukuma-writing%20kit-1c1917)](https://github.com/akolormedia/lukuma-editor)
 
-> Part of the Lukuma writing kits. Use it in **Lukuma Text Editor** or with `bradbit init`.
+> Part of the Lukuma writing kits. Use it in **Lukuma Text Editor** or with `lukuma init`.
 
-Base project template for writing a novel or book with Bradbit. It keeps
+Base project template for writing a novel or book with Lukuma. It keeps
 the story bible, structure, manuscript, research, revision notes and
 pitch documents in one workspace.
 
@@ -28,7 +28,7 @@ bible, structure, chapters and revision.
 From the app: **New project** → **Novel (libro-kit)**.
 From the CLI:
 ```bash
-bradbit init my-novel --kit libro-kit
+lukuma init my-novel --kit libro-kit
 ```
 
 ## Quick start
@@ -90,7 +90,7 @@ for logline, synopsis and query letter.
 | `/style` | `/estilo` |
 | `/synopsis` | `/sinopsis` |
 
-`/save-version` and `/history` are general Bradbit commands, not part of
+`/save-version` and `/history` are general Lukuma commands, not part of
 this kit.
 
 ## Manuscript format
@@ -104,21 +104,21 @@ can print/export a PDF; there is no DOCX export yet.
 ## Language and aliases
 
 Kit instructions are English; the agent replies and writes the manuscript
-in the language configured in Bradbit. Canonical command ids are English,
+in the language configured in Lukuma. Canonical command ids are English,
 with Spanish aliases when the app runs in Spanish (`/personaje`,
 `/estructura`, `/capitulo`, ...). The editor sends the canonical id to the
 runtime.
 
 ## Versioning
 
-The Git assistant is a general Bradbit capability. `/save-version`
+The Git assistant is a general Lukuma capability. `/save-version`
 inspects the working tree, summarizes the changes, proposes a version
 name and asks for approval. It only commits after the user approves.
 Never commit secrets or generated `exports/`.
 
-Technical note: Bradbit reads `.bradbit/` as the canonical kit folder. If
-you open the kit with OpenCode upstream, rename `.bradbit/` to
-`.opencode/`; Bradbit still reads `.opencode/` as legacy compatibility.
+Technical note: Lukuma reads `.lukuma/` as the canonical kit folder.
+`.bradbit/` and `.opencode/` are still read as legacy paths, so older
+projects keep working without changes.
 
 ## Documentation
 
@@ -128,7 +128,7 @@ you open the kit with OpenCode upstream, rename `.bradbit/` to
 
 ## Contributing
 
-Issues and pull requests are welcome. Keep the kit declarative: agents, commands and skills belong in `.bradbit/`; instructions stay in English, canonical command IDs in English, and user-facing examples in Spanish.
+Issues and pull requests are welcome. Keep the kit declarative: agents, commands and skills belong in `.lukuma/`; instructions stay in English, canonical command IDs in English, and user-facing examples in Spanish.
 
 ## License
 

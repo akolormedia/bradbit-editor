@@ -31,7 +31,7 @@ The following components are licensed under the **Mozilla Public License 2.0** (
 
 **DOMPurify** (3.4.17) is dual-licensed under **MPL-2.0 OR Apache-2.0**. Lukuma distributes it under the **Apache-2.0** option. Its license text is in [`licenses/DOMPurify-LICENSE`](licenses/DOMPurify-LICENSE).
 
-## Sidecar `bradbit` — OpenCode fork (MIT)
+## Sidecar `lukuma` — OpenCode fork (MIT)
 
 The editor bundles a separate `lukuma` executable built from [`lukuma-cli`](https://github.com/akolormedia/lukuma-cli), a fork of [OpenCode](https://github.com/anomalyco/opencode).
 
@@ -40,7 +40,7 @@ The editor bundles a separate `lukuma` executable built from [`lukuma-cli`](http
 - **License:** MIT. Full text: [`licenses/sidecar/OPENCODE-LICENSE`](licenses/sidecar/OPENCODE-LICENSE).
 - **Attribution:** [`licenses/sidecar/OPENCODE-NOTICE`](licenses/sidecar/OPENCODE-NOTICE).
 - **Source:** <https://github.com/akolormedia/lukuma-cli>.
-- **Pinned version:** `v0.1.0-alpha.3` in [`lukuma-cli.json`](lukuma-cli.json).
+- **Pinned version:** `v0.1.0-alpha.4` in [`lukuma-cli.json`](lukuma-cli.json).
 
 The sidecar is a separate program. Its licenses do not change the MIT license of the editor.
 

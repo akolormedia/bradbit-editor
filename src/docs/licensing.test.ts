@@ -114,7 +114,7 @@ describe("licenses and third-party notices (T-3.6.3)", () => {
       expect(read(`${base}/LICENSE`)).toContain("MIT License");
       expect(read(`${base}/README.md`)).toContain("## License");
       expect(read(`${base}/README.md`)).toContain("MIT");
-      const manifest = JSON.parse(read(`${base}/bradbit-kit.json`)) as {
+      const manifest = JSON.parse(read(`${base}/lukuma-kit.json`)) as {
         license?: string;
         contents?: string[];
       };

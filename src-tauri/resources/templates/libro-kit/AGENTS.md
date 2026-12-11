@@ -1,12 +1,12 @@
 # Project instructions
 
-This file is read by Bradbit when the project opens. It is the general
+This file is read by Lukuma when the project opens. It is the general
 contract for every agent and skill working on this book.
 
 ## Language
 - Instructions in this kit are written in English.
 - Always follow the app language policy: reply and write the manuscript
-  in the language configured in Bradbit.
+  in the language configured in Lukuma.
 - Check `bible/premise.md` for genre, tone and audience, and
   `bible/style.md` for voice and prose rules.
 
@@ -40,7 +40,7 @@ contract for every agent and skill working on this book.
 - At meaningful milestones (premise approved, structure approved, a
   chapter or act complete, a revision pass), suggest **Save version**.
 - Use the general `git-versioning` skill and `/save-version` provided by
-  Bradbit (not by this kit).
+  Lukuma (not by this kit).
 - Never commit without explicit approval. Never commit secrets or
   generated `exports/`.
 
@@ -54,5 +54,5 @@ research/              research notes and sources
 notes/                 revision and continuity notes
 pitch/                 logline, synopsis and query letter
 exports/               generated PDFs
-.bradbit/              skills, agents and commands for this kit
+.lukuma/               skills, agents and commands for this kit
 ```

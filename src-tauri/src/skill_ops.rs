@@ -248,8 +248,10 @@ pub(crate) fn owned_root(project_root: Option<&str>, scope: &str) -> Result<Path
             let project = Path::new(project);
             if project.join(".lukuma/skills").is_dir() {
                 project.join(".lukuma/skills")
-            } else {
+            } else if project.join(".bradbit/skills").is_dir() {
                 project.join(".bradbit/skills")
+            } else {
+                project.join(".lukuma/skills")
             }
         }
         other => return Err(format!("Unknown skill scope '{other}'")),
