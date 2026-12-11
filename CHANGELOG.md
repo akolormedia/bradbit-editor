@@ -4,6 +4,28 @@ All notable changes to Lukuma Text Editor are documented in this file. Bradbit w
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versioning follows [SemVer](https://semver.org/). `alpha` versions are early tests: behavior may change and there are no compatibility guarantees.
 
+## [0.1.0-beta.1] - 2026-12-11
+
+The first beta published as **Lukuma Text Editor**. Existing Bradbit settings, recents, workspace state, templates and skills are copied on first launch; the old app and data stay in place for rollback.
+
+### Highlights
+
+- **Lukuma identity:** app, bundle, menus, About, data and Keychain use the Lukuma names (`io.lukuma.text`, `io.lukuma.text.beta`).
+- **Lukuma CLI `v0.1.0-alpha.4`:** the bundled agent runtime and the new `.lukuma/` + `lukuma-kit.json` project format; `.bradbit/`, `.opencode/` and `bradbit-kit.json` remain readable.
+- **Signed beta updates:** channel-scoped manifests for the stable and beta apps, signed universal artifacts and in-app download progress.
+- **Writing workspace:** Markdown, MDX, Fountain and plain-text editing, preview, PDF export, versions, diffs and GitHub sync without a system Git installation.
+- **AI writing room:** sessions, tools, permissions, questions, project agents, commands and skills beside the editor.
+
+### Migration
+
+- Bradbit data is copied, not moved. Keychain import is optional and never exposes secrets.
+- Projects created with `.bradbit/` or `.opencode/` keep working; new projects use `.lukuma/`.
+
+### Known limitations
+
+- The app is ad-hoc signed but not notarized; the first launch needs **Open Anyway**.
+- The beta is macOS-only and the soak continues before the stable `0.1.0`.
+
 ## [Unreleased]
 
 ### Added

@@ -16,12 +16,12 @@ describe("release channel metadata (T-3.21.5)", () => {
   it("publishes a stable tag as latest and a beta tag as pre-release", () => {
     const stable = resolveReleaseMeta({
       refType: "tag",
-      refName: "v0.1.0",
+      refName: "lukuma-v0.1.0",
       eventName: "push",
       fileVersion: "0.1.0",
     });
     expect(stable).toEqual({
-      tag: "v0.1.0",
+      tag: "lukuma-v0.1.0",
       version: "0.1.0",
       channel: "stable",
       publish: true,
@@ -29,10 +29,11 @@ describe("release channel metadata (T-3.21.5)", () => {
 
     const beta = resolveReleaseMeta({
       refType: "tag",
-      refName: "v0.1.0-beta.1",
+      refName: "lukuma-v0.1.0-beta.1",
       eventName: "push",
       fileVersion: "0.1.0-beta.1",
     });
+    expect(beta.tag).toBe("lukuma-v0.1.0-beta.1");
     expect(beta.channel).toBe("beta");
     expect(beta.publish).toBe(true);
   });
@@ -47,7 +48,7 @@ describe("release channel metadata (T-3.21.5)", () => {
       fileVersion: "0.1.0-alpha.5",
     });
     expect(meta).toEqual({
-      tag: "v0.1.0-alpha.5",
+      tag: "lukuma-v0.1.0-alpha.5",
       version: "0.1.0-alpha.5",
       channel: "beta",
       publish: false,
@@ -56,7 +57,7 @@ describe("release channel metadata (T-3.21.5)", () => {
 
   it("never publishes from workflow_dispatch", () => {
     const meta = resolveReleaseMeta({
-      tag: "v0.1.0-beta.1",
+      tag: "lukuma-v0.1.0-beta.1",
       channel: "beta",
       eventName: "workflow_dispatch",
       dryRun: false,
@@ -65,11 +66,22 @@ describe("release channel metadata (T-3.21.5)", () => {
     expect(meta.publish).toBe(false);
   });
 
+  it("accepts legacy v tags for rebuilding Bradbit releases", () => {
+    const meta = resolveReleaseMeta({
+      refType: "tag",
+      refName: "v0.1.0-beta.1",
+      eventName: "push",
+      fileVersion: "0.1.0-beta.1",
+    });
+    expect(meta.tag).toBe("v0.1.0-beta.1");
+    expect(meta.publish).toBe(true);
+  });
+
   it("rejects a tag that does not match versions.json", () => {
     expect(() =>
       resolveReleaseMeta({
         refType: "tag",
-        refName: "v0.1.0-beta.2",
+        refName: "lukuma-v0.1.0-beta.2",
         eventName: "push",
         fileVersion: "0.1.0-beta.1",
       }),

@@ -1,6 +1,6 @@
 [package]
 name = "lukuma-editor"
-version = "0.1.0-alpha.5"
+version = "0.1.0-beta.1"
 description = "Lukuma Text Editor — Agnostic creative writing desktop editor"
 authors = ["Lukuma"]
 license = "MIT"

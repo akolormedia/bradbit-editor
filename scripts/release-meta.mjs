@@ -22,11 +22,12 @@ export function resolveReleaseMeta({
   if (!fileVersion) {
     throw new Error("versions.json does not contain an editor version");
   }
-  const resolvedTag = tag.trim() || (refType === "tag" ? refName : `v${fileVersion}`);
-  if (!/^v\d/.test(resolvedTag)) {
-    throw new Error(`Release tags must start with v (found ${resolvedTag || "empty"})`);
+  const resolvedTag = tag.trim() || (refType === "tag" ? refName : `lukuma-v${fileVersion}`);
+  const versionTag = resolvedTag.startsWith("lukuma-") ? resolvedTag.slice("lukuma-".length) : resolvedTag;
+  if (!/^v\d/.test(versionTag)) {
+    throw new Error(`Release tags must start with v or lukuma-v (found ${resolvedTag || "empty"})`);
   }
-  const version = resolvedTag.slice(1);
+  const version = versionTag.slice(1);
   if (version !== fileVersion) {
     throw new Error(
       `Tag ${resolvedTag} does not match versions.json editor ${fileVersion}`,

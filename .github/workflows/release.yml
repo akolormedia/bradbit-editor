@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - "v*"
+      - "lukuma-v*"
   workflow_dispatch:
     inputs:
       tag:
@@ -248,6 +249,7 @@ jobs:
             --notes-file release-notes.md \
             --signature-file "dist/release/${ARTIFACT}.sig" \
             --artifact-name "$ARTIFACT" \
+            --tag "${{ steps.meta.outputs.tag }}" \
             --output dist/release/latest.json
           cat dist/release/latest.json
 
